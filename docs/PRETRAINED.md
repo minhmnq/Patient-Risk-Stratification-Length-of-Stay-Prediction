@@ -48,6 +48,27 @@ Có thể chạy một cấu hình riêng:
 
 ## Điều kiện nâng cấp demo
 
+Lượt full [`452996191a04`](../reports/extensions/pretrained/452996191a04/REPORT.md) hoàn tất trên 81.613 lượt LOS và 79.655 lượt tái nhập viện, mỗi lượt được dự báo đúng một lần ngoài phần học của fold:
+
+| Bài toán / chỉ số | Mô hình trước | CatBoost được chọn |
+| --- | ---: | ---: |
+| LOS: MAE CV (ngày) | 2,2123 | 2,2009 |
+| LOS: RMSE CV (ngày) | 3,0607 | 3,0200 |
+| Tái nhập viện: Macro-F1 CV | 0,4334 | 0,4505 |
+| Tái nhập viện: AP `<30` CV | 0,2181 | 0,2350 |
+
+LOS chọn depth 5, tái nhập viện chọn depth 7, đều 600 cây. Cả hai thắng mô hình hiện tại trên cả năm fold và vượt ngưỡng kỹ thuật. Mức giảm MAE LOS chỉ khoảng 0,0114 ngày (16 phút), cần diễn giải đúng quy mô. Những chỉ số này là CV sau lựa chọn; chưa có test độc lập mới.
+
+Bản web version 2 đã được kiểm tra từ URL công khai với đủ năm chức năng và CSV 1.000 dòng, dùng đúng experiment ID. Bộ xuất mới giảm tổng tệp công khai xuống khoảng 1,8 MiB; hai mô hình nâng cấp khớp Python trong bộ kiểm tra 329 yêu cầu với dung sai `1e-10`. Xem [quyết định triển khai](../reports/extensions/pretrained/452996191a04/PROMOTION.md).
+
+Pretrained đã chạy thật với các checkpoint được xác minh, nhưng pilot nhỏ chưa vượt mốc hiện có. Các lượt sàng lọc tiếp theo dùng TabICL 4.096 / 8.192 dòng ngữ cảnh, cache KV và điều chỉnh prior từ **phần học** để xử lý mất cân bằng lớp. Đây vẫn là sàng lọc trên tập con validation, không tự động được triển khai.
+
+Bootstrap phân lớp đã được tối ưu bằng cách mã hóa nhãn và sắp xếp điểm một lần. Trên đủ 79.655 lượt và 300 lần bootstrap, khoảng tin cậy khớp cách tính ban đầu với sai khác lớn nhất `2,8e-17`; lượt đối chiếu tối ưu mất khoảng 6,84 giây trên máy phát triển. Có thể kiểm tra lại:
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 scripts/verify_fast_bootstrap.py --experiment 452996191a04
+```
+
 Các ngưỡng kỹ thuật được ghi trước kết quả full trong `configs/pretrained_promotion.json`: LOS giảm MAE ít nhất 0,5% so với HGB, hoặc tái nhập viện tăng Macro-F1 ít nhất 0,005 so với RF; cần thắng tối thiểu ba trong năm fold. AP lớp `<30` không được giảm quá 0,005. Ngưỡng này không thay thế kiểm chứng lâm sàng.
 
 Sau khi một lượt full hoàn tất:

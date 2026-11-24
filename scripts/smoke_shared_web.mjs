@@ -8,6 +8,8 @@ import {Worker} from 'node:worker_threads';
 import {pathToFileURL} from 'node:url';
 
 const origin=new URL(process.argv[2]).origin;
+const experimentFlag=process.argv.indexOf('--experiment');
+const expectedExperiment=experimentFlag>=0?process.argv[experimentFlag+1]:null;
 const directory=mkdtempSync(path.join(tmpdir(),'patient-risk-web-smoke-'));
 let worker;
 try {
@@ -49,6 +51,7 @@ try {
     });
   }
   const metadata=await api('metadata');
+  if(expectedExperiment)for(const key of ['los_extension','readmission'])assert.equal(metadata.models[key].extension_id,expectedExperiment,'Published model version: '+key);
   const admission=metadata.examples.los,discharge=metadata.examples.readmission;
   const [a,b,readmission,cluster,rules]=await Promise.all([
     api('predict',{task:'los',record:admission[0]}),api('predict',{task:'los',record:admission[1]}),

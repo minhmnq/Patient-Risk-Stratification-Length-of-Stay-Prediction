@@ -17,6 +17,8 @@ def apply_promoted_models(service, root: Path, experiment_id: str):
     promotion = read_json(output / "promotion.json")
     if promotion["experiment_id"] != experiment_id:
         raise ValueError("Promotion belongs to a different experiment")
+    if set(promotion["tasks"]) != {"los", "readmission"}:
+        raise ValueError("Promotion analysis is incomplete")
     if read_json(output / "status.json")["state"] != "complete":
         raise ValueError("Incomplete benchmark cannot be served")
     manifest = read_json(output / "manifest.json")

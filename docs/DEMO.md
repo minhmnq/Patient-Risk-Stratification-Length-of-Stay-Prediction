@@ -2,7 +2,7 @@
 
 Mở **[Patient Risk — web dùng chung](https://patient-risk-minhmnq.densecoati32.chatgpt.site)**. Đợi biểu mẫu xuất hiện, sửa hồ sơ mẫu rồi bấm nút dự báo. Bạn bè dùng cùng link này, không cần cài Python hoặc chạy `start_demo.cmd`.
 
-Các mô hình đã học chạy trong trình duyệt, không cần máy của người chia sẻ bật. Lần đầu dùng tái nhập viện, trình duyệt tải thêm khoảng 4,8 MiB; lần đầu bấm dự báo có thể cần chờ tải mô hình. Web Worker tính dự báo để giao diện vẫn phản hồi khi xử lý CSV.
+Các mô hình đã học chạy trong trình duyệt, không cần máy của người chia sẻ bật. Lần đầu dùng tái nhập viện, trình duyệt tải thêm khoảng 1 MiB; lần đầu bấm dự báo có thể cần chờ tải mô hình. Web Worker tính dự báo để giao diện vẫn phản hồi khi xử lý CSV.
 
 ## Các thao tác có thể thử
 
@@ -14,7 +14,7 @@ Các mô hình đã học chạy trong trình duyệt, không cần máy của n
 | Dự báo từ CSV | Tải CSV mẫu, sửa các dòng rồi chọn tệp | Chạy mô hình cho tối đa 1.000 hồ sơ, tải CSV dự báo |
 | Tra luật chẩn đoán | Thử mã 411 hoặc các mã của bạn | Luật có vế trái phù hợp, số lượt hỗ trợ, support, confidence, lift |
 
-Nút **Nạp hồ sơ mẫu** luân phiên ba hồ sơ giả. Khi dùng LOS mở rộng, hai hồ sơ mẫu đầu trả khoảng 3,00 và 4,05 ngày ở phiên bản hiện tại. Khi chọn baseline trung vị, mọi hồ sơ đều trả 4 ngày; đó là hành vi đúng của baseline.
+Nút **Nạp hồ sơ mẫu** luân phiên ba hồ sơ giả. Bản web CatBoost hiện tại trả khoảng 3,35 và 4,02 ngày cho hai hồ sơ mẫu đầu. Khi chọn baseline trung vị, mọi hồ sơ đều trả 4 ngày; đó là hành vi đúng của baseline. Bản HGB ban đầu được giữ để tái lập và trả khoảng 3,00 / 4,05 ngày cho hai mẫu này.
 
 Ở màn hình tái nhập viện, các thuốc ngoài insulin/metformin nằm trong phần mở rộng và mặc định theo mẫu giả là không dùng. Có thể chỉnh từng thuốc trước khi chạy. Các giá trị mẫu không phải hồ sơ người bệnh thật.
 
@@ -39,6 +39,12 @@ Phần này dành cho nhóm phát triển, cần môi trường và mô hình đ
 Đợi hiện `Patient Risk demo ready`, rồi mở **http://127.0.0.1:8765**. Giữ tiến trình chạy trong lúc dùng bản cục bộ; nhấn Ctrl+C để dừng. Có thể nhấp đúp `start_demo.cmd` trong File Explorer; bấm liên kết `.cmd` trong Codex chỉ mở mã nguồn.
 
 Nếu cổng đang bận, dùng `.\scripts\start_app.ps1 -Port 8766`. Bản Python xử lý yêu cầu trong bộ nhớ máy chạy server và không lưu thành hồ sơ. Xem [triển khai web](DEPLOYMENT.md) để phân biệt cách chạy này với bản hosting.
+
+Để chạy bản Python với đúng mô hình nâng cấp đã refit (cần môi trường pretrained và artifact):
+
+```powershell
+.\.venv-pretrained\Scripts\python.exe -X utf8 -u -m patient_risk.serving.app --port 8767 --experiment 452996191a04
+```
 
 ## Kiểm thử không dùng trình duyệt
 

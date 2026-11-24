@@ -4,7 +4,7 @@ Gửi link **[Patient Risk — web dùng chung](https://patient-risk-minhmnq.den
 
 Bản web được triển khai trên hosting riêng. Máy của người chia sẻ không cần bật; không dùng đường hầm tới localhost. Mô hình tải về trình duyệt khi cần, tính bằng Web Worker; hồ sơ nhập tay và CSV không được gửi lên máy chủ. Không có chức năng lưu hoặc đồng bộ hồ sơ giữa những người dùng.
 
-Bạn bè có thể thử ngay bằng mẫu giả trong từng chức năng, tải CSV mẫu, chạy dự báo và tải kết quả. Lần đầu dùng mô hình tái nhập viện sẽ tải thêm khoảng 4,8 MiB. Xem [hướng dẫn thao tác](DEMO.md) và [cách cập nhật bản web](DEPLOYMENT.md).
+Bạn bè có thể thử ngay bằng mẫu giả trong từng chức năng, tải CSV mẫu, chạy dự báo và tải kết quả. Lần đầu dùng mô hình tái nhập viện sẽ tải thêm khoảng 1 MiB. Xem [hướng dẫn thao tác](DEMO.md) và [cách cập nhật bản web](DEPLOYMENT.md).
 
 ## Chia sẻ bản Python cục bộ tạm thời
 

@@ -8,7 +8,9 @@ Bạn và bạn bè mở link bằng trình duyệt trên máy tính hoặc đi�
 
 Giao diện có **5 chức năng thực sự tương tác**: dự báo số ngày nằm viện, phân lớp tái nhập viện, xếp nhóm hồ sơ, dự báo hàng loạt từ CSV và tra luật chẩn đoán. Mỗi biểu mẫu có dữ liệu giả để thử; kết quả dự báo có thể tải thành CSV. [Hướng dẫn dùng thử](docs/DEMO.md).
 
-Lần đầu chạy tái nhập viện, trình duyệt tải thêm khoảng 4,8 MiB mô hình. Hồ sơ và CSV được tính ngay trong trình duyệt, không gửi lên máy chủ và không lưu vào cơ sở dữ liệu. Đây là demo nghiên cứu, không dùng để quyết định điều trị.
+Lần đầu chạy tái nhập viện, trình duyệt tải thêm khoảng 1 MiB mô hình. Hồ sơ và CSV được tính ngay trong trình duyệt, không gửi lên máy chủ và không lưu vào cơ sở dữ liệu. Đây là demo nghiên cứu, không dùng để quyết định điều trị.
+
+Phiên bản đang phục vụ dùng **CatBoost** đã qua CV 5 fold theo bệnh nhân: MAE LOS **2,2009 ngày**; Macro-F1 tái nhập viện **0,4505**, AP `<30` **0,2350**. Đây là chỉ số development sau lựa chọn, chưa có test độc lập mới. Xem [đối chiếu và điều kiện triển khai](reports/extensions/pretrained/452996191a04/PROMOTION.md). Các thử nghiệm pretrained TabICL/TabPFN được ghi riêng; không gọi CatBoost là pretrained.
 
 Gửi cùng link trên cho mọi người: [cách chia sẻ](docs/SHARING.md). Nhóm phát triển vẫn có thể chạy bản Python tại máy theo [hướng dẫn chạy cục bộ](docs/DEMO.md#chạy-bản-python-tại-máy). Chi tiết đóng gói, đối chiếu mô hình và cập nhật hosting nằm trong [triển khai web](docs/DEPLOYMENT.md).
 

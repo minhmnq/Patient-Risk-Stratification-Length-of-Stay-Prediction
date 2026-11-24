@@ -1,0 +1,56 @@
+{
+  "experiment_id": "452996191a04",
+  "base_run": "fd45891cfdd2",
+  "config": {
+    "seed": 42,
+    "threads": 2,
+    "device": "cpu",
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "validation_limit": null,
+    "batch_rows": 256,
+    "reference_los_extension": "489de08c27f3",
+    "candidates": [
+      {
+        "name": "catboost_depth5",
+        "kind": "catboost",
+        "iterations": 600,
+        "depth": 5,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 10.0,
+        "balanced": true
+      },
+      {
+        "name": "catboost_depth7",
+        "kind": "catboost",
+        "iterations": 600,
+        "depth": 7,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 10.0,
+        "balanced": true
+      }
+    ]
+  },
+  "code_sha256": "6bf9abce60dfeaa3f4b1aad1a27136aac0c84fbad891c63d627f362d7adf2906",
+  "checkpoints_sha256": "6e210672e82a9e4431836cecffbe1138c6f47f4f41ec007360e090e67de43d4b",
+  "base_manifest_sha256": "d42559771639e1d47e800b9d12e22a638ad68810a9b7f4775a4c98577abc12cc",
+  "folds_sha256": {
+    "classification": "338ffd179cbee2db8cdabdf07b0aba464331c2d20d553e0327abae1a8ea50d57",
+    "regression": "0fa88d21ede202370fa3b4c248e81ff7aca66a89c42929a1d865b87e0ae1c772"
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "tabicl": "2.2.0",
+    "catboost": "1.2.10",
+    "tabpfn": "10.2.0"
+  },
+  "scope": "Development only. Original test already viewed; no new test evaluation."
+}

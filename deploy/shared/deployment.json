@@ -2,12 +2,16 @@
   "project_id": "appgprj_6b0573d5fb0081919749b8c526b59cc3",
   "url": "https://patient-risk-minhmnq.densecoati32.chatgpt.site",
   "access_mode": "public",
-  "version_number": 1,
-  "version_id": "appgprj_6b0573d5fb0081919749b8c526b59cc3~appgver_ec7396c98a98819199c32be643ebd9d9",
-  "deployment_id": "appgdep_6b057690391c8191bdd57b68768af5d1",
-  "source_commit": "ec65b9d1d8998cf9ca72e673d050679c3d175e46",
+  "version_number": 2,
+  "version_id": "appgprj_6b0573d5fb0081919749b8c526b59cc3~appgver_fa9926c363e8819189411ee6120ba260",
+  "deployment_id": "appgdep_6b05ff73c91c81919668f783c4d045e5",
+  "source_commit": "a93270fcabd01d1a61b7744182a7b411e2f1c914",
+  "model_experiment": "452996191a04",
   "status": "succeeded",
-  "verified_at": "2026-11-24",
-  "checks": ["Python-JavaScript parity: 329 requests, absolute tolerance 1e-10", "Published Web Worker: five features, 1000-row CSV batch, model SHA-256, validation, asset MIME"],
+  "verified_at": "2026-11-25",
+  "checks": [
+    "Python-JavaScript parity: 329 requests, absolute tolerance 1e-10",
+    "Published Web Worker: exact experiment, five features, 1000-row CSV, SHA-256, validation, MIME"
+  ],
   "verification_limit": "No browser UI automation; use screenshots to assess layout."
 }

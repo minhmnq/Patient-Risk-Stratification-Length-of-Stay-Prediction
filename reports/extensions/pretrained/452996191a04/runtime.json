@@ -1,0 +1,22 @@
+{
+  "hardware": {
+    "cpu": "Intel i5-1135G7",
+    "ram_gib": 7.8,
+    "cuda": false
+  },
+  "threads": 2,
+  "jobs": [
+    {
+      "config": "configs/pretrained_pilot.json",
+      "state": "complete",
+      "peak_rss_mib": 697.0,
+      "elapsed_seconds": 120.21321654319763
+    },
+    {
+      "config": "configs/pretrained_full.json",
+      "state": "complete",
+      "peak_rss_mib": 440.0,
+      "elapsed_seconds": 748.5985062122345
+    }
+  ]
+}

@@ -243,11 +243,15 @@ def main():
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--base-run", default="fd45891cfdd2")
     parser.add_argument("--los-extension", default="489de08c27f3")
+    parser.add_argument("--experiment", help="Completed benchmark with approved, fitted model upgrades; requires the pretrained environment")
     parser.add_argument("--public-origin-file", type=Path, help="Explicit HTTPS sharing origin written by the tunnel launcher")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
     print("Loading verified local models...", flush=True)
     service = DemoService(root, args.base_run, args.los_extension)
+    if args.experiment:
+        from patient_risk.serving.promoted import apply_promoted_models
+        apply_promoted_models(service, root, args.experiment)
     server = DemoHTTPServer(("127.0.0.1", args.port), make_handler(service))
     server.public_origin_file = args.public_origin_file.resolve() if args.public_origin_file else None
     print(f"Patient Risk demo ready: http://127.0.0.1:{server.server_port}", flush=True)

@@ -138,8 +138,8 @@ def create_model(candidate, task, features, config, root):
         if not checkpoint.is_file() or digest(checkpoint) != checkpoint_info["sha256"]:
             raise ValueError("Run scripts/download_pretrained.py; verified TabICL checkpoint required")
         options = dict(n_estimators=candidate.get("n_estimators", 1), device=config["device"],
-            batch_size=1, kv_cache="repr", n_jobs=config["threads"], use_amp=False, use_fa3=False,
-            random_state=config["seed"], norm_methods=["none"],
+            batch_size=1, kv_cache=candidate.get("kv_cache", "repr"), n_jobs=config["threads"], use_amp=False, use_fa3=False,
+            random_state=config["seed"], norm_methods=candidate.get("norm_methods", ["none"]),
             model_path=str(checkpoint), allow_auto_download=False,
             disk_offload_dir=str(root / "artifacts/pretrained/offload"))
         return (TabICLRegressor if task == "los" else TabICLClassifier)(**options)
@@ -160,7 +160,7 @@ def create_model(candidate, task, features, config, root):
     raise ValueError(f"Unknown model kind: {kind}")
 
 
-def predict_model(model, task, features, kind):
+def predict_model(model, task, features, kind, decision_weights=None):
     if task == "los":
         if kind == "tabicl":
             values = np.asarray(model.predict(features, output_type="median"))
@@ -182,6 +182,12 @@ def predict_model(model, task, features, kind):
     scores = scores[:, [classes.index(label) for label in LABELS]]
     if not np.isfinite(scores).all() or (scores < 0).any() or not np.allclose(scores.sum(axis=1), 1):
         raise ValueError("Invalid classifier scores")
+    if decision_weights is not None:
+        weights = np.asarray(decision_weights, dtype=float)
+        if weights.shape != (3,) or not np.isfinite(weights).all() or (weights <= 0).any():
+            raise ValueError("Invalid class-prior decision weights")
+        scores = scores * weights
+        scores /= scores.sum(axis=1, keepdims=True)
     return {"prediction": np.asarray(LABELS)[scores.argmax(axis=1)].astype(str),
             "early": scores[:, 0], "probabilities": scores}
 
@@ -319,6 +325,9 @@ def run(root, base_id, config):
                     assert_disjoint(frame.iloc[context].patient_nbr, frame.iloc[validation].patient_nbr)
                     if task == "readmission" and set(y[context]) != set(LABELS):
                         raise ValueError("Outcome-blind context is missing a class; increase context_rows")
+                    prior_power = candidate.get("decision_prior_power", 0.) if task == "readmission" else 0.
+                    class_priors = np.array([(y[training] == label).mean() for label in LABELS]) if task == "readmission" else None
+                    decision_weights = class_priors**(-prior_power) if prior_power else None
                     result_file = folder / "result.json"
                     if result_file.is_file():
                         row = read_json(result_file)
@@ -343,7 +352,7 @@ def run(root, base_id, config):
                                         model = create_model(candidate, task, features, config, root)
                                         model.fit(features.iloc[context], y[context])
                                 with threadpool_limits(limits=config["threads"]):
-                                    prediction = predict_model(model, task, features.iloc[indices], candidate["kind"])
+                                    prediction = predict_model(model, task, features.iloc[indices], candidate["kind"], decision_weights)
                                 checkpoint_write(checkpoint, indices, prediction)
                                 print(f"{task}/{name} fold {fold}: {start+len(indices)}/{len(validation)}", flush=True)
                             parts.append(prediction)
@@ -352,6 +361,7 @@ def run(root, base_id, config):
                         row = {"task": task, "model": name, "fold": fold, "n_train": len(training),
                             "n_context": len(context), "n_validation": len(validation), "patient_overlap": 0,
                             "context_indices_sha256": hashlib.sha256(context.tobytes()).hexdigest(),
+                            "decision_prior_power": prior_power,
                             "seconds": time.monotonic()-started, **score(task, y[validation], combined)}
                         write_json(result_file, row)
                         del model, parts, combined

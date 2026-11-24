@@ -73,6 +73,19 @@ def test_classifier_scores_are_reordered_by_labels_before_scoring():
     assert np.allclose(result["probabilities"], [[.7, .2, .1]])
 
 
+def test_class_prior_adjustment_uses_explicit_positive_weights_in_label_order():
+    class FakeClassifier:
+        classes_ = np.array(["NO", "<30", ">30"])
+        def predict_proba(self, frame):
+            return np.array([[.6, .1, .3]])
+    frame = pd.DataFrame({"a": [1]})
+    result = predict_model(FakeClassifier(), "readmission", frame, "tabicl", np.array([10., 1., 1.]))
+    assert result["prediction"].tolist() == ["<30"]
+    assert np.allclose(result["probabilities"], [[1/1.9, .3/1.9, .6/1.9]])
+    with pytest.raises(ValueError, match="weights"):
+        predict_model(FakeClassifier(), "readmission", frame, "tabicl", [0, 1, 1])
+
+
 def test_los_uses_conditional_median_and_clips_source_support():
     class FakeRegressor:
         def predict(self, frame, *, output_type):

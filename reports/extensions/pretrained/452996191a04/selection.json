@@ -1,0 +1,9 @@
+{
+  "selected": {
+    "los": "catboost_depth5",
+    "readmission": "catboost_depth7"
+  },
+  "promotion_allowed": true,
+  "scope": "development grouped CV; no new independent test",
+  "note": "Pilot subsets and partial folds are never eligible for promotion."
+}

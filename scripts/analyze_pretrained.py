@@ -16,9 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from patient_risk.data import LABELS
 from patient_risk.evaluation import los_groups, patient_bootstrap
+from patient_risk.experiments.bootstrap import classification_patient_bootstrap
 from patient_risk.experiments.pretrained import (checkpoint_read, configure_runtime,
     create_model, numeric_frame, patient_subset, reference_predictions, score, task_data)
 from patient_risk.io import digest, read_json, write_json
+configure_runtime(ROOT, 2)
 from patient_risk.reporting import markdown_table
 
 
@@ -102,9 +104,12 @@ def analyze(experiment_id, refit=False, bootstrap_repeats=300):
                 baseline[key][indices] = value
         decision["pooled_oof"] = score(task, y, prediction)
         decision["current_pooled_oof"] = score(task, y, baseline)
-        interval = patient_bootstrap(y, prediction["prediction"], frame.patient_nbr,
-            baseline["prediction"], "regression" if task == "los" else "classification",
-            bootstrap_repeats, config["seed"], early_score=prediction.get("early"), baseline_score=baseline.get("early"))
+        if task == "readmission":
+            interval = classification_patient_bootstrap(y, prediction["prediction"], frame.patient_nbr,
+                baseline["prediction"], prediction["early"], baseline["early"], bootstrap_repeats, config["seed"])
+        else:
+            interval = patient_bootstrap(y, prediction["prediction"], frame.patient_nbr,
+                baseline["prediction"], "regression", bootstrap_repeats, config["seed"])
         interval["difference_from_current"] = interval.pop("difference_from_dummy")
         interval["scope"] = "Exploratory OOF after model selection; ignores selection uncertainty and dependence between fold training sets"
         write_json(output / f"{task}_oof_intervals.json", interval)

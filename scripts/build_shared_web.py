@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import shutil
@@ -140,7 +141,24 @@ def build(root: Path, checkout: Path, experiment_id=None):
     shutil.copyfile(assets / "styles.css", public / "styles.css")
     for source in (root / "src/patient_risk/serving/shared").glob("*.mjs"):
         shutil.copyfile(source, public / source.name)
-    shutil.copyfile(root / "reports/delivery/fd45891cfdd2/index.html", public / "report.html")
+    report = (root / "reports/delivery/fd45891cfdd2/index.html").read_text(encoding="utf-8")
+    if experiment_id:
+        promotion = json.loads((root / f"reports/extensions/pretrained/{experiment_id}/promotion.json").read_text(encoding="utf-8"))
+        rows = []
+        for task, selected in promotion["tasks"].items():
+            if not selected.get("approved"):
+                continue
+            label = "LOS · MAE (ngày)" if task == "los" else "Tái nhập viện · Macro-F1"
+            rows.append(f"<tr><td>{label}</td><td>{escape(selected['model'])}</td>"
+                        f"<td>{selected['current_cv_mean']:.4f}</td><td>{selected['candidate_cv_mean']:.4f}</td></tr>")
+        banner = ('<section style="margin:24px;padding:24px;border:2px solid #237b9f;border-radius:12px">'
+            '<h2>Cập nhật mô hình đang dùng trên web</h2>'
+            f'<p>Lượt mở rộng <code>{experiment_id}</code>, CV 5 fold theo bệnh nhân trên development.</p>'
+            '<table><thead><tr><th>Bài toán / chỉ số</th><th>Mô hình hiện tại</th><th>CV trước</th><th>CV mới</th></tr></thead><tbody>'
+            + ''.join(rows) + '</tbody></table>'
+            '<p>Các bảng test phía dưới thuộc lượt nghiên cứu ban đầu. Các mô hình mới chưa có kiểm chứng test độc lập mới; điểm lớp chưa phải xác suất lâm sàng đã hiệu chỉnh.</p></section>')
+        report = report.replace('<body>', '<body>'+banner, 1)
+    (public / "report.html").write_text(report, encoding="utf-8")
     (checkout / "build.mjs").write_text(
         "import {cpSync,mkdirSync} from 'node:fs';\n"
         "mkdirSync('dist',{recursive:true});cpSync('public','dist',{recursive:true});\n", encoding="utf-8")

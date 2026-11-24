@@ -39,6 +39,11 @@ def main():
             worker = subprocess.Popen([str(python), "-X", "utf8", "-u", "-m", "patient_risk.experiments.pretrained", "--config", str(config)],
                 cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+            if os.name == "nt":
+                try:
+                    psutil.Process(worker.pid).nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    pass
             job.update(pid=worker.pid, started_utc=time.time())
             write_json(state_file, state)
             reason = None
