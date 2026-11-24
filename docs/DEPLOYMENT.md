@@ -29,7 +29,7 @@ Cần môi trường Python cùng model của run `fd45891cfdd2`, LOS extension 
 node --check .delivery-cache/patient-risk-site/public/app.js
 ```
 
-Bộ đối chiếu gồm 329 yêu cầu: ba lô dự báo, gán cụm, luật và đầu vào không hợp lệ. Có 256 hồ sơ development cộng mẫu giả và đầu vào biên (nhóm tuổi, mức đếm lớn, thiếu chủng tộc, danh mục chưa gặp). Kiểm tra nhãn và số thực với dung sai tuyệt đối `1e-10`, gồm CSV kết quả. Không dùng các phép so sánh này để chọn mô hình hoặc tính thêm chỉ số test. Bỏ `--experiment` để dựng mô hình ban đầu phục vụ tái lập; [hướng dẫn pretrained](PRETRAINED.md) mô tả cách chuẩn bị môi trường và artifact mới.
+Bộ đối chiếu gồm 347 yêu cầu: ba lô dự báo, gán cụm, luật và đầu vào không hợp lệ. Có 256 hồ sơ development cộng mẫu giả và đầu vào biên (nhóm tuổi, mức đếm lớn, thiếu chủng tộc, danh mục chưa gặp, boolean/khoảng trắng/số hệ 16/số vượt độ chính xác JavaScript). Kiểm tra nhãn và số thực với dung sai tuyệt đối `1e-10`, gồm CSV kết quả. Không dùng các phép so sánh này để chọn mô hình hoặc tính thêm chỉ số test. Bỏ `--experiment` để dựng mô hình ban đầu phục vụ tái lập; [hướng dẫn pretrained](PRETRAINED.md) mô tả cách chuẩn bị môi trường và artifact mới.
 
 `scripts/build_shared_web.py` tạo source triển khai tại `.delivery-cache/patient-risk-site/`. `public/` chứa tệp xuất và `build.mjs` sao chép chúng vào `dist/`. Source và artifact triển khai được đồng bộ với repository riêng của Site qua workflow của plugin Sites; credential ngắn hạn chỉ truyền qua stdin, không lưu trong repo. Dùng Site hiện có trong manifest để lấy credential, đồng bộ source, đóng gói archive, lưu version rồi deploy công khai. Không tạo Site mới cho mỗi lần cập nhật.
 

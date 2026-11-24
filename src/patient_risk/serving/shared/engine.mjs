@@ -21,8 +21,8 @@ export function diagnosisGroup(value) {
 }
 
 function integer(value, name) {
-  if (missing(value) || typeof value === 'boolean' || !Number.isFinite(Number(value)) ||
-      !Number.isInteger(Number(value)) || Number(value) < 0) fail(name+' phải là số nguyên không âm.');
+  const decimal = typeof value==='number' || (typeof value==='string' && /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?\s*$/.test(value));
+  if (missing(value) || !decimal || !Number.isSafeInteger(Number(value)) || Number(value) < 0) fail(name+' phải là số nguyên không âm hợp lệ.');
   return Number(value);
 }
 

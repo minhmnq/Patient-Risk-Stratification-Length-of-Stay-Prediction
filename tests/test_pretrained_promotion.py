@@ -6,8 +6,9 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from analyze_pretrained import collect_oof, promotion_gate
+from analyze_pretrained import collect_oof, deployed_reference, promotion_gate, verify_frozen_promotion
 from patient_risk.experiments.pretrained import checkpoint_write
+from patient_risk.io import digest, write_json
 
 RULES = {"minimum_winning_folds": 3, "los_minimum_relative_mae_gain": .005,
          "readmission_minimum_macro_f1_gain": .005, "readmission_minimum_early_ap_difference": -.005}
@@ -51,3 +52,33 @@ def test_oof_assembly_requires_every_row_once_and_preserves_multiclass_scores(tm
     corrupt[-1] = -1
     with pytest.raises(ValueError):
         collect_oof(lambda fold: tmp_path / str(fold), frame, corrupt)
+
+
+def test_promotion_compares_the_current_deployed_benchmark_and_rejects_other_folds(tmp_path):
+    current, candidate = 'a'*12, 'b'*12
+    manifest = {'base_run': 'initial', 'folds_sha256': {'classification': 'frozen'}}
+    write_json(tmp_path / 'deploy/shared/deployment.json', {'model_experiment': current})
+    folder = tmp_path / f'reports/extensions/pretrained/{current}'
+    write_json(folder / 'manifest.json', manifest)
+    write_json(folder / 'status.json', {'state': 'complete'})
+    write_json(folder / 'promotion.json', {'tasks': {'readmission': {'model': 'better_current'}}})
+    pd.DataFrame({'task': ['readmission'], 'model': ['better_current'], 'macro_f1': [.45]}).to_csv(folder / 'cv_results.csv', index=False)
+    result = deployed_reference(tmp_path, candidate, manifest)
+    assert result['tasks']['readmission']['model'] == 'better_current'
+    assert deployed_reference(tmp_path, current, manifest) is None
+    with pytest.raises(ValueError, match='different data'):
+        deployed_reference(tmp_path, candidate, {**manifest, 'folds_sha256': {'classification': 'changed'}})
+
+
+def test_deployed_artifacts_are_immutable_on_repeat_analysis(tmp_path):
+    experiment = 'd'*12
+    path = tmp_path / f'artifacts/pretrained/{experiment}/los_selected_model.joblib'
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b'fitted model')
+    record = {'deployment': {'site_version': 2}, 'tasks': {'los': {'deployed': True,
+              'model_file': path.relative_to(tmp_path).as_posix(), 'model_sha256': digest(path)}}}
+    assert verify_frozen_promotion(tmp_path, experiment, record)
+    path.write_bytes(b'changed')
+    with pytest.raises(ValueError, match='Frozen deployed artifact'):
+        verify_frozen_promotion(tmp_path, experiment, record)
+    assert not verify_frozen_promotion(tmp_path, experiment, {'tasks': {'los': {'deployed': False}}})

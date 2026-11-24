@@ -16,7 +16,9 @@ Gửi cùng link trên cho mọi người: [cách chia sẻ](docs/SHARING.md). N
 
 ## Nội dung đồ án
 
-Đang mở rộng dự báo với **TabICLv2, TabPFN v2 và CatBoost** trên các fold bệnh nhân đã cố định. Xem [thực nghiệm pretrained và điều kiện nâng cấp demo](docs/PRETRAINED.md). Chỉ mô hình vượt đối chiếu đầy đủ và kiểm tra Python–web mới được đưa vào bản dùng chung.
+Đã hoàn thành năm lượt thực nghiệm với **TabICLv2, TabPFN v2 và CatBoost**, gồm 51 lần đánh giá mô hình/fold trên các fold bệnh nhân đã cố định. CatBoost vượt đối chiếu đầy đủ và được đưa vào bản dùng chung; các cấu hình pretrained đã thử chưa đủ bằng chứng để thay thế. Xem [kết quả pretrained và điều kiện nâng cấp demo](docs/PRETRAINED.md).
+
+[Notebook 08](notebooks/08_pretrained_model_comparison.ipynb) bổ sung các bảng, biểu đồ và quyết định nâng cấp sau bộ notebook gốc; đã chạy sẵn, không cần tải weights hoặc dữ liệu bệnh nhân để đọc.
 
 Đồ án CRISP-DM trên **Diabetes 130-US Hospitals (1999–2008)**: phân cụm hồ sơ nhập viện, khai phá chẩn đoán, rà soát ngoại lệ, phân lớp tái nhập viện ba lớp và hồi quy số ngày nằm viện.
 
@@ -115,6 +117,7 @@ Dữ liệu và đầu ra lớn được `.gitignore` bỏ qua. Khi bàn giao, c
 | `04_readmission.ipynb` | CV, OOF, test, precision/recall, biến quan trọng và lỗi theo nhóm |
 | `05_length_of_stay.ipynb` | Danh sách biến nhập viện, baseline, MAE/RMSE và lỗi theo LOS thực tế |
 | `06_los_refinement_and_prediction.ipynb` | Mô hình LOS tối ưu MAE trên development và demo suy luận từ CSV |
+| `08_pretrained_model_comparison.ipynb` | Pretrained, đối chứng CatBoost, bootstrap và bản web đã triển khai |
 
 Phân tích biến quan trọng học lại cấu hình đã chọn trên bốn fold development và đo hoán vị trên tối đa 4.000 lượt validation của fold còn lại (ba lần lặp). Đây là diễn giải sau chọn mô hình, không phải ước lượng hiệu quả độc lập. Các bảng nhóm trên test chỉ mô tả lỗi của mô hình cố định; nhóm ít hơn 100 lượt được gắn cờ và chưa có khoảng tin cậy riêng.
 

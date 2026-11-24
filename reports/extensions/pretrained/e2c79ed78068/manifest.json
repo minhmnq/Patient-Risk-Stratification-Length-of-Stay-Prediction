@@ -1,0 +1,47 @@
+{
+  "experiment_id": "e2c79ed78068",
+  "base_run": "fd45891cfdd2",
+  "config": {
+    "seed": 42,
+    "threads": 2,
+    "device": "cpu",
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "validation_limit": 1024,
+    "batch_rows": 256,
+    "reference_los_extension": "489de08c27f3",
+    "candidates": [
+      {
+        "name": "tabicl_ctx4096_e2",
+        "kind": "tabicl",
+        "context_rows": 4096,
+        "n_estimators": 2,
+        "kv_cache": true,
+        "norm_methods": null,
+        "decision_prior_power": 1.0
+      }
+    ]
+  },
+  "code_sha256": "c874a4f3466ff53f5719153f2c873b007a79ef4e71862cf4e42324e5a12ad2cd",
+  "checkpoints_sha256": "6e210672e82a9e4431836cecffbe1138c6f47f4f41ec007360e090e67de43d4b",
+  "base_manifest_sha256": "d42559771639e1d47e800b9d12e22a638ad68810a9b7f4775a4c98577abc12cc",
+  "folds_sha256": {
+    "classification": "338ffd179cbee2db8cdabdf07b0aba464331c2d20d553e0327abae1a8ea50d57",
+    "regression": "0fa88d21ede202370fa3b4c248e81ff7aca66a89c42929a1d865b87e0ae1c772"
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1",
+    "torch": "2.15.0+cpu",
+    "tabicl": "2.2.0",
+    "catboost": "1.2.10",
+    "tabpfn": "10.2.0"
+  },
+  "scope": "Development only. Original test already viewed; no new test evaluation."
+}

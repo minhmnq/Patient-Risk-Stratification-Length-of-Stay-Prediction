@@ -68,9 +68,19 @@ try {
   const large=await api('batch',{task:'readmission',csv:toCSV(Array.from({length:1000},()=>discharge[0]))});
   assert.equal(large.rows,1000);
   await assert.rejects(api('predict',{task:'los',record:{...admission[0],age:'wrong'}}));
+  for(const [task,record] of [['los',admission[0]],['readmission',discharge[0]]]) {
+    for(const value of [true,' ','0x10',2**53,[],{bad:1}]) {
+      await assert.rejects(api('predict',{task,record:{...record,number_inpatient:value}}),
+        `Invalid numeric input accepted: ${task} ${JSON.stringify(value)}`);
+    }
+    for(const value of [' 2 ','2.0','2e0']) {
+      const result=await api('predict',{task,record:{...record,number_inpatient:value}});
+      assert.equal(result.predictions.length,1);
+    }
+  }
   await assert.rejects(api('predict',{task:'readmission',record:{...discharge[0],discharge_disposition_id:'11'}}));
   await assert.rejects(api('batch',{task:'los',csv:'age,age\n1,2'}));
-  console.log('Published worker checks passed: all five features, CSV export, 1,000-row batch, model checksums, validation and asset MIME.');
+  console.log('Published worker checks passed: all five features, CSV export, 1,000-row batch, model checksums, strict numeric validation and asset MIME.');
   console.log(JSON.stringify({los:[a.predictions[0].predicted_days,b.predictions[0].predicted_days],readmission:p,cluster:cluster.cluster}));
 } finally {
   if(worker)await worker.terminate();

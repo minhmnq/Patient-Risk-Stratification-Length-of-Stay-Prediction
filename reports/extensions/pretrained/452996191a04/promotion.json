@@ -153,8 +153,8 @@
   },
   "deployment": {
     "url": "https://patient-risk-minhmnq.densecoati32.chatgpt.site",
-    "site_version": 2,
-    "deployment_id": "appgdep_6b05ff73c91c81919668f783c4d045e5",
+    "site_version": 3,
+    "deployment_id": "appgdep_6b060b9bb74c8191acb4e1ca35361fe2",
     "verified_at": "2026-11-25"
   }
 }

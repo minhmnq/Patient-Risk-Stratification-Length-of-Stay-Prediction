@@ -37,8 +37,11 @@ def validate_input(frame: pd.DataFrame, task: str) -> pd.DataFrame:
         raise ValueError("age must use a source interval such as [60-70)")
     counts = PRIOR if task == "los" else COUNTS
     for column in counts:
+        if clean[column].map(lambda value: isinstance(value, (bool, np.bool_))).any():
+            raise ValueError(f"{column} must contain nonnegative, finite integers, not booleans")
         numeric = pd.to_numeric(clean[column], errors="raise")
-        if not np.isfinite(numeric.to_numpy(dtype=float)).all() or (numeric < 0).any() or (numeric % 1 != 0).any():
+        if (not np.isfinite(numeric.to_numpy(dtype=float)).all() or (numeric < 0).any()
+                or (numeric > 2**53-1).any() or (numeric % 1 != 0).any()):
             raise ValueError(f"{column} must contain nonnegative, finite integers")
         clean[column] = numeric.astype("int64")
     administrative = ["admission_type_id", "admission_source_id"]
@@ -56,8 +59,11 @@ def validate_input(frame: pd.DataFrame, task: str) -> pd.DataFrame:
         # This model's readmission cohort excluded death and hospice dispositions.
         from patient_risk.data import EXCLUDED_DISCHARGES
     for column in administrative:
+        if clean[column].map(lambda value: isinstance(value, (bool, np.bool_))).any():
+            raise ValueError(f"{column} must contain integer category codes, not booleans")
         numeric = pd.to_numeric(clean[column], errors="raise")
-        if not np.isfinite(numeric.to_numpy(dtype=float)).all() or (numeric < 0).any() or (numeric % 1 != 0).any():
+        if (not np.isfinite(numeric.to_numpy(dtype=float)).all() or (numeric < 0).any()
+                or (numeric > 2**53-1).any() or (numeric % 1 != 0).any()):
             raise ValueError(f"{column} must contain integer category codes")
         clean[column] = numeric.astype("int64").astype(str)
     if task == "readmission" and clean.discharge_disposition_id.isin(EXCLUDED_DISCHARGES).any():

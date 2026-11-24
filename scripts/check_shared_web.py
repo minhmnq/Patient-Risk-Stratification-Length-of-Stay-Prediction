@@ -89,6 +89,12 @@ def main():
         add("predict", {"task": task, "record": record}, lambda: service.predict(task, [record]))
         for bad in [{**record, "age": "wrong"}, {**record, "number_inpatient": -1}, {}, {**record, "admission_type_id": "nan"}]:
             add("predict", {"task": task, "record": bad}, lambda: service.predict(task, [bad]))
+        for invalid in [True, " ", "0x10", 2**53, [], {"bad": 1}]:
+            bad = {**record, "number_inpatient": invalid}
+            add("predict", {"task": task, "record": bad}, lambda: service.predict(task, [bad]))
+        for valid in [" 2 ", "2.0", "2e0"]:
+            changed = {**record, "number_inpatient": valid}
+            add("predict", {"task": task, "record": changed}, lambda: service.predict(task, [changed]))
     for bad in [{**service.examples["readmission"][0], "discharge_disposition_id": "11"},
                 {**service.examples["readmission"][0], "time_in_hospital": "15"},
                 {**service.examples["readmission"][0], "insulin": "wrong"}]:

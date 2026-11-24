@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -14,6 +16,47 @@ import psutil
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from patient_risk.io import write_json
+
+
+@contextmanager
+def queue_lock(root):
+    folder = root / "artifacts/pretrained"
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "queue.lock").open("a+b") as handle:
+        if handle.seek(0, 2) == 0:
+            handle.write(b"0")
+            handle.flush()
+        handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            raise RuntimeError("Another pretrained queue is running in this workspace; follow queue.json instead of starting a duplicate.") from error
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
+def record_worker_failure(root, log_file, reason):
+    text = log_file.read_text(encoding="utf-8", errors="replace")
+    matches = re.findall(r"^Pretrained experiment ([a-f0-9]{12}):", text, flags=re.MULTILINE)
+    if not matches:
+        return
+    status_file = root / "reports/extensions/pretrained" / matches[-1] / "status.json"
+    if status_file.is_file():
+        status = json.loads(status_file.read_text(encoding="utf-8"))
+        if status.get("state") == "running":
+            write_json(status_file, {"state": "failed", "stop_reason": reason,
+                                    "test_evaluated": False, "resume_from_verified_batches": True})
 
 
 def main():
@@ -68,11 +111,16 @@ def main():
                 time.sleep(3)
             job.update(state="complete" if worker.wait() == 0 else "failed", exit_code=worker.returncode,
                        stop_reason=reason, peak_rss_mib=round(peak/2**20, 1), finished_utc=time.time())
+            log.flush()
+            if job["state"] == "failed":
+                record_worker_failure(ROOT, log_file, reason or f"exit_code_{worker.returncode}")
             write_json(state_file, state)
     state["state"] = "complete" if all(job["state"] == "complete" for job in state["jobs"]) else "finished_with_errors"
     write_json(state_file, state)
     print(json.dumps(state, ensure_ascii=False), flush=True)
+    return 0 if state["state"] == "complete" else 1
 
 
 if __name__ == "__main__":
-    main()
+    with queue_lock(ROOT):
+        raise SystemExit(main())

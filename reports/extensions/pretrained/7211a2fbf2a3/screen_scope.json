@@ -1,0 +1,6 @@
+{
+  "reference_experiment": "452996191a04",
+  "same_oof_rows": true,
+  "promotion_allowed": false,
+  "scope": "Post-hoc screening on validation subsets, including explored blend weights; not independent validation"
+}

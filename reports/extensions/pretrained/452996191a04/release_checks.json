@@ -1,0 +1,40 @@
+{
+  "verified_at": "2026-11-25",
+  "experiment_id": "452996191a04",
+  "site_version": 3,
+  "automated_tests": {
+    "command": ".venv-pretrained/Scripts/python.exe -X utf8 -m pytest -q",
+    "passed": 107,
+    "failed": 0,
+    "elapsed_seconds": 26.05
+  },
+  "python_javascript_parity": {
+    "command": "scripts/check_shared_web.py --experiment 452996191a04",
+    "requests": 347,
+    "los_records": 299,
+    "readmission_records": 299,
+    "absolute_tolerance": 1e-10
+  },
+  "public_worker": {
+    "command": "node scripts/smoke_shared_web.mjs https://patient-risk-minhmnq.densecoati32.chatgpt.site --experiment 452996191a04",
+    "passed": true,
+    "fake_batch_rows": 1000,
+    "checks": [
+      "exact model experiment",
+      "five functions",
+      "model SHA-256",
+      "CSV export",
+      "strict numeric validation",
+      "JavaScript MIME"
+    ]
+  },
+  "original_delivery": {
+    "command": "scripts/verify_delivery.py --run-id fd45891cfdd2",
+    "passed": true,
+    "executed_notebooks": 6,
+    "executed_code_cells": 25,
+    "embedded_png_outputs": 9
+  },
+  "visual_verification": "No computer use or browser UI automation; layout not visually verified for this release.",
+  "evaluation_scope": "Development grouped CV after selection; no new independent test evaluation."
+}

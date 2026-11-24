@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.metadata
 from pathlib import Path
 import re
 import sys
@@ -63,6 +64,39 @@ def collect_oof(folder, frame, folds):
     return predictions
 
 
+def deployed_reference(root, experiment_id, manifest):
+    deployment_file = root / "deploy/shared/deployment.json"
+    if not deployment_file.is_file():
+        return None
+    reference_id = read_json(deployment_file).get("model_experiment")
+    if not reference_id or reference_id == experiment_id:
+        return None
+    if not re.fullmatch(r"[a-f0-9]{12}", reference_id):
+        raise ValueError("Invalid deployed reference ID")
+    output = root / "reports/extensions/pretrained" / reference_id
+    reference_manifest = read_json(output / "manifest.json")
+    if (reference_manifest["base_run"] != manifest["base_run"]
+            or reference_manifest["folds_sha256"] != manifest["folds_sha256"]):
+        raise ValueError("Deployed model uses different data or patient folds")
+    if read_json(output / "status.json")["state"] != "complete":
+        raise ValueError("Deployed reference benchmark is incomplete")
+    return {"experiment_id": reference_id, "artifacts": root / "artifacts/pretrained" / reference_id,
+            "tasks": read_json(output / "promotion.json")["tasks"],
+            "rows": pd.read_csv(output / "cv_results.csv")}
+
+
+def verify_frozen_promotion(root, experiment_id, previous):
+    if not previous.get("deployment") or not any(item.get("deployed") for item in previous.get("tasks", {}).values()):
+        return False
+    for task, item in previous["tasks"].items():
+        if not item.get("deployed"):
+            continue
+        expected = root / f"artifacts/pretrained/{experiment_id}/{task}_selected_model.joblib"
+        if item.get("model_file") != expected.relative_to(root).as_posix() or not expected.is_file() or digest(expected) != item["model_sha256"]:
+            raise ValueError("Frozen deployed artifact changed; preserve the release and investigate")
+    return True
+
+
 def analyze(experiment_id, refit=False, bootstrap_repeats=300):
     if not re.fullmatch(r"[a-f0-9]{12}", experiment_id):
         raise ValueError("Invalid experiment ID")
@@ -71,6 +105,9 @@ def analyze(experiment_id, refit=False, bootstrap_repeats=300):
     manifest = read_json(output / "manifest.json")
     config, base_id = manifest["config"], manifest["base_run"]
     configure_runtime(ROOT, config["threads"])
+    for package, expected in manifest["versions"].items():
+        if importlib.metadata.version(package) != expected:
+            raise ValueError(f"Benchmark environment changed: {package}; use the locked pretrained environment")
     if read_json(output / "status.json")["state"] != "complete":
         raise ValueError("Benchmark is not complete")
     if config.get("validation_limit") is not None or set(config["folds"]) != set(range(5)):
@@ -78,8 +115,17 @@ def analyze(experiment_id, refit=False, bootstrap_repeats=300):
     rules_path = ROOT / "configs/pretrained_promotion.json"
     rules = read_json(rules_path)
     results = pd.read_csv(output / "cv_results.csv")
+    previous_file = output / "promotion.json"
+    previous = read_json(previous_file) if previous_file.is_file() else {"tasks": {}}
+    if verify_frozen_promotion(ROOT, experiment_id, previous):
+        print("Verified frozen deployed release. Use a new experiment for further model changes.", flush=True)
+        return previous
+    reference = deployed_reference(ROOT, experiment_id, manifest)
     promotion = {"experiment_id": experiment_id, "rules_sha256": digest(rules_path),
-                 "scope": "Development grouped CV after selection; no new independent test", "tasks": {}}
+                 "scope": "Development grouped CV after selection; no new independent test", "tasks": {},
+                 "reference_experiment": reference["experiment_id"] if reference else None}
+    if previous.get("deployment"):
+        promotion["deployment"] = previous["deployment"]
     candidates = {row["name"]: row for row in config["candidates"]}
     for task in ["los", "readmission"]:
         current = "current_hgb" if task == "los" else "current_rf"
@@ -89,19 +135,27 @@ def analyze(experiment_id, refit=False, bootstrap_repeats=300):
         if means.empty:
             raise ValueError("No candidate results")
         name = str(means.index[0])
-        decision = promotion_gate(task, rows[rows.model == name], rows[rows.model == current], rules)
+        baseline_rows = rows[rows.model == current]
+        if reference:
+            current = reference["tasks"][task]["model"]
+            baseline_rows = reference["rows"][(reference["rows"].task == task) & (reference["rows"].model == current)]
+        decision = promotion_gate(task, rows[rows.model == name], baseline_rows, rules)
         decision.update(model=name, pretrained=candidates[name]["kind"] in {"tabicl", "tabpfn"}, deployed=False)
+        decision["reference_model"] = current
         frame, features, y, folds = task_data(ROOT, base_id, task)
         features = numeric_frame(features)
         prediction = collect_oof(lambda fold: artifacts / f"{task}_{name}_fold{fold}", frame, folds)
         baseline = {}
-        for fold in range(5):
-            indices = np.flatnonzero(folds == fold)
-            part = reference_predictions(ROOT, base_id, config["reference_los_extension"], task, fold, indices)[current]
-            for key, value in part.items():
-                if key not in baseline:
-                    baseline[key] = np.empty((len(frame), *value.shape[1:]), dtype=value.dtype)
-                baseline[key][indices] = value
+        if reference:
+            baseline = collect_oof(lambda fold: reference["artifacts"] / f"{task}_{current}_fold{fold}", frame, folds)
+        else:
+            for fold in range(5):
+                indices = np.flatnonzero(folds == fold)
+                part = reference_predictions(ROOT, base_id, config["reference_los_extension"], task, fold, indices)[current]
+                for key, value in part.items():
+                    if key not in baseline:
+                        baseline[key] = np.empty((len(frame), *value.shape[1:]), dtype=value.dtype)
+                    baseline[key][indices] = value
         decision["pooled_oof"] = score(task, y, prediction)
         decision["current_pooled_oof"] = score(task, y, baseline)
         if task == "readmission":
@@ -116,6 +170,20 @@ def analyze(experiment_id, refit=False, bootstrap_repeats=300):
         if task == "los":
             pd.DataFrame(los_groups(y, prediction["prediction"])).to_csv(output / "los_groups.csv", index=False)
         if decision["approved"] and refit:
+            old = previous.get("tasks", {}).get(task, {})
+            destination = artifacts / f"{task}_selected_model.joblib"
+            if old.get("model_file") and destination.is_file():
+                if (old["model"] != name or old.get("candidate") != candidates[name]
+                        or old.get("versions") != manifest["versions"] or digest(destination) != old["model_sha256"]):
+                    raise ValueError("Existing fitted artifact changed; preserve it and create a new experiment")
+                for key in ["model_file", "model_sha256", "features", "context_rows", "fitted_on", "versions", "candidate", "deployed"]:
+                    decision[key] = old[key]
+                if old.get("refit_engine_sha256"):
+                    decision["refit_engine_sha256"] = old["refit_engine_sha256"]
+                promotion["tasks"][task] = decision
+                write_json(output / "promotion.json", promotion)
+                print(f"Reused verified fitted model: {task}/{name}", flush=True)
+                continue
             context = patient_subset(frame, np.arange(len(frame)), candidates[name].get("context_rows"), config["seed"]+100)
             with threadpool_limits(limits=config["threads"]):
                 model = create_model(candidates[name], task, features, config, ROOT)
@@ -125,11 +193,11 @@ def analyze(experiment_id, refit=False, bootstrap_repeats=300):
                 power = candidates[name]["decision_prior_power"]
                 weights = {label: float((y == label).mean()**(-power)) for label in LABELS}
                 model = PriorAdjustedClassifier(model, weights)
-            destination = artifacts / f"{task}_selected_model.joblib"
             joblib.dump(model, destination)
             decision.update(model_file=destination.relative_to(ROOT).as_posix(), model_sha256=digest(destination),
                             features=list(features), context_rows=len(context), fitted_on="development only",
-                            versions=manifest["versions"], candidate=candidates[name])
+                            versions=manifest["versions"], candidate=candidates[name],
+                            refit_engine_sha256=digest(ROOT / "src/patient_risk/experiments/pretrained.py"))
             print(f"Refitted {task}/{name}, {len(context)} development rows", flush=True)
         promotion["tasks"][task] = decision
         write_json(output / "promotion.json", promotion)

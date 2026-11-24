@@ -59,9 +59,26 @@ Lượt full [`452996191a04`](../reports/extensions/pretrained/452996191a04/REPO
 
 LOS chọn depth 5, tái nhập viện chọn depth 7, đều 600 cây. Cả hai thắng mô hình hiện tại trên cả năm fold và vượt ngưỡng kỹ thuật. Mức giảm MAE LOS chỉ khoảng 0,0114 ngày (16 phút), cần diễn giải đúng quy mô. Những chỉ số này là CV sau lựa chọn; chưa có test độc lập mới.
 
-Bản web version 2 đã được kiểm tra từ URL công khai với đủ năm chức năng và CSV 1.000 dòng, dùng đúng experiment ID. Bộ xuất mới giảm tổng tệp công khai xuống khoảng 1,8 MiB; hai mô hình nâng cấp khớp Python trong bộ kiểm tra 329 yêu cầu với dung sai `1e-10`. Xem [quyết định triển khai](../reports/extensions/pretrained/452996191a04/PROMOTION.md).
+RMSE LOS của CatBoost vẫn hơi cao hơn dummy CV (3,0200 so với 3,0156 ngày); việc chọn model theo tiêu chí MAE đã định trước. [Notebook 08](../notebooks/08_pretrained_model_comparison.ipynb) có bảng và biểu đồ chạy sẵn, kiểm checksum của các báo cáo đầu vào và không đòi hỏi raw data/weights để đọc.
 
-Pretrained đã chạy thật với các checkpoint được xác minh, nhưng pilot nhỏ chưa vượt mốc hiện có. Các lượt sàng lọc tiếp theo dùng TabICL 4.096 / 8.192 dòng ngữ cảnh, cache KV và điều chỉnh prior từ **phần học** để xử lý mất cân bằng lớp. Đây vẫn là sàng lọc trên tập con validation, không tự động được triển khai.
+Bản web version 3 đã được kiểm tra từ URL công khai với đủ năm chức năng và CSV 1.000 dòng, dùng đúng experiment ID. Bộ xuất mới giảm tổng tệp công khai xuống khoảng 1,8 MiB; hai mô hình nâng cấp khớp Python trong bộ kiểm tra 347 yêu cầu với dung sai `1e-10`. Đã sửa và kiểm tra việc từ chối boolean, khoảng trắng, số hệ 16 và số nguyên vượt độ chính xác JavaScript trong đầu vào số. Xem [quyết định triển khai](../reports/extensions/pretrained/452996191a04/PROMOTION.md) và [biên bản kiểm tra](../reports/extensions/pretrained/452996191a04/release_checks.json).
+
+## Kết quả pretrained đã hoàn tất
+
+Năm lượt đã hoàn thành, gồm 51 lần đánh giá ứng viên/fold và hai lần refit mô hình được chọn. Pilot TabICL 256/1.024 và TabPFN v2 512 dòng ngữ cảnh chạy một fold, 256 hồ sơ mỗi bài toán; cả ba cấu hình chưa vượt baseline tương ứng. [Kết quả pilot](../reports/extensions/pretrained/3022ae7022fe/REPORT.md).
+
+Sau pilot, ba lượt TabICL dùng cache KV và điều chỉnh prior từ **phần học** để xử lý mất cân bằng lớp. Mỗi lượt sàng lọc dùng cùng 1.024 hồ sơ/fold, tổng 5.120 hồ sơ cho mỗi bài toán được thử. Bảng sau chỉ so sánh các điểm trên đúng tập con này, tách khỏi điểm full ở trên:
+
+| Cấu hình | LOS MAE | Macro-F1 tái nhập viện | AP `<30` |
+| --- | ---: | ---: | ---: |
+| CatBoost đang dùng, trên cùng tập con | 2,1526 | 0,4491 | 0,2512 |
+| [TabICL 4.096, ensemble 2](../reports/extensions/pretrained/e2c79ed78068/SCREEN_COMPARISON.md) | 2,1805 | 0,4230 | 0,2201 |
+| [TabICL 8.192, ensemble 1](../reports/extensions/pretrained/7b04484331b8/SCREEN_COMPARISON.md) | 2,1681 | 0,4303 | 0,2191 |
+| [TabICL 4.096 + GapEncoder 10 topics](../reports/extensions/pretrained/7211a2fbf2a3/SCREEN_COMPARISON.md) | Không thử | 0,4283 | 0,2213 |
+
+Đã thăm dò phối hợp đầu ra với trọng số pretrained 0,1/0,25/0,5/0,75. Điểm Macro-F1 tốt nhất là 0,4528 ở 90% CatBoost + 10% TabICL 8.192, tăng 0,0037 so với CatBoost trên cùng hồ sơ, dưới ngưỡng 0,005; AP giảm nhẹ xuống 0,2509. Các phối hợp LOS đều làm MAE tăng. Vì trọng số được xem sau screening và chưa qua full validation, không triển khai các phối hợp này.
+
+Kết luận thực nghiệm: giữ CatBoost đã qua full validation. Kết quả này chỉ áp dụng cho các cấu hình/ngữ cảnh đã thử trên CPU; chưa đánh giá pretrained trên toàn bộ validation 79.655/81.613 lượt. RAM đỉnh cao nhất quan sát được khoảng 1,87 GiB ở lượt 8.192; toàn bộ worker dùng hai luồng. Xem [runtime](../reports/extensions/pretrained/452996191a04/runtime.json) và notebook để kiểm tra phạm vi từng lượt.
 
 Bootstrap phân lớp đã được tối ưu bằng cách mã hóa nhãn và sắp xếp điểm một lần. Trên đủ 79.655 lượt và 300 lần bootstrap, khoảng tin cậy khớp cách tính ban đầu với sai khác lớn nhất `2,8e-17`; lượt đối chiếu tối ưu mất khoảng 6,84 giây trên máy phát triển. Có thể kiểm tra lại:
 
@@ -69,7 +86,7 @@ Bootstrap phân lớp đã được tối ưu bằng cách mã hóa nhãn và s�
 .\.venv\Scripts\python.exe -X utf8 scripts/verify_fast_bootstrap.py --experiment 452996191a04
 ```
 
-Các ngưỡng kỹ thuật được ghi trước kết quả full trong `configs/pretrained_promotion.json`: LOS giảm MAE ít nhất 0,5% so với HGB, hoặc tái nhập viện tăng Macro-F1 ít nhất 0,005 so với RF; cần thắng tối thiểu ba trong năm fold. AP lớp `<30` không được giảm quá 0,005. Ngưỡng này không thay thế kiểm chứng lâm sàng.
+Các ngưỡng kỹ thuật được ghi trước kết quả full trong `configs/pretrained_promotion.json`: LOS giảm MAE ít nhất 0,5%, hoặc tái nhập viện tăng Macro-F1 ít nhất 0,005; cần thắng tối thiểu ba trong năm fold. AP lớp `<30` không được giảm quá 0,005. Lượt đầu đối chiếu HGB/RF; các lượt sau đối chiếu OOF của mô hình đang triển khai để tránh thay bằng ứng viên chỉ vượt mốc cũ. Bản đã triển khai được giữ nguyên artifact/checksum khi chạy lại phân tích. Ngưỡng này không thay thế kiểm chứng lâm sàng.
 
 Sau khi một lượt full hoàn tất:
 

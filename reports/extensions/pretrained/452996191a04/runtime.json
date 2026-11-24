@@ -17,6 +17,24 @@
       "state": "complete",
       "peak_rss_mib": 440.0,
       "elapsed_seconds": 748.5985062122345
+    },
+    {
+      "config": "configs/pretrained_screen4096.json",
+      "state": "complete",
+      "peak_rss_mib": 911.8,
+      "elapsed_seconds": 715.4610061645508
+    },
+    {
+      "config": "configs/pretrained_screen8192.json",
+      "state": "complete",
+      "peak_rss_mib": 1915.1,
+      "elapsed_seconds": 1099.196311712265
+    },
+    {
+      "config": "configs/pretrained_topics_screen.json",
+      "state": "complete",
+      "peak_rss_mib": 1126.7,
+      "elapsed_seconds": 495.955646276474
     }
   ]
 }
