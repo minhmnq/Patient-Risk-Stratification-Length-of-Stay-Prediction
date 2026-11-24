@@ -1,0 +1,23 @@
+{
+  "tabicl": {
+    "repo": "jingang/TabICL",
+    "revision": "4dcd344ece2c00be9e831fdd35bed57b5ad83e19",
+    "license_url": "https://github.com/soda-inria/tabicl/blob/main/LICENSE",
+    "files": [
+      {"name": "tabicl-classifier-v2-20260212.ckpt", "sha256": "bdc7dbd5e4ff21f8f0456fcf90c6b7cdf72dbea960f2d05b19bec19f9b3d4ed0", "bytes": 110368038},
+      {"name": "tabicl-regressor-v2-20260212.ckpt", "sha256": "0db9cb538f114e79026bf08f45f41ad8dd7ad2de2aaca9a5ca8cd3bd9748ae7a", "bytes": 114324594}
+    ]
+  },
+  "tabpfn_v2_classifier": {
+    "repo": "Prior-Labs/TabPFN-v2-clf",
+    "revision": "275f19d2add9c2c0de38f9ebaded3856599fa2e7",
+    "license_url": "https://huggingface.co/Prior-Labs/TabPFN-v2-clf/blob/main/LICENSE.txt",
+    "files": [{"name": "tabpfn-v2-classifier-v2_default.ckpt", "sha256": "cf8c519c01eaf1613ee91239006d57b1c806ff5f23ac1aeb1315ba1015210e49", "bytes": 29009539}]
+  },
+  "tabpfn_v2_regressor": {
+    "repo": "Prior-Labs/TabPFN-v2-reg",
+    "revision": "02a44705ff7790b50cded404bc59adb94da456a1",
+    "license_url": "https://huggingface.co/Prior-Labs/TabPFN-v2-reg/blob/main/LICENSE.txt",
+    "files": [{"name": "tabpfn-v2-regressor-v2_default.ckpt", "sha256": "2ab5a07d5c41dfe6db9aa7ae106fc6de898326c2765be66505a07e2868c10736", "bytes": 44390977}]
+  }
+}

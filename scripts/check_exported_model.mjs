@@ -1,0 +1,11 @@
+import {readFileSync} from 'node:fs';
+import path from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {gunzipSync} from 'node:zlib';
+const [folder,engine]=process.argv.slice(2);
+const {infer}=await import(pathToFileURL(engine));
+let input='';for await(const chunk of process.stdin)input+=chunk;
+const {model,records}=JSON.parse(input);
+const data=gunzipSync(readFileSync(path.join(folder,model.file)));
+const buffer=data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength);
+process.stdout.write(JSON.stringify(records.map(record=>infer(record,model,buffer))));

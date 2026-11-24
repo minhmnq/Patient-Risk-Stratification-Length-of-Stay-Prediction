@@ -1,2 +1,4 @@
 # Preserve exact bytes: experiment manifests contain file SHA-256 checksums.
 * -text
+# Accept Windows line endings while preserving checksummed artifact bytes.
+* whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

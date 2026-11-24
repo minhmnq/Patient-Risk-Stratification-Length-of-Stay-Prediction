@@ -1,0 +1,6 @@
+{
+  "selected": {},
+  "promotion_allowed": false,
+  "scope": "development grouped CV; no new independent test",
+  "note": "Pilot subsets and partial folds are never eligible for promotion."
+}

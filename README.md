@@ -14,6 +14,8 @@ Gửi cùng link trên cho mọi người: [cách chia sẻ](docs/SHARING.md). N
 
 ## Nội dung đồ án
 
+Đang mở rộng dự báo với **TabICLv2, TabPFN v2 và CatBoost** trên các fold bệnh nhân đã cố định. Xem [thực nghiệm pretrained và điều kiện nâng cấp demo](docs/PRETRAINED.md). Chỉ mô hình vượt đối chiếu đầy đủ và kiểm tra Python–web mới được đưa vào bản dùng chung.
+
 Đồ án CRISP-DM trên **Diabetes 130-US Hospitals (1999–2008)**: phân cụm hồ sơ nhập viện, khai phá chẩn đoán, rà soát ngoại lệ, phân lớp tái nhập viện ba lớp và hồi quy số ngày nằm viện.
 
 Lượt thực nghiệm đầy đủ đầu tiên đã hoàn tất. Xem [kết quả và diễn giải](reports/RESULTS.md). Các giới hạn, bao gồm việc mô hình LOS chưa vượt baseline về MAE, được giữ nguyên trong báo cáo.

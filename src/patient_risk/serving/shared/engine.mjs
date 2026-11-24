@@ -66,8 +66,20 @@ function preprocess(record, model) {
 export function infer(record, model, buffer) {
   if (model.kind === 'constant') return model.constant;
   // sklearn RF prediction converts inputs to float32. HGB keeps float64.
-  const x = preprocess(record,model).map(v=>model.kind==='random_forest'?Math.fround(v):v);
+  const x = preprocess(record,model).map(v=>['random_forest','catboost'].includes(model.kind)?Math.fround(v):v);
   const data = new DataView(buffer);
+  if (model.kind==='catboost') {
+    const values=Array(model.outputs).fill(0);
+    for(const tree of model.trees) {
+      let leaf=0;
+      for(let level=0;level<tree.features.length;level++)if(x[tree.features[level]]>tree.borders[level])leaf+=2**level;
+      for(let i=0;i<model.outputs;i++)values[i]+=data.getFloat64(8*(tree.offset+leaf*model.outputs+i),true);
+    }
+    for(let i=0;i<values.length;i++)values[i]=model.scale*values[i]+model.bias[i];
+    if(!model.classes.length)return clip(values[0],1,14);
+    const maximum=Math.max(...values);const exponentials=values.map(v=>Math.exp(v-maximum));const sum=exponentials.reduce((a,b)=>a+b,0);
+    return exponentials.map(v=>v/sum);
+  }
   let prediction = model.baseline ?? 0;
   const scores = [0,0,0];
   for (const root of model.roots) {

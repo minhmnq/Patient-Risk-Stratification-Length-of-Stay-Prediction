@@ -1,0 +1,13 @@
+{
+  "seed": 42,
+  "threads": 2,
+  "device": "cpu",
+  "folds": [0, 1, 2, 3, 4],
+  "validation_limit": null,
+  "batch_rows": 256,
+  "reference_los_extension": "489de08c27f3",
+  "candidates": [
+    {"name": "catboost_depth5", "kind": "catboost", "iterations": 600, "depth": 5, "learning_rate": 0.05, "l2_leaf_reg": 10.0, "balanced": true},
+    {"name": "catboost_depth7", "kind": "catboost", "iterations": 600, "depth": 7, "learning_rate": 0.05, "l2_leaf_reg": 10.0, "balanced": true}
+  ]
+}

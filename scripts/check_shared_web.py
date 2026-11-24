@@ -45,9 +45,13 @@ def compare(actual, expected, path="result"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--public", type=Path, default=Path(".delivery-cache/patient-risk-site/public"))
+    parser.add_argument("--experiment", help="Use the exact approved model upgrades exported into this Site")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     service = DemoService(root, "fd45891cfdd2", "489de08c27f3")
+    if args.experiment:
+        from patient_risk.serving.promoted import apply_promoted_models
+        apply_promoted_models(service, root, args.experiment)
     cases, expected = [], []
 
     def add(path, body, call):

@@ -1,0 +1,11 @@
+{
+  "scope": "Development OOF evidence only; original test already viewed",
+  "minimum_folds": 5,
+  "require_full_validation": true,
+  "minimum_winning_folds": 3,
+  "los_minimum_relative_mae_gain": 0.005,
+  "readmission_minimum_macro_f1_gain": 0.005,
+  "readmission_minimum_early_ap_difference": -0.005,
+  "pretrained_pilots_eligible": false,
+  "notes": "Fixed before full benchmark results. These operational gates do not establish independent clinical validity."
+}

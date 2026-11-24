@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import shutil
 import struct
+import tempfile
 
 import numpy as np
 import pandas as pd
@@ -50,6 +51,26 @@ def export_model(pipeline, folder, name):
                 payload.extend(struct.pack("<iIIIdd", -1 if node["is_leaf"] else int(node["feature_idx"]),
                     int(node["left"]), int(node["right"]), int(node["missing_go_to_left"]),
                     float(node["num_threshold"]), float(node["value"])))
+    elif type(model).__name__ in {"CatBoostRegressor", "CatBoostClassifier"}:
+        with tempfile.TemporaryDirectory(dir=folder.parent) as temporary:
+            exported = Path(temporary) / "catboost.json"
+            model.save_model(str(exported), format="json")
+            tree_model = json.loads(exported.read_text(encoding="utf-8"))
+        if tree_model["features_info"].get("categorical_features"):
+            raise ValueError("Shared CatBoost export requires the fitted numeric/one-hot pipeline")
+        classes = model.classes_.tolist() if type(model).__name__ == "CatBoostClassifier" else []
+        spec.update(kind="catboost", classes=classes, outputs=len(classes) or 1,
+                    scale=float(tree_model["scale_and_bias"][0]), bias=tree_model["scale_and_bias"][1], trees=[])
+        for tree in tree_model["oblivious_trees"]:
+            splits = tree.get("splits") or []
+            if any(split["split_type"] != "FloatFeature" for split in splits):
+                raise ValueError("Unsupported CatBoost split; never silently approximate CTR/categorical splits")
+            leaves = tree["leaf_values"]
+            if len(leaves) != (2**len(splits))*spec["outputs"]:
+                raise ValueError("Unexpected CatBoost leaf dimensions")
+            spec["trees"].append({"features": [split["float_feature_index"] for split in splits],
+                "borders": [split["border"] for split in splits], "offset": len(payload)//8})
+            payload.extend(np.asarray(leaves, dtype="<f8").tobytes())
     else:
         assert type(model).__name__ == "RandomForestClassifier"
         spec.update(kind="random_forest", stride=48, classes=model.classes_.tolist())
@@ -71,7 +92,7 @@ def export_model(pipeline, folder, name):
     return spec
 
 
-def build(root: Path, checkout: Path):
+def build(root: Path, checkout: Path, experiment_id=None):
     checkout.mkdir(parents=True, exist_ok=True)
     public = checkout / "public"
     public.mkdir(exist_ok=True)
@@ -80,6 +101,10 @@ def build(root: Path, checkout: Path):
     (checkout / ".gitignore").write_text("dist/\nnode_modules/\n", encoding="utf-8")
     (checkout / ".gitattributes").write_text("* -text\n", encoding="utf-8")
     service = DemoService(root, "fd45891cfdd2", "489de08c27f3")
+    if experiment_id:
+        from patient_risk.serving.promoted import apply_promoted_models
+        loaded = apply_promoted_models(service, root, experiment_id)
+        print("Verified model upgrades:", loaded, flush=True)
     spec = {"format": 1, "metadata": service.metadata(), "counts": COUNTS, "prior": PRIOR,
             "excluded_discharges": sorted(EXCLUDED_DISCHARGES),
             "models": {name: export_model(model, public, name) for name, model in service.models.items()},
@@ -127,5 +152,6 @@ def build(root: Path, checkout: Path):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, default=Path(".delivery-cache/patient-risk-site"))
+    parser.add_argument("--experiment", help="Explicit completed benchmark with approved, fitted upgrades")
     args = parser.parse_args()
-    build(Path(__file__).resolve().parents[1], args.checkout.resolve())
+    build(Path(__file__).resolve().parents[1], args.checkout.resolve(), args.experiment)

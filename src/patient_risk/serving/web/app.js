@@ -109,7 +109,7 @@ function downloadButton(target,result,name){
 function modelDetails(target,result){
   const details=document.createElement('details');details.appendChild(el('summary','Mô hình và nguồn kết quả'));
   details.appendChild(el('p','Mô hình: '+result.model.model,'result-note'));
-  details.appendChild(el('p',result.model.extension_id?'Mô hình LOS mở rộng, được chọn trên development; chưa đánh giá test độc lập.':'Mô hình được chọn trong lượt thực nghiệm ban đầu.','result-note'));
+  details.appendChild(el('p',result.model.evaluation_note||(result.model.extension_id?'Mô hình LOS mở rộng, được chọn trên development; chưa đánh giá test độc lập.':'Mô hình được chọn trong lượt thực nghiệm ban đầu.'),'result-note'));
   target.appendChild(details);
 }
 function renderTable(target,rows,columns){

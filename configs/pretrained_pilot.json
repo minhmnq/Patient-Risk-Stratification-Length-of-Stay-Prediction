@@ -1,0 +1,14 @@
+{
+  "seed": 42,
+  "threads": 2,
+  "device": "cpu",
+  "folds": [0],
+  "validation_limit": 256,
+  "batch_rows": 64,
+  "reference_los_extension": "489de08c27f3",
+  "candidates": [
+    {"name": "tabicl_ctx256", "kind": "tabicl", "context_rows": 256, "n_estimators": 1},
+    {"name": "tabicl_ctx1024", "kind": "tabicl", "context_rows": 1024, "n_estimators": 1},
+    {"name": "tabpfn_v2_ctx512", "kind": "tabpfn", "checkpoint_family": "tabpfn_v2", "context_rows": 512, "n_estimators": 1}
+  ]
+}
