@@ -120,6 +120,11 @@ def analyze(experiment_id, refit=False, bootstrap_repeats=300):
             with threadpool_limits(limits=config["threads"]):
                 model = create_model(candidates[name], task, features, config, ROOT)
                 model.fit(features.iloc[context], y[context])
+            if task == "readmission" and candidates[name].get("decision_prior_power", 0):
+                from patient_risk.serving.adjusted import PriorAdjustedClassifier
+                power = candidates[name]["decision_prior_power"]
+                weights = {label: float((y == label).mean()**(-power)) for label in LABELS}
+                model = PriorAdjustedClassifier(model, weights)
             destination = artifacts / f"{task}_selected_model.joblib"
             joblib.dump(model, destination)
             decision.update(model_file=destination.relative_to(ROOT).as_posix(), model_sha256=digest(destination),

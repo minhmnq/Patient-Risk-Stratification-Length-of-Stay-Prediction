@@ -142,7 +142,13 @@ def create_model(candidate, task, features, config, root):
             random_state=config["seed"], norm_methods=candidate.get("norm_methods", ["none"]),
             model_path=str(checkpoint), allow_auto_download=False,
             disk_offload_dir=str(root / "artifacts/pretrained/offload"))
-        return (TabICLRegressor if task == "los" else TabICLClassifier)(**options)
+        estimator = (TabICLRegressor if task == "los" else TabICLClassifier)(**options)
+        if candidate.get("string_encoding") == "topics":
+            from skrub import GapEncoder, TableVectorizer
+            encoder = TableVectorizer(low_cardinality="passthrough", high_cardinality=GapEncoder(
+                n_components=candidate.get("text_components", 10), random_state=config["seed"]), n_jobs=1)
+            return Pipeline([("string_features", encoder), ("model", estimator)])
+        return estimator
     if kind == "tabpfn":
         # An explicit, already obtained checkpoint avoids any browser/login flow.
         family = candidate["checkpoint_family"] + ("_regressor" if task == "los" else "_classifier")
@@ -229,7 +235,7 @@ def experiment_identity(root, base_id, config):
         "folds_sha256": {task: digest(root / f"reports/runs/{base_id}/{task}/fold_assignment.csv")
                          for task in ["classification", "regression"]},
         "versions": {name: importlib.metadata.version(name) for name in
-                     ["numpy", "pandas", "scikit-learn", "torch", "tabicl", "catboost", "tabpfn"]},
+                     ["numpy", "pandas", "scikit-learn", "torch", "tabicl", "catboost", "tabpfn", "skrub"]},
         "scope": "Development only. Original test already viewed; no new test evaluation."}
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:12], identity
 
@@ -260,7 +266,8 @@ def update_report(output, rows, config):
             continue
         table = table.sort_values([metric, "model"], ascending=[task=="los", True])
         selections[task] = table.iloc[0].model
-    expected_pairs = {(task, candidate["name"]) for task in ["los", "readmission"] for candidate in config["candidates"]}
+    expected_pairs = {(task, candidate["name"]) for task in ["los", "readmission"] for candidate in config["candidates"]
+                      if task in candidate.get("tasks", ["los", "readmission"])}
     completed_pairs = {(row["task"], row["model"]) for row in summaries if row["selection_eligible"]}
     all_complete = expected_pairs.issubset(completed_pairs)
     new_winner = any(name in {candidate["name"] for candidate in config["candidates"]} for name in selections.values())
@@ -316,6 +323,8 @@ def run(root, base_id, config):
                         "seconds": 0., **score(task, y[validation], prediction)})
                 update_report(output, rows, config)
                 for candidate in config["candidates"]:
+                    if task not in candidate.get("tasks", ["los", "readmission"]):
+                        continue
                     name = candidate["name"]
                     if not re.fullmatch(r"[a-z][a-z0-9_]*", name):
                         raise ValueError("Invalid candidate name")

@@ -41,6 +41,8 @@ def apply_promoted_models(service, root: Path, experiment_id: str):
         packages = ["numpy", "pandas", "scikit-learn", "catboost"]
         if selected.get("pretrained"):
             packages += ["torch", "tabicl", "tabpfn"]
+            if selected.get("candidate", {}).get("string_encoding"):
+                packages += ["skrub"]
         for package in packages:
             if importlib.metadata.version(package) != selected["versions"][package]:
                 raise ValueError(f"Promoted model environment differs: {package}")

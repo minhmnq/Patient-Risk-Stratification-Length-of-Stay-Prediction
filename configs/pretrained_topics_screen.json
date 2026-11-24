@@ -1,0 +1,12 @@
+{
+  "seed": 42,
+  "threads": 2,
+  "device": "cpu",
+  "folds": [0, 1, 2, 3, 4],
+  "validation_limit": 1024,
+  "batch_rows": 256,
+  "reference_los_extension": "489de08c27f3",
+  "candidates": [
+    {"name": "tabicl_topics_ctx4096_e2", "kind": "tabicl", "tasks": ["readmission"], "context_rows": 4096, "n_estimators": 2, "kv_cache": true, "norm_methods": null, "decision_prior_power": 1.0, "string_encoding": "topics", "text_components": 10}
+  ]
+}
