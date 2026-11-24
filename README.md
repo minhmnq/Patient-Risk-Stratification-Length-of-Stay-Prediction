@@ -1,18 +1,18 @@
 # Patient Risk Stratification and Length-of-Stay Prediction
 
-## Mở ứng dụng demo
+## Dùng thử trực tuyến
 
-**Nhấp đúp [start_demo.cmd](start_demo.cmd)**, đợi máy chủ sẵn sàng và mở **http://127.0.0.1:8765**. Giữ cửa sổ chạy ứng dụng mở trong lúc thử.
+**[Mở Patient Risk — web dùng chung](https://patient-risk-minhmnq.densecoati32.chatgpt.site)**
 
-Giao diện có 5 chức năng: nhập hồ sơ dự báo LOS, dự báo tái nhập viện, xếp cụm, dự báo theo tệp CSV và tra luật chẩn đoán. Các nút gửi dữ liệu tới mô hình Python đã lưu và trả kết quả mới. Có mẫu giả để thử ngay và nút tải CSV kết quả. Xem [hướng dẫn demo](docs/DEMO.md).
+Bạn và bạn bè mở link bằng trình duyệt trên máy tính hoặc điện thoại. Không cần clone repo, cài Python, chạy file `.cmd` hay giữ máy của người chia sẻ bật. Bản web được triển khai trên hosting; các mô hình đã học được tải và chạy trong trình duyệt bằng Web Worker.
 
-```powershell
-.\scripts\start_app.ps1
-```
+Giao diện có **5 chức năng thực sự tương tác**: dự báo số ngày nằm viện, phân lớp tái nhập viện, xếp nhóm hồ sơ, dự báo hàng loạt từ CSV và tra luật chẩn đoán. Mỗi biểu mẫu có dữ liệu giả để thử; kết quả dự báo có thể tải thành CSV. [Hướng dẫn dùng thử](docs/DEMO.md).
 
-Các trang trong `reports/` là báo cáo kết quả; ứng dụng tương tác được phục vụ bởi máy chủ cục bộ ở địa chỉ trên.
+Lần đầu chạy tái nhập viện, trình duyệt tải thêm khoảng 4,8 MiB mô hình. Hồ sơ và CSV được tính ngay trong trình duyệt, không gửi lên máy chủ và không lưu vào cơ sở dữ liệu. Đây là demo nghiên cứu, không dùng để quyết định điều trị.
 
-Để bạn bè dùng thử qua link HTTPS, xem [hướng dẫn chia sẻ](docs/SHARING.md). Script `scripts/share_demo.ps1` bật/reuse phiên chia sẻ; `scripts/stop_sharing.ps1` tắt link ngoài mà giữ ứng dụng cục bộ.
+Gửi cùng link trên cho mọi người: [cách chia sẻ](docs/SHARING.md). Nhóm phát triển vẫn có thể chạy bản Python tại máy theo [hướng dẫn chạy cục bộ](docs/DEMO.md#chạy-bản-python-tại-máy). Chi tiết đóng gói, đối chiếu mô hình và cập nhật hosting nằm trong [triển khai web](docs/DEPLOYMENT.md).
+
+## Nội dung đồ án
 
 Đồ án CRISP-DM trên **Diabetes 130-US Hospitals (1999–2008)**: phân cụm hồ sơ nhập viện, khai phá chẩn đoán, rà soát ngoại lệ, phân lớp tái nhập viện ba lớp và hồi quy số ngày nằm viện.
 

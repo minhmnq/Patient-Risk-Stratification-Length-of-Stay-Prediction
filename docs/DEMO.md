@@ -1,14 +1,8 @@
 # Chạy demo có chức năng
 
-Trong File Explorer, nhấp đúp `start_demo.cmd` ở thư mục gốc. Đợi cửa sổ hiện `Patient Risk demo ready`, rồi mở **http://127.0.0.1:8765**. Giữ cửa sổ đang chạy; nhấn Ctrl+C để dừng. Bấm liên kết `.cmd` trong Codex sẽ mở mã nguồn, không thực thi tệp.
+Mở **[Patient Risk — web dùng chung](https://patient-risk-minhmnq.densecoati32.chatgpt.site)**. Đợi biểu mẫu xuất hiện, sửa hồ sơ mẫu rồi bấm nút dự báo. Bạn bè dùng cùng link này, không cần cài Python hoặc chạy `start_demo.cmd`.
 
-Có thể dùng PowerShell:
-
-```powershell
-.\scripts\start_app.ps1
-```
-
-Nếu cổng đang bận, dùng `.\scripts\start_app.ps1 -Port 8766` và mở địa chỉ với cổng mới. Không cần huấn luyện lại; ứng dụng nạp các mô hình có checksum đã lưu trong workspace.
+Các mô hình đã học chạy trong trình duyệt, không cần máy của người chia sẻ bật. Lần đầu dùng tái nhập viện, trình duyệt tải thêm khoảng 4,8 MiB; lần đầu bấm dự báo có thể cần chờ tải mô hình. Web Worker tính dự báo để giao diện vẫn phản hồi khi xử lý CSV.
 
 ## Các thao tác có thể thử
 
@@ -32,7 +26,19 @@ Nút **Nạp hồ sơ mẫu** luân phiên ba hồ sơ giả. Khi dùng LOS mở
 - Tỷ lệ tái nhập viện của cụm là thống kê nhóm lịch sử, không phải rủi ro cá nhân của hồ sơ đang nhập.
 - Luật chẩn đoán mô tả đồng xuất hiện, không đề nghị chẩn đoán hoặc chứng minh nhân quả.
 
-Ứng dụng chỉ phục vụ tại máy. Dữ liệu gửi từ biểu mẫu/tệp được xử lý trong bộ nhớ, không được lưu thành hồ sơ và không gửi sang dịch vụ bên ngoài. Các tệp CSV kết quả chỉ được tạo khi người dùng tải xuống từ trình duyệt.
+Dữ liệu từ biểu mẫu/CSV được xử lý trong bộ nhớ trình duyệt, không được gửi lên máy chủ hoặc lưu thành hồ sơ. Kết quả CSV chỉ được tạo khi người dùng tải xuống. Bản web không có tài khoản, kho bệnh án hay chia sẻ kết quả tự động giữa các người dùng.
+
+## Chạy bản Python tại máy
+
+Phần này dành cho nhóm phát triển, cần môi trường và mô hình đã tạo từ pipeline. Trong PowerShell ở thư mục dự án:
+
+```powershell
+.\scripts\start_app.ps1
+```
+
+Đợi hiện `Patient Risk demo ready`, rồi mở **http://127.0.0.1:8765**. Giữ tiến trình chạy trong lúc dùng bản cục bộ; nhấn Ctrl+C để dừng. Có thể nhấp đúp `start_demo.cmd` trong File Explorer; bấm liên kết `.cmd` trong Codex chỉ mở mã nguồn.
+
+Nếu cổng đang bận, dùng `.\scripts\start_app.ps1 -Port 8766`. Bản Python xử lý yêu cầu trong bộ nhớ máy chạy server và không lưu thành hồ sơ. Xem [triển khai web](DEPLOYMENT.md) để phân biệt cách chạy này với bản hosting.
 
 ## Kiểm thử không dùng trình duyệt
 
