@@ -1,0 +1,4 @@
+encounter_id,patient_nbr,age,gender,race,admission_type_id,admission_source_id,number_outpatient,number_emergency,number_inpatient
+410309864,43598718,[60-70),Male,,1,7,0,0,0
+53213514,19885338,[60-70),Female,Caucasian,3,1,0,0,0
+263120928,44609229,[70-80),Female,,1,7,0,0,0

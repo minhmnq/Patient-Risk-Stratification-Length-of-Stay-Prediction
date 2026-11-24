@@ -148,10 +148,19 @@ Chọn mô hình và tham số bằng kiểm định chéo trong tập phát tri
 
 | Thời gian | Công việc và sản phẩm trung gian |
 | --- | --- |
-| Tuần 1–2 | Thấu hiểu dữ liệu. Đối chiếu hai tệp UCI, thống kê lượt và người bệnh, phân bố nhãn, số ngày nằm viện và tỷ lệ thiếu. |
-| Tuần 3–4 | Chốt danh sách biến theo thời điểm, chia tập theo bệnh nhân, lập bảng ICD-9 và giao dịch mẫu. Chạy hai mô hình mốc. |
-| Tuần 5–7 | Phân cụm trên mẫu, khai phá FP-Growth, kiểm tra ngoại lệ và thực hiện kiểm định chéo cho phân lớp, hồi quy. Lưu cấu hình và luật đã chọn. |
-| Tuần 8 | Đánh giá trên tập kiểm thử, đối chiếu với mô hình mốc, diễn giải cụm và luật, hoàn thiện notebook và báo cáo. |
+| Ngày 1 | Kiểm tra dữ liệu UCI, ánh xạ mã, chốt cohort và danh sách biến, chia bệnh nhân, chạy hai baseline. |
+| Ngày 2 | Phân lớp ba lớp: Decision Tree và Random Forest có/không có trọng số lớp, cùng 5 fold theo bệnh nhân. |
+| Ngày 3 | Hồi quy LOS: Ridge và Random Forest, đánh giá MAE/RMSE, kiểm tra biến đầu vào và sai số theo nhóm ngày. |
+| Ngày 4 | Gower + K-Medoids trên mẫu, thử k=2..6 và ba seed; đối chiếu biến đếm gốc với log1p. |
+| Ngày 5 | FP-Growth cấp nhóm bệnh và mở rộng mã ICD-9 ba chữ số; IQR và phân tích ngoại lệ. |
+| Ngày 6 | Đóng băng cấu hình, đánh giá test theo bệnh nhân, xuất bảng/biểu đồ và khoảng tin cậy. |
+| Ngày 7 | Hoàn thiện báo cáo, hướng dẫn tái lập, kiểm thử và bàn giao. |
+
+Các mốc là ngân sách tối đa trong một tuần. Pipeline thực hiện liên tục theo thứ tự phụ thuộc và có thể hoàn thành sớm hơn. Không giảm số fold, không chia ngẫu nhiên theo lượt và không dùng test để điều chỉnh mô hình nhằm rút ngắn thời gian. Ưu tiên các mô hình bắt buộc; các mở rộng khác chỉ làm khi phần chính đã hoàn thành.
+
+Phần mở rộng luật kết hợp dùng tập mã số ICD-9 ba chữ số phân biệt của mỗi lượt, loại mã thiếu và tiền tố V/E. Mẫu số được tính riêng cho các giỏ không rỗng ở cấp này. Giữ nguyên các ngưỡng của phân tích chính, chốt luật trên development rồi đánh giá test. Không diễn giải luật đồng xuất hiện thành quan hệ nhân quả.
+
+Phân tích độ nhạy phân cụm dùng log1p cho ba biến tiền sử trước Gower. Cấu hình biến đếm gốc vẫn là phân tích chính. Chọn k và medoid hoàn toàn bằng tiêu chí không giám sát; không chọn biến thể dựa trên mức phân tách nhãn tái nhập viện.
 
 ### Công cụ và thư viện kỹ thuật khuyến nghị
 

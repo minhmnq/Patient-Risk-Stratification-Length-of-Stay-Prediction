@@ -1,0 +1,17 @@
+variant,feature,normalized_mutual_information
+full,gender,0.5289365948057853
+full,race,0.015265725601871397
+full,admission_type_id,0.324383962750924
+full,admission_source_id,0.41018698607434834
+without_race,gender,0.5999398100715487
+without_race,race,0.0031370650899439655
+without_race,admission_type_id,0.2869989726603817
+without_race,admission_source_id,0.32505715891217424
+without_race_gender,gender,0.0001930380349868172
+without_race_gender,race,0.00686995839994093
+without_race_gender,admission_type_id,0.5286721309171393
+without_race_gender,admission_source_id,0.7361827800222362
+service_history,gender,0.000245347863216258
+service_history,race,0.007704760729720925
+service_history,admission_type_id,0.7433555935955114
+service_history,admission_source_id,0.4796584023401085

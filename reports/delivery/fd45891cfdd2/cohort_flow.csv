@@ -1,0 +1,7 @@
+split,cohort,encounters,patients,label_<30,label_>30,label_NO
+all,LOS_and_clustering,101766,71518,11357,35545,54864
+all,readmission,99343,69990,11314,35502,52527
+development,LOS_and_clustering,81613,57214,9206,28557,43850
+development,readmission,79655,56003,9175,28521,41959
+test,LOS_and_clustering,20153,14304,2151,6988,11014
+test,readmission,19688,13987,2139,6981,10568

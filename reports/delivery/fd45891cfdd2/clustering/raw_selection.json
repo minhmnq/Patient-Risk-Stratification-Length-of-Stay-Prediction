@@ -1,0 +1,57 @@
+{
+  "k": 6,
+  "seed": 43,
+  "fallback_no_stable_solution": true,
+  "selection": "mean silhouette among stable, non-tiny solutions; representative seed by ARI",
+  "gower_ranges": [
+    [
+      "age",
+      "numeric",
+      0.0,
+      9.0
+    ],
+    [
+      "gender",
+      "nominal",
+      null,
+      null
+    ],
+    [
+      "race",
+      "nominal",
+      null,
+      null
+    ],
+    [
+      "admission_type_id",
+      "nominal",
+      null,
+      null
+    ],
+    [
+      "admission_source_id",
+      "nominal",
+      null,
+      null
+    ],
+    [
+      "number_outpatient",
+      "numeric",
+      0.0,
+      42.0
+    ],
+    [
+      "number_emergency",
+      "numeric",
+      0.0,
+      76.0
+    ],
+    [
+      "number_inpatient",
+      "numeric",
+      0.0,
+      21.0
+    ]
+  ],
+  "no_outcomes_used": true
+}

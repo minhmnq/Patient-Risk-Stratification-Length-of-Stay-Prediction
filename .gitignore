@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+data/raw/
+data/processed/
+artifacts/
+reports/runs/
+reports/LATEST.txt
+*.log
+.ipynb_checkpoints/
+dist/
+.delivery-cache/

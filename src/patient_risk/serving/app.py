@@ -1,0 +1,264 @@
+"""Local functional demo: saved-model inference, clustering, batch CSV and rule lookup."""
+from __future__ import annotations
+
+import argparse
+import csv
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
+import json
+from pathlib import Path
+import sys
+import threading
+from urllib.parse import parse_qs, urlsplit
+
+import joblib
+import numpy as np
+import pandas as pd
+from threadpoolctl import threadpool_limits
+
+from patient_risk.data import ADMISSION, DRUGS, diagnosis_group
+from patient_risk.io import digest, read_json
+from patient_risk.serving.predict import DISCHARGE_RAW, model_location, validate_input
+
+MAX_ROWS = 1000
+MAX_BODY = 2 * 1024 * 1024
+
+
+def json_clean(value):
+    """Convert dataframe scalar types/missing values into strict JSON values."""
+    return json.loads(pd.Series([value], dtype=object).to_json(orient="values", force_ascii=False))[0]
+
+
+def origin_allowed(origin, port, public_origin=None):
+    """Allow the local UI and one explicitly configured HTTPS sharing origin."""
+    allowed = {f"http://127.0.0.1:{port}", f"http://localhost:{port}"}
+    if public_origin:
+        parsed = urlsplit(public_origin)
+        if (parsed.scheme == "https" and parsed.hostname and not parsed.username and not parsed.password
+                and not parsed.path and not parsed.query and not parsed.fragment):
+            allowed.add(public_origin)
+    return origin is None or origin in allowed
+
+
+class DemoService:
+    def __init__(self, root: Path, base_run: str, los_extension: str):
+        self.root, self.base_run, self.los_extension = root, base_run, los_extension
+        self.lock = threading.RLock()
+        self.models, self.model_metadata = {}, {}
+        for key, task, extension in [("los_initial", "los", None), ("los_extension", "los", los_extension),
+                                     ("readmission", "readmission", None)]:
+            path, metadata = model_location(root, base_run, task, extension)
+            self.models[key] = joblib.load(path)
+            self.model_metadata[key] = metadata
+        base = root / "reports" / "runs" / base_run
+        summary = root / "reports" / "delivery" / base_run
+        source_hashes = read_json(summary / "delivery_manifest.json")["source_artifact_sha256"]
+        cluster_path = base / "clustering" / "log1p_model.joblib"
+        if digest(cluster_path) != source_hashes["clustering/log1p_model.joblib"]:
+            raise ValueError("Saved clustering model checksum mismatch")
+        self.clustering = joblib.load(cluster_path)
+        self.profiles = pd.read_csv(base / "clustering" / "log1p_profiles.csv")
+        self.mapping = read_json(summary / "administrative_mapping.json")
+        self.rule_tables = {level: pd.read_csv(base / "association" / f"{level}_test_rules.csv",
+            dtype={"antecedent": str, "consequent": str}) for level in ["icd3", "group"]}
+        self.examples = {task: pd.read_csv(root / "examples" / name, dtype=str,
+                                          keep_default_na=False).to_dict("records")
+                         for task, name in [("los", "admission.csv"), ("readmission", "discharge.csv")]}
+
+    def metadata(self):
+        return {"base_run": self.base_run, "los_extension": self.los_extension,
+            "examples": self.examples, "mapping": self.mapping, "drugs": DRUGS,
+            "admission_features": ADMISSION, "discharge_features": DISCHARGE_RAW,
+            "max_batch_rows": MAX_ROWS, "models": self.model_metadata}
+
+    def predict(self, task, records, model="extension"):
+        if task not in {"los", "readmission"}:
+            raise ValueError("Chọn chức năng los hoặc readmission.")
+        if not isinstance(records, list) or not records or len(records) > MAX_ROWS or not all(isinstance(r, dict) for r in records):
+            raise ValueError(f"Cần từ 1 đến {MAX_ROWS} hồ sơ hợp lệ.")
+        frame = pd.DataFrame(records).replace({"?": np.nan, "": np.nan})
+        features = validate_input(frame, task)
+        if task == "los" and model not in {"initial", "extension"}:
+            raise ValueError("Mô hình LOS không hợp lệ.")
+        key = f"los_{model}" if task == "los" else "readmission"
+        fitted = self.models[key]
+        if list(fitted.feature_names_in_) != list(features):
+            raise ValueError("Danh sách biến khác với mô hình đã học.")
+        output = pd.DataFrame({"input_row": np.arange(1, len(frame)+1)})
+        for column in ["encounter_id", "patient_nbr"]:
+            if column in frame:
+                output[column] = frame[column].where(frame[column].notna(), "").astype(str)
+        with self.lock, threadpool_limits(limits=4):
+            if task == "los":
+                values = np.clip(fitted.predict(features), 1, 14)
+                if not np.isfinite(values).all():
+                    raise ValueError("Mô hình không trả được số ngày hợp lệ.")
+                output["predicted_days"] = values
+            else:
+                scores = fitted.predict_proba(features)
+                if not np.isfinite(scores).all() or not np.allclose(scores.sum(axis=1), 1):
+                    raise ValueError("Điểm mô hình không hợp lệ.")
+                output["predicted_readmission"] = fitted.classes_[scores.argmax(axis=1)]
+                for label, name in [("<30", "score_lt30"), (">30", "score_gt30"), ("NO", "score_no")]:
+                    output[name] = scores[:, list(fitted.classes_).index(label)]
+        return {"task": task, "model": self.model_metadata[key], "rows": len(output),
+                "predictions": json.loads(output.to_json(orient="records", force_ascii=False, double_precision=15)),
+                "csv": output.to_csv(index=False)}
+
+    def batch(self, task, text, model="extension"):
+        if not isinstance(text, str) or len(text.encode("utf-8")) > MAX_BODY:
+            raise ValueError("Tệp CSV quá lớn hoặc không hợp lệ.")
+        text = text.lstrip("\ufeff")
+        header = next(csv.reader(io.StringIO(text)), [])
+        if not header or any(not column.strip() for column in header) or len(header) != len(set(header)):
+            raise ValueError("CSV phải có tiêu đề cột duy nhất, không để trống.")
+        frame = pd.read_csv(io.StringIO(text), dtype=str, keep_default_na=False)
+        return self.predict(task, frame.to_dict("records"), model)
+
+    def cluster(self, record):
+        if not isinstance(record, dict):
+            raise ValueError("Hồ sơ phải là một đối tượng dữ liệu.")
+        frame = pd.DataFrame([record]).replace({"?": np.nan, "": np.nan})
+        features = validate_input(frame, "los")
+        model = self.clustering
+        distances = model["metric"].distance(features, model["medoids"])[0]
+        if not np.isfinite(distances).all():
+            raise ValueError("Hồ sơ thiếu thông tin để so sánh với medoid.")
+        cluster = int(distances.argmin())
+        profile = self.profiles[(self.profiles.split == "development") & (self.profiles.cluster == cluster)].iloc[0].to_dict()
+        medoid = model["medoids"].iloc[cluster].to_dict()
+        age = int(medoid["age"]) * 10
+        medoid["age"] = f"[{age}-{age+10})"
+        return {"cluster": cluster, "distance": float(distances[cluster]), "distances": distances.tolist(),
+                "profile": json_clean(profile), "representative": json_clean(medoid),
+                "interpretation": "Nhóm hồ sơ tương tự, chưa xác lập tầng rủi ro. Tỷ lệ của cụm là thống kê lịch sử, không phải rủi ro cá nhân."}
+
+    def rules(self, codes, level="icd3"):
+        if level not in self.rule_tables or not isinstance(codes, list) or len(codes) > 3:
+            raise ValueError("Dùng tối đa ba mã chẩn đoán và cấp icd3/group.")
+        cleaned = [str(code).strip() for code in codes if str(code).strip()]
+        mapping = [{"code": code, "group": diagnosis_group(code)} for code in cleaned]
+        basket = ({str(code).split(".")[0].zfill(3) for code in cleaned if code[0].isdigit()}
+                  if level == "icd3" else {row["group"] for row in mapping} - {"Other", "Missing"})
+        matches = []
+        for row in self.rule_tables[level].to_dict("records"):
+            if set(row["antecedent"].split("|")).issubset(basket):
+                row["already_recorded"] = set(row["consequent"].split("|")).issubset(basket)
+                matches.append(row)
+        return {"mapping": mapping, "basket": sorted(basket), "rules": json_clean(matches),
+                "total_frozen_rules": len(self.rule_tables[level]), "level": level}
+
+
+class DemoHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+
+
+def make_handler(service):
+    assets = Path(__file__).with_name("web")
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format, *args):
+            # Route/status only; never log patient form contents.
+            print(f"{self.address_string()} {format % args}", flush=True)
+
+        def send_bytes(self, status, content, content_type):
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(content)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(content)
+
+        def send_json(self, status, value):
+            self.send_bytes(status, json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8"),
+                            "application/json; charset=utf-8")
+
+        def do_GET(self):
+            parsed = urlsplit(self.path)
+            if parsed.path in {"/", "/index.html", "/styles.css", "/app.js"}:
+                name = "index.html" if parsed.path == "/" else parsed.path.lstrip("/")
+                path = assets / name
+                mime = {".html": "text/html", ".css": "text/css", ".js": "text/javascript"}[path.suffix]
+                return self.send_bytes(200, path.read_bytes(), mime+"; charset=utf-8")
+            if parsed.path == "/api/health":
+                return self.send_json(200, {"ready": True, "base_run": service.base_run, "models_loaded": list(service.models)})
+            if parsed.path == "/api/metadata":
+                return self.send_json(200, service.metadata())
+            if parsed.path == "/api/template":
+                task = parse_qs(parsed.query).get("task", ["los"])[0]
+                if task not in service.examples:
+                    return self.send_json(400, {"error": "Loại mẫu CSV không hợp lệ."})
+                text = pd.DataFrame(service.examples[task]).to_csv(index=False)
+                return self.send_bytes(200, text.encode("utf-8-sig"), "text/csv; charset=utf-8")
+            if parsed.path == "/report":
+                path = service.root / "reports" / "delivery" / service.base_run / "index.html"
+                if path.exists():
+                    return self.send_bytes(200, path.read_bytes(), "text/html; charset=utf-8")
+            return self.send_json(404, {"error": "Không tìm thấy trang hoặc chức năng này."})
+
+        def do_POST(self):
+            origin = self.headers.get("Origin")
+            public_origin = None
+            origin_file = getattr(self.server, "public_origin_file", None)
+            if origin_file and origin_file.is_file():
+                try:
+                    public_origin = read_json(origin_file).get("public_origin")
+                except (ValueError, OSError):
+                    pass
+            if not origin_allowed(origin, self.server.server_port, public_origin):
+                return self.send_json(403, {"error": "Yêu cầu không đến từ địa chỉ ứng dụng được phép."})
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+                if length < 1 or length > MAX_BODY:
+                    return self.send_json(413, {"error": "Yêu cầu phải nhỏ hơn 2 MB."})
+                if not self.headers.get("Content-Type", "").startswith("application/json"):
+                    return self.send_json(415, {"error": "Dữ liệu gửi phải là JSON."})
+                body = json.loads(self.rfile.read(length).decode("utf-8"))
+                if not isinstance(body, dict):
+                    raise ValueError("Yêu cầu phải là một đối tượng JSON.")
+                route = urlsplit(self.path).path
+                if route == "/api/predict":
+                    result = service.predict(body.get("task"), [body.get("record")], body.get("model", "extension"))
+                elif route == "/api/batch":
+                    result = service.batch(body.get("task"), body.get("csv"), body.get("model", "extension"))
+                elif route == "/api/cluster":
+                    result = service.cluster(body.get("record"))
+                elif route == "/api/rules":
+                    result = service.rules(body.get("codes", []), body.get("level", "icd3"))
+                else:
+                    return self.send_json(404, {"error": "Chức năng không tồn tại."})
+                return self.send_json(200, result)
+            except (ValueError, KeyError, TypeError, pd.errors.ParserError) as error:
+                return self.send_json(400, {"error": str(error)})
+            except Exception:
+                return self.send_json(500, {"error": "Không xử lý được yêu cầu. Kiểm tra cửa sổ chạy ứng dụng."})
+
+    return Handler
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--base-run", default="fd45891cfdd2")
+    parser.add_argument("--los-extension", default="489de08c27f3")
+    parser.add_argument("--public-origin-file", type=Path, help="Explicit HTTPS sharing origin written by the tunnel launcher")
+    args = parser.parse_args()
+    root = Path(__file__).resolve().parents[3]
+    print("Loading verified local models...", flush=True)
+    service = DemoService(root, args.base_run, args.los_extension)
+    server = DemoHTTPServer(("127.0.0.1", args.port), make_handler(service))
+    server.public_origin_file = args.public_origin_file.resolve() if args.public_origin_file else None
+    print(f"Patient Risk demo ready: http://127.0.0.1:{server.server_port}", flush=True)
+    print("Keep this window open. Press Ctrl+C to stop. No model retraining is performed.", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

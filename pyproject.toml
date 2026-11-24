@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patient-risk-study"
+version = "0.1.0"
+description = "Patient-grouped experiments on UCI Diabetes 130-US Hospitals"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26,<3", "pandas>=2.2,<4", "scikit-learn>=1.5,<2",
+  "scipy>=1.13,<2", "mlxtend>=0.23,<1", "matplotlib>=3.9,<4",
+  "joblib>=1.4,<2"
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+notebooks = ["nbformat>=5.10,<6", "nbclient>=0.10,<1", "ipykernel>=6.29,<8"]
+
+[project.scripts]
+patient-risk = "patient_risk.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"patient_risk.serving" = ["web/*.html", "web/*.css", "web/*.js"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

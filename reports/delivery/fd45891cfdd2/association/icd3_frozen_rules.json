@@ -1,0 +1,10 @@
+[
+  {
+    "antecedent": "411",
+    "consequent": "414",
+    "support_count": 2155,
+    "support": 0.026416435803770625,
+    "confidence": 0.832046332046332,
+    "lift": 6.805361507487034
+  }
+]

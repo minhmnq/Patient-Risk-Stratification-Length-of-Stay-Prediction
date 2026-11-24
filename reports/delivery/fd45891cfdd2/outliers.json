@@ -1,0 +1,9 @@
+{
+  "q1": 6.5,
+  "q3": 18.333333333333332,
+  "lower": -11.25,
+  "upper": 36.08333333333333,
+  "development_flagged": 5412,
+  "test_flagged": 1340,
+  "encounters_removed": 0
+}

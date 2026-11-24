@@ -1,0 +1,11 @@
+{
+  "model": "random_forest_balanced",
+  "criterion": "macro_f1_mean",
+  "source": "development grouped CV only",
+  "candidate_models": [
+    "dummy",
+    "decision_tree",
+    "random_forest",
+    "random_forest_balanced"
+  ]
+}

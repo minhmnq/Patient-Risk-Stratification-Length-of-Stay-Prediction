@@ -1,0 +1,33 @@
+{
+  "method": "paired patient bootstrap; encounter-weighted metrics; percentile 95% CI",
+  "repeats_used": 300,
+  "metrics": {
+    "macro_f1": [
+      0.4190440769695898,
+      0.43336150318263433
+    ],
+    "early_ap": [
+      0.1911121993128924,
+      0.22866822580808613
+    ],
+    "early_prevalence": [
+      0.10354036044241673,
+      0.11291835337544417
+    ]
+  },
+  "difference_from_dummy": {
+    "macro_f1": [
+      0.18562485208052096,
+      0.20123423608418717
+    ],
+    "early_ap": [
+      0.08417201764082367,
+      0.11778765266186103
+    ],
+    "early_prevalence": [
+      0.0,
+      0.0
+    ]
+  },
+  "difference_sign": "model minus dummy; negative is better for MAE/RMSE"
+}

@@ -1,0 +1,8 @@
+{
+  "model": "hgb_absolute_15",
+  "criterion": "mean grouped-CV MAE",
+  "model_file": "artifacts/los_extensions/489de08c27f3/selected_model.joblib",
+  "model_sha256": "a2bbd818859d1a4d4c424084cbaba7c1edc001d54c4932efec7651538d4a80f0",
+  "selection_scope": "development only",
+  "test_evaluated": false
+}

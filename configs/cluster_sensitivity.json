@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "k": 3,
+  "seeds": [42, 43, 44],
+  "sample_size": 2000,
+  "evaluation_size": 2000,
+  "batch_size": 4096,
+  "max_iter": 100,
+  "bootstrap_repeats": 500,
+  "variants": {
+    "full": ["age", "gender", "race", "admission_type_id", "admission_source_id", "number_outpatient", "number_emergency", "number_inpatient"],
+    "without_race": ["age", "gender", "admission_type_id", "admission_source_id", "number_outpatient", "number_emergency", "number_inpatient"],
+    "without_race_gender": ["age", "admission_type_id", "admission_source_id", "number_outpatient", "number_emergency", "number_inpatient"],
+    "service_history": ["admission_type_id", "admission_source_id", "number_outpatient", "number_emergency", "number_inpatient"]
+  }
+}

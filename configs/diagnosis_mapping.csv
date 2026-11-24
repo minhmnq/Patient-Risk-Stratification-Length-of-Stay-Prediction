@@ -1,0 +1,11 @@
+group,numeric_range,additional_codes,handling
+Circulatory,390-459,785,Use integer part of numeric ICD-9 code
+Respiratory,460-519,786,Use integer part of numeric ICD-9 code
+Digestive,520-579,787,Use integer part of numeric ICD-9 code
+Diabetes,250,,Includes decimal subcodes such as 250.01
+Injury,800-999,,Use integer part of numeric ICD-9 code
+Musculoskeletal,710-739,,Use integer part of numeric ICD-9 code
+Genitourinary,580-629,788,Use integer part of numeric ICD-9 code
+Neoplasms,140-239,,Use integer part of numeric ICD-9 code
+Other,,,All remaining numeric codes and V/E prefixes; excluded from group baskets
+Missing,,,Question mark or actual missing value; excluded from baskets

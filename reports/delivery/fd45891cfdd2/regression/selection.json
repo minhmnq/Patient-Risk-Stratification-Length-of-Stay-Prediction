@@ -1,0 +1,12 @@
+{
+  "model": "dummy",
+  "criterion": "mae_mean",
+  "source": "development grouped CV only",
+  "candidate_models": [
+    "dummy",
+    "ridge_1",
+    "ridge_10",
+    "ridge_100",
+    "random_forest"
+  ]
+}

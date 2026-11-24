@@ -1,0 +1,11 @@
+{
+  "eligible_transactions": 20144,
+  "empty_transactions": 9,
+  "frozen_rules_evaluated": 1,
+  "basket_sizes": {
+    "3": 16968,
+    "2": 2927,
+    "1": 249
+  },
+  "test_rules_mined": false
+}

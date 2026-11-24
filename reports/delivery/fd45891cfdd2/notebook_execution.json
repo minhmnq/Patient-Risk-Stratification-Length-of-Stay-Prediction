@@ -1,0 +1,38 @@
+[
+  {
+    "notebook": "01_data_understanding.ipynb",
+    "executed": true,
+    "code_cells": 5,
+    "error_outputs": 0
+  },
+  {
+    "notebook": "02_clustering.ipynb",
+    "executed": true,
+    "code_cells": 3,
+    "error_outputs": 0
+  },
+  {
+    "notebook": "03_association_rules.ipynb",
+    "executed": true,
+    "code_cells": 3,
+    "error_outputs": 0
+  },
+  {
+    "notebook": "04_readmission.ipynb",
+    "executed": true,
+    "code_cells": 5,
+    "error_outputs": 0
+  },
+  {
+    "notebook": "05_length_of_stay.ipynb",
+    "executed": true,
+    "code_cells": 4,
+    "error_outputs": 0
+  },
+  {
+    "notebook": "06_los_refinement_and_prediction.ipynb",
+    "executed": true,
+    "code_cells": 5,
+    "error_outputs": 0
+  }
+]

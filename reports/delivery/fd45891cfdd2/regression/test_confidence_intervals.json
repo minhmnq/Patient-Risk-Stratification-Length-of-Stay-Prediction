@@ -1,0 +1,25 @@
+{
+  "method": "paired patient bootstrap; encounter-weighted metrics; percentile 95% CI",
+  "repeats_used": 300,
+  "metrics": {
+    "mae": [
+      2.226091376169718,
+      2.288241311459432
+    ],
+    "rmse": [
+      2.9540485073177236,
+      3.03642693233098
+    ]
+  },
+  "difference_from_dummy": {
+    "mae": [
+      0.0,
+      0.0
+    ],
+    "rmse": [
+      0.0,
+      0.0
+    ]
+  },
+  "difference_sign": "model minus dummy; negative is better for MAE/RMSE"
+}

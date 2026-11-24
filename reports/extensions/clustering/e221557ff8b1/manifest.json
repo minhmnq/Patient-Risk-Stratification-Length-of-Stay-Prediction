@@ -1,0 +1,60 @@
+{
+  "extension_id": "e221557ff8b1",
+  "base_run": "fd45891cfdd2",
+  "base_manifest_sha256": "d42559771639e1d47e800b9d12e22a638ad68810a9b7f4775a4c98577abc12cc",
+  "code_sha256": "b27ea61ab8c609d000f47e9aa572536ab6d3ab967a3b9169c1adddf9b7e99d53",
+  "development_loader_sha256": "d07acab13d8d3672d8a02707b557e453a7429c2c10bfbffc260a81a73bed8c68",
+  "config": {
+    "seed": 42,
+    "k": 3,
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "sample_size": 2000,
+    "evaluation_size": 2000,
+    "batch_size": 4096,
+    "max_iter": 100,
+    "bootstrap_repeats": 500,
+    "variants": {
+      "full": [
+        "age",
+        "gender",
+        "race",
+        "admission_type_id",
+        "admission_source_id",
+        "number_outpatient",
+        "number_emergency",
+        "number_inpatient"
+      ],
+      "without_race": [
+        "age",
+        "gender",
+        "admission_type_id",
+        "admission_source_id",
+        "number_outpatient",
+        "number_emergency",
+        "number_inpatient"
+      ],
+      "without_race_gender": [
+        "age",
+        "admission_type_id",
+        "admission_source_id",
+        "number_outpatient",
+        "number_emergency",
+        "number_inpatient"
+      ],
+      "service_history": [
+        "admission_type_id",
+        "admission_source_id",
+        "number_outpatient",
+        "number_emergency",
+        "number_inpatient"
+      ]
+    }
+  },
+  "development_encounters": 81613,
+  "development_patients": 57214,
+  "scope": "fixed k and feature ablations on development; descriptive intervals for original frozen test clusters"
+}

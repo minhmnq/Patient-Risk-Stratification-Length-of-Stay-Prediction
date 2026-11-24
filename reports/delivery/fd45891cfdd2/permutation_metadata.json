@@ -1,0 +1,13 @@
+{
+  "analysis_code_sha256": "9357f697d5ef4d353db1dabeb6651e719318a61d69c7f5676a35a7d22f80acaa",
+  "model": "random_forest_balanced",
+  "validation_fold": 0,
+  "training_encounters": 63724,
+  "sample_encounters": 4000,
+  "validation_encounter_id_sha256": "67b2b176acf751a31c5c3b7acb302be776ada19d3d3409a258aaa0b6c5d13ec7",
+  "repeats": 3,
+  "seed": 42,
+  "scoring": "f1_macro",
+  "scope": "development validation only; descriptive after CV selection; not an independent performance estimate",
+  "interpretation": "Decrease in Macro-F1 when permuting one original feature; correlated features can mask each other; SD is not a confidence interval"
+}

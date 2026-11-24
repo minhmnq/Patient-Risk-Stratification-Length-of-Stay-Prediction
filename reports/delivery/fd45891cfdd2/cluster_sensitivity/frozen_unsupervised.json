@@ -1,0 +1,53 @@
+{
+  "features": {
+    "full": [
+      "age",
+      "gender",
+      "race",
+      "admission_type_id",
+      "admission_source_id",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient"
+    ],
+    "without_race": [
+      "age",
+      "gender",
+      "admission_type_id",
+      "admission_source_id",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient"
+    ],
+    "without_race_gender": [
+      "age",
+      "admission_type_id",
+      "admission_source_id",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient"
+    ],
+    "service_history": [
+      "admission_type_id",
+      "admission_source_id",
+      "number_outpatient",
+      "number_emergency",
+      "number_inpatient"
+    ]
+  },
+  "k": 3,
+  "selected_seeds": {
+    "full": 43,
+    "without_race": 43,
+    "without_race_gender": 44,
+    "service_history": 43
+  },
+  "models_sha256": {
+    "full": "05333c03309b3de8b45092fa2cca9522ad7c563c3853c3137950d78f86ee4ae5",
+    "without_race": "d794201e122a514c804449a120b19b87958410f51cdcae418ebde302b5bb4fd2",
+    "without_race_gender": "2f556a4690035958bc75c4e2f697e800e81e9a0c0b9c9b95ac9d8e650ae5b6d0",
+    "service_history": "744608e6ed0b6740cb026bb235952cfff95fbd453e569e65b486af655a812b9d"
+  },
+  "outcomes_used_for_choice": false,
+  "test_used_for_choice": false
+}

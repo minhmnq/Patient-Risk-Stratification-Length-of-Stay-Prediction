@@ -1,0 +1,10 @@
+[
+  "age",
+  "gender",
+  "race",
+  "admission_type_id",
+  "admission_source_id",
+  "number_outpatient",
+  "number_emergency",
+  "number_inpatient"
+]

@@ -1,0 +1,15 @@
+{
+  "encounters": 101766,
+  "patients": 71518,
+  "columns": 50,
+  "duplicate_encounters": 0,
+  "constant_columns": [
+    "examide",
+    "citoglipton"
+  ],
+  "lab_None_counts": {
+    "A1Cresult": 84748,
+    "max_glu_serum": 96420
+  },
+  "development_test_patient_overlap": 0
+}

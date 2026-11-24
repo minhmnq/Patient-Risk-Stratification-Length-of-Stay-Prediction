@@ -1,0 +1,26 @@
+{
+  "eligible_transactions": 81578,
+  "empty_transactions": 35,
+  "basket_sizes": {
+    "1": 1076,
+    "3": 68980,
+    "2": 11522
+  },
+  "frequent_by_length": {
+    "1": 29,
+    "2": 8
+  },
+  "candidate_rules": 16,
+  "passing_rules": 1,
+  "passes_confidence": 1,
+  "passes_lift": 8,
+  "thresholds": {
+    "min_support": 0.02,
+    "min_confidence": 0.6,
+    "min_lift": 1.2,
+    "levels": [
+      "group",
+      "icd3"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+encounter_id,time_in_hospital,num_lab_procedures,labs_per_day,decision
+155216790,1,111,111.0,Keep: unusual value alone is not a verified data error
+36074274,1,97,97.0,Keep: unusual value alone is not a verified data error
+14483958,1,95,95.0,Keep: unusual value alone is not a verified data error
+78327066,1,94,94.0,Keep: unusual value alone is not a verified data error
+274842438,1,91,91.0,Keep: unusual value alone is not a verified data error
+90441498,1,90,90.0,Keep: unusual value alone is not a verified data error
+276233904,1,88,88.0,Keep: unusual value alone is not a verified data error
+341410814,1,88,88.0,Keep: unusual value alone is not a verified data error
+258068646,1,85,85.0,Keep: unusual value alone is not a verified data error
+133745040,1,84,84.0,Keep: unusual value alone is not a verified data error
+152681958,1,84,84.0,Keep: unusual value alone is not a verified data error
+150384132,1,84,84.0,Keep: unusual value alone is not a verified data error
+163374708,1,83,83.0,Keep: unusual value alone is not a verified data error
+80272974,1,83,83.0,Keep: unusual value alone is not a verified data error
+155771586,1,82,82.0,Keep: unusual value alone is not a verified data error
+134581656,1,82,82.0,Keep: unusual value alone is not a verified data error
+224466810,1,81,81.0,Keep: unusual value alone is not a verified data error
+17077758,1,80,80.0,Keep: unusual value alone is not a verified data error
+101240058,1,80,80.0,Keep: unusual value alone is not a verified data error
+29478210,1,80,80.0,Keep: unusual value alone is not a verified data error
