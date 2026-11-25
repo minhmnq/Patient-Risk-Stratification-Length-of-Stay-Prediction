@@ -1,0 +1,26 @@
+{
+  "method": "paired patient bootstrap; encounter-weighted metrics; percentile 95% CI",
+  "repeats_used": 300,
+  "metrics": {
+    "mae": [
+      2.1893814718099893,
+      2.2153930178348595
+    ],
+    "rmse": [
+      3.0003074963614726,
+      3.038697275515923
+    ]
+  },
+  "difference_sign": "model minus dummy; negative is better for MAE/RMSE",
+  "difference_from_current": {
+    "mae": [
+      0.0008636425700272677,
+      0.0037247157766963405
+    ],
+    "rmse": [
+      -0.0014349581304452963,
+      0.001972026777838208
+    ]
+  },
+  "scope": "Exploratory OOF after model selection; ignores selection uncertainty and dependence between fold training sets"
+}

@@ -16,6 +16,8 @@ Gửi cùng link trên cho mọi người: [cách chia sẻ](docs/SHARING.md). N
 
 ## Nội dung đồ án
 
+Trên RTX 5080, ứng viên CatBoost đạt Macro-F1 tái nhập viện **0,4646** trong kiểm định chéo theo bệnh nhân. Recall của nhóm tái nhập viện dưới 30 ngày giảm từ **41,3% xuống 23,9%** so với bản đang phục vụ. Với dự báo số ngày nằm viện, CatBoost CPU vẫn có MAE thấp nhất trong các cấu hình đã thử. [Đối chứng GPU và kết quả theo lớp](reports/extensions/pretrained/f602114ac2b8/GPU_STUDY.md)
+
 Đã hoàn thành năm lượt thực nghiệm với **TabICLv2, TabPFN v2 và CatBoost**, gồm 51 lần đánh giá mô hình/fold trên các fold bệnh nhân đã cố định. CatBoost vượt đối chiếu đầy đủ và được đưa vào bản dùng chung; các cấu hình pretrained đã thử chưa đủ bằng chứng để thay thế. Xem [kết quả pretrained và điều kiện nâng cấp demo](docs/PRETRAINED.md).
 
 [Notebook 08](notebooks/08_pretrained_model_comparison.ipynb) bổ sung các bảng, biểu đồ và quyết định nâng cấp sau bộ notebook gốc; đã chạy sẵn, không cần tải weights hoặc dữ liệu bệnh nhân để đọc.

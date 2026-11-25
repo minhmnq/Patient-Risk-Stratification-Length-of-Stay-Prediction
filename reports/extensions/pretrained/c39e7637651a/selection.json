@@ -1,0 +1,9 @@
+{
+  "selected": {
+    "los": "catboost_gpu_d8_1000",
+    "readmission": "catboost_gpu_d8_1000"
+  },
+  "promotion_allowed": true,
+  "scope": "development grouped CV; no new independent test",
+  "note": "Pilot subsets and partial folds are never eligible for promotion."
+}

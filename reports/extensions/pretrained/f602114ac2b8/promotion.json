@@ -1,0 +1,127 @@
+{
+  "experiment_id": "f602114ac2b8",
+  "rules_sha256": "f8f0e21f44a022ee40ae463b3083f5b24198dd04b074c2907c614c38697f8075",
+  "scope": "Development grouped CV after selection; no new independent test",
+  "tasks": {
+    "los": {
+      "approved": false,
+      "gain": -0.0010939391194973692,
+      "minimum_gain": 0.005,
+      "winning_folds": 1,
+      "candidate_cv_mean": 2.2032856761143966,
+      "current_cv_mean": 2.200878049518785,
+      "early_ap_difference": null,
+      "metric": "mae",
+      "gain_units": "relative MAE reduction",
+      "model": "catboost_gpu_d8_1000",
+      "pretrained": false,
+      "deployed": false,
+      "reference_model": "catboost_depth5",
+      "pooled_oof": {
+        "mae": 2.203285917120557,
+        "rmse": 3.0202845675951613
+      },
+      "current_pooled_oof": {
+        "mae": 2.2008782396914826,
+        "rmse": 3.0200220971421654
+      }
+    },
+    "readmission": {
+      "approved": true,
+      "gain": 0.014143186928778861,
+      "minimum_gain": 0.005,
+      "winning_folds": 5,
+      "candidate_cv_mean": 0.4646372815453355,
+      "current_cv_mean": 0.45049409461655665,
+      "early_ap_difference": -0.0008401659377803017,
+      "metric": "macro_f1",
+      "gain_units": "absolute Macro-F1 increase",
+      "model": "catboost_gpu_d8_1000_prior_m02",
+      "pretrained": false,
+      "deployed": false,
+      "reference_model": "catboost_depth7",
+      "pooled_oof": {
+        "macro_f1": 0.46462892021856844,
+        "early_ap": 0.2330124189386384,
+        "early_prevalence": 0.11518423200050217
+      },
+      "current_pooled_oof": {
+        "macro_f1": 0.45050531286944295,
+        "early_ap": 0.23424094988495422,
+        "early_prevalence": 0.11518423200050217
+      },
+      "model_file": "artifacts/pretrained/f602114ac2b8/readmission_selected_model.joblib",
+      "model_sha256": "d7b78871c013fbe492ca60a4d5a7488eb106fb832aeb20457334296c2d32c1bb",
+      "features": [
+        "age",
+        "gender",
+        "race",
+        "admission_type_id",
+        "admission_source_id",
+        "number_outpatient",
+        "number_emergency",
+        "number_inpatient",
+        "medical_specialty",
+        "discharge_disposition_id",
+        "max_glu_serum",
+        "A1Cresult",
+        "change",
+        "diabetesMed",
+        "metformin",
+        "repaglinide",
+        "nateglinide",
+        "chlorpropamide",
+        "glimepiride",
+        "acetohexamide",
+        "glipizide",
+        "glyburide",
+        "tolbutamide",
+        "pioglitazone",
+        "rosiglitazone",
+        "acarbose",
+        "miglitol",
+        "troglitazone",
+        "tolazamide",
+        "examide",
+        "citoglipton",
+        "insulin",
+        "glyburide-metformin",
+        "glipizide-metformin",
+        "glimepiride-pioglitazone",
+        "metformin-rosiglitazone",
+        "metformin-pioglitazone",
+        "time_in_hospital",
+        "num_lab_procedures",
+        "num_procedures",
+        "num_medications",
+        "number_diagnoses",
+        "diag_1_group",
+        "diag_2_group",
+        "diag_3_group"
+      ],
+      "context_rows": 79655,
+      "fitted_on": "development only",
+      "versions": {
+        "catboost": "1.2.10",
+        "numpy": "2.5.5",
+        "pandas": "3.1.1",
+        "scikit-learn": "1.9.1"
+      },
+      "candidate": {
+        "name": "catboost_gpu_d8_1000_prior_m02",
+        "kind": "catboost",
+        "iterations": 1000,
+        "depth": 8,
+        "learning_rate": 0.04,
+        "l2_leaf_reg": 10.0,
+        "balanced": true,
+        "decision_prior_power": -0.2,
+        "tasks": [
+          "readmission"
+        ]
+      },
+      "refit_engine_sha256": "0b5abe2aab161d8f3c09f81ae942c0e61016c060012f6ac8a219672112723009"
+    }
+  },
+  "reference_experiment": "452996191a04"
+}

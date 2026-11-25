@@ -101,8 +101,7 @@ def reference_predictions(root, base_id, extension, task, fold, indices):
         references = {"dummy": aligned_reference(base / f"regression/cv_dummy_{fold}.npz", indices)}
         if extension:
             reference = root / f"artifacts/los_extensions/{extension}/hgb_absolute_15_{fold}.npz"
-            if reference.is_file():
-                references["current_hgb"] = aligned_reference(reference, indices)
+            references["current_hgb"] = aligned_reference(reference, indices)
         return references
     return {"dummy": aligned_reference(base / f"classification/cv_dummy_{fold}.npz", indices),
             "current_rf": aligned_reference(base / f"classification/cv_random_forest_balanced_{fold}.npz", indices)}

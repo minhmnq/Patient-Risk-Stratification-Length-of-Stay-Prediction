@@ -1,0 +1,104 @@
+{
+  "experiment_id": "f602114ac2b8",
+  "base_run": "fd45891cfdd2",
+  "config": {
+    "seed": 42,
+    "threads": 8,
+    "device": "gpu",
+    "catboost_task_type": "GPU",
+    "catboost_devices": "0",
+    "folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "validation_limit": null,
+    "batch_rows": 4096,
+    "reference_los_extension": null,
+    "candidates": [
+      {
+        "name": "catboost_gpu_d5_600",
+        "kind": "catboost",
+        "iterations": 600,
+        "depth": 5,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 10.0,
+        "balanced": true
+      },
+      {
+        "name": "catboost_gpu_d6_800",
+        "kind": "catboost",
+        "iterations": 800,
+        "depth": 6,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 10.0,
+        "balanced": true
+      },
+      {
+        "name": "catboost_gpu_d7_800",
+        "kind": "catboost",
+        "iterations": 800,
+        "depth": 7,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 10.0,
+        "balanced": true
+      },
+      {
+        "name": "catboost_gpu_d8_1000",
+        "kind": "catboost",
+        "iterations": 1000,
+        "depth": 8,
+        "learning_rate": 0.04,
+        "l2_leaf_reg": 10.0,
+        "balanced": true
+      },
+      {
+        "name": "catboost_gpu_d8_1000_prior_m02",
+        "kind": "catboost",
+        "iterations": 1000,
+        "depth": 8,
+        "learning_rate": 0.04,
+        "l2_leaf_reg": 10.0,
+        "balanced": true,
+        "decision_prior_power": -0.2,
+        "tasks": [
+          "readmission"
+        ]
+      },
+      {
+        "name": "catboost_gpu_d6_1200",
+        "kind": "catboost",
+        "iterations": 1200,
+        "depth": 6,
+        "learning_rate": 0.03,
+        "l2_leaf_reg": 20.0,
+        "balanced": true
+      },
+      {
+        "name": "catboost_gpu_d8_600",
+        "kind": "catboost",
+        "iterations": 600,
+        "depth": 8,
+        "learning_rate": 0.05,
+        "l2_leaf_reg": 20.0,
+        "balanced": true
+      }
+    ]
+  },
+  "code_sha256": "0b5abe2aab161d8f3c09f81ae942c0e61016c060012f6ac8a219672112723009",
+  "checkpoints_sha256": "6e210672e82a9e4431836cecffbe1138c6f47f4f41ec007360e090e67de43d4b",
+  "base_manifest_sha256": "731c13222f8b3342ab28ffb013bf607601d7c31c91022a325bdfc6249660c8d0",
+  "folds_sha256": {
+    "classification": "338ffd179cbee2db8cdabdf07b0aba464331c2d20d553e0327abae1a8ea50d57",
+    "regression": "0fa88d21ede202370fa3b4c248e81ff7aca66a89c42929a1d865b87e0ae1c772"
+  },
+  "versions": {
+    "catboost": "1.2.10",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scikit-learn": "1.9.1"
+  },
+  "scope": "Development only. Original test already viewed; no new test evaluation."
+}

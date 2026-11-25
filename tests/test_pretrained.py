@@ -48,6 +48,17 @@ def test_reference_predictions_align_by_indices_and_reject_missing_rows(tmp_path
         aligned_reference(path, np.array([5]))
 
 
+def test_requested_los_reference_must_exist_even_when_dummy_is_available(tmp_path):
+    from patient_risk.experiments.pretrained import reference_predictions
+    base = tmp_path / "reports/runs/study/regression"
+    base.mkdir(parents=True)
+    indices = np.array([0, 1])
+    np.savez(base / "cv_dummy_0.npz", indices=indices, prediction=[4., 4.])
+    assert set(reference_predictions(tmp_path, "study", None, "los", 0, indices)) == {"dummy"}
+    with pytest.raises(FileNotFoundError):
+        reference_predictions(tmp_path, "study", "required", "los", 0, indices)
+
+
 def test_pilot_or_partial_folds_cannot_be_promoted():
     full = {"folds": [0, 1, 2, 3, 4], "validation_limit": None}
     assert eligible_for_selection(full, range(5))
