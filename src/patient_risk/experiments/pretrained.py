@@ -98,8 +98,12 @@ def aligned_reference(path, indices):
 def reference_predictions(root, base_id, extension, task, fold, indices):
     base = root / "reports/runs" / base_id
     if task == "los":
-        return {"dummy": aligned_reference(base / f"regression/cv_dummy_{fold}.npz", indices),
-                "current_hgb": aligned_reference(root / f"artifacts/los_extensions/{extension}/hgb_absolute_15_{fold}.npz", indices)}
+        references = {"dummy": aligned_reference(base / f"regression/cv_dummy_{fold}.npz", indices)}
+        if extension:
+            reference = root / f"artifacts/los_extensions/{extension}/hgb_absolute_15_{fold}.npz"
+            if reference.is_file():
+                references["current_hgb"] = aligned_reference(reference, indices)
+        return references
     return {"dummy": aligned_reference(base / f"classification/cv_dummy_{fold}.npz", indices),
             "current_rf": aligned_reference(base / f"classification/cv_random_forest_balanced_{fold}.npz", indices)}
 
@@ -119,8 +123,13 @@ def create_model(candidate, task, features, config, root):
     if kind == "catboost":
         from catboost import CatBoostClassifier, CatBoostRegressor
         options = {key: candidate[key] for key in ["iterations", "depth", "learning_rate", "l2_leaf_reg"]}
+        task_type = str(config.get("catboost_task_type", "CPU")).upper()
+        if task_type not in {"CPU", "GPU"}:
+            raise ValueError("catboost_task_type must be CPU or GPU")
         options.update(random_seed=config["seed"], thread_count=config["threads"],
-                       verbose=False, allow_writing_files=False, task_type="CPU")
+                       verbose=False, allow_writing_files=False, task_type=task_type)
+        if task_type == "GPU":
+            options["devices"] = str(config.get("catboost_devices", "0"))
         if task == "los":
             estimator = CatBoostRegressor(loss_function="MAE", **options)
         else:
@@ -229,13 +238,18 @@ def checkpoint_write(path, indices, prediction):
 
 
 def experiment_identity(root, base_id, config):
+    kinds = {candidate["kind"] for candidate in config["candidates"]}
+    packages = {"numpy", "pandas", "scikit-learn", "catboost"}
+    if "tabicl" in kinds:
+        packages.update({"torch", "tabicl", "skrub"})
+    if "tabpfn" in kinds:
+        packages.update({"torch", "tabpfn"})
     identity = {"base_run": base_id, "config": config, "code_sha256": digest(Path(__file__)),
         "checkpoints_sha256": digest(root / "configs/pretrained_checkpoints.json"),
         "base_manifest_sha256": digest(root / f"reports/runs/{base_id}/manifest.json"),
         "folds_sha256": {task: digest(root / f"reports/runs/{base_id}/{task}/fold_assignment.csv")
                          for task in ["classification", "regression"]},
-        "versions": {name: importlib.metadata.version(name) for name in
-                     ["numpy", "pandas", "scikit-learn", "torch", "tabicl", "catboost", "tabpfn", "skrub"]},
+        "versions": {name: importlib.metadata.version(name) for name in sorted(packages)},
         "scope": "Development only. Original test already viewed; no new test evaluation."}
     return hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:12], identity
 

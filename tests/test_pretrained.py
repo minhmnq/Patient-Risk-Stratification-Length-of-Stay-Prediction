@@ -5,8 +5,8 @@ import pandas as pd
 import pytest
 
 from patient_risk.experiments.pretrained import (aligned_reference, checkpoint_read,
-    checkpoint_write, eligible_for_selection, numeric_frame, patient_subset, predict_model,
-    update_report)
+    checkpoint_write, create_model, eligible_for_selection, numeric_frame, patient_subset,
+    predict_model, update_report)
 from patient_risk.io import read_json
 
 
@@ -20,6 +20,22 @@ def test_context_sampling_is_deterministic_and_never_uses_validation_patients():
     # Changing outcomes must not influence the context selection.
     changed = frame.assign(readmitted="NO", time_in_hospital=999)
     assert np.array_equal(first, patient_subset(changed, train, 17, 42))
+
+
+def test_catboost_candidate_can_select_gpu_without_changing_cpu_default():
+    catboost = pytest.importorskip("catboost")
+    features = pd.DataFrame({"age": [5.0, 6.0], "number_inpatient": [0.0, 1.0],
+                             "gender": ["Female", "Male"]})
+    candidate = {"kind": "catboost", "iterations": 8, "depth": 3,
+                 "learning_rate": 0.05, "l2_leaf_reg": 3.0}
+    cpu = create_model(candidate, "los", features,
+                       {"seed": 42, "threads": 1}, Path.cwd())
+    gpu = create_model(candidate, "los", features,
+                       {"seed": 42, "threads": 1, "catboost_task_type": "GPU",
+                        "catboost_devices": "0"}, Path.cwd())
+    assert cpu.named_steps["model"].get_params()["task_type"] == "CPU"
+    assert gpu.named_steps["model"].get_params()["task_type"] == "GPU"
+    assert gpu.named_steps["model"].get_params()["devices"] == "0"
 
 
 def test_reference_predictions_align_by_indices_and_reject_missing_rows(tmp_path):
