@@ -3,13 +3,16 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import sys
 import zipfile
 from pathlib import Path
 
+from cohort_audit import write_cohort_audit
+from development_comparisons import build_comparisons
 from delivery_analysis import (copy_summary, diagnostics, explain_on_development,
-                               plot_diagnostics, verify_run)
+                               plot_diagnostics, resolve_extension, verify_run)
 from patient_risk.io import digest, read_json, write_json
 
 
@@ -109,6 +112,14 @@ Luật mô tả các mã được ghi cùng lượt trong ba trường công b�
 - [scikit-learn: permutation importance](https://scikit-learn.org/stable/modules/permutation_importance.html).
 - [mlxtend: FP-Growth](https://rasbt.github.io/mlxtend/user_guide/frequent_patterns/fpgrowth/).
 '''
+    comparisons = pd.read_csv(destination / "development_comparisons.csv")
+    text += "\n## Đối chứng bổ sung trên năm fold phát triển\n\n"
+    text += "Cây quyết định dùng cùng các lượt để so trọng số lớp. Với cả cây và Ridge, `separate` giữ ba số lượt tiền sử, còn `sum` thay chúng bằng tổng.\n\n"
+    text += markdown_table(comparisons.loc[comparisons.task.eq("classification"),
+        ["class_weight", "prior_features", "macro_f1_mean", "macro_f1_std", "early_ap_mean"]])
+    text += "\n\n" + markdown_table(comparisons.loc[comparisons.task.eq("regression"),
+        ["model", "prior_features", "mae_mean", "mae_std", "rmse_mean"]]) + "\n\n"
+    text += "Xem [kết quả từng fold](development_comparison_folds.csv), [số người và số lượt theo điều kiện lọc](cohort_audit.csv) và [tỷ lệ thiếu theo từng mẫu số](missingness_by_cohort.csv).\n"
     (destination / "DISCUSSION.md").write_text(text, encoding="utf-8")
     if (destination / "los_extension" / "manifest.json").exists():
         extension_summary = pd.read_csv(destination / "los_extension" / "cv_summary.csv")
@@ -129,19 +140,16 @@ def package(root: Path, destination: Path, run_id: str):
     dist.mkdir(exist_ok=True)
     target = dist / f"patient-risk-{run_id}.zip"
     paths = [root / name for name in ["README.md", "đặc tả.md", "pyproject.toml", ".gitignore",
-              "requirements-lock.txt", "requirements-notebooks-lock.txt", "reports/RESULTS.md"]]
-    for directory in ["src", "configs", "scripts", "tests", "notebooks", "docs", "examples"]:
-        paths += [p for p in (root / directory).rglob("*") if p.is_file() and "__pycache__" not in p.parts]
-    paths += [p for p in destination.rglob("*") if p.is_file()]
-    extension_manifest = destination / "los_extension" / "manifest.json"
-    if extension_manifest.exists():
-        extension_id = read_json(extension_manifest)["extension_id"]
-        extension_folder = root / "reports" / "extensions" / "los" / extension_id
-        paths += [p for p in extension_folder.rglob("*") if p.is_file()]
-    cluster_manifest = destination / "cluster_sensitivity" / "manifest.json"
-    if cluster_manifest.exists():
-        cluster_id = read_json(cluster_manifest)["extension_id"]
-        paths += [p for p in (root / "reports" / "extensions" / "clustering" / cluster_id).rglob("*") if p.is_file()]
+              "requirements-lock.txt", "requirements-notebooks-lock.txt", "requirements-pretrained-lock.txt"]]
+    paths.extend((root / "reports").glob("*.md"))
+    paths.extend(root.glob("start_demo.cmd"))
+    for directory in ["src", "configs", "scripts", "tests", "docs", "examples", "deploy/shared", "tasks"]:
+        paths.extend(p for p in (root / directory).rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    paths.extend((root / "notebooks").glob("*.ipynb"))
+    # README and the standalone notebooks cite both the current and historical studies.
+    for directory in [destination.parent, root / "reports/extensions", root / "reports/demo"]:
+        paths.extend(p for p in directory.rglob("*") if p.is_file()
+                     and p.suffix in {".csv", ".html", ".json", ".md", ".png", ".txt"})
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(set(paths)):
             archive.write(path, path.relative_to(root).as_posix())
@@ -160,30 +168,31 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--execute-notebooks", action="store_true")
+    parser.add_argument("--tables-only", action="store_true",
+                        help="Write cohort and paired CV tables to the full run without packaging notebooks")
     parser.add_argument("--los-extension", help="Include a development-only LOS refinement in the review package")
     parser.add_argument("--cluster-extension", help="Include fixed-k clustering sensitivity and descriptive intervals")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     run = verify_run(root, args.run_id)
+    if args.tables_only:
+        from patient_risk.data import load_data
+        data = load_data(root / "data" / "raw" / "diabetic_data.csv")
+        write_cohort_audit(data, run, run)
+        build_comparisons(root, run, run)
+        print(f"Completed cohort and development comparison tables: {run}", flush=True)
+        return
     destination = root / "reports" / "delivery" / args.run_id
     destination.mkdir(parents=True, exist_ok=True)
     os.environ.setdefault("MPLCONFIGDIR", str(root / ".delivery-cache" / "matplotlib"))
     print("Verified frozen experiment. Copying aggregate evidence.", flush=True)
+    extensions = root / "reports" / "extensions"
+    extension = resolve_extension(extensions / "los", run, destination, "los_extension", args.los_extension)
+    cluster = resolve_extension(extensions / "clustering", run, destination, "cluster_sensitivity",
+                                args.cluster_extension)
     copy_summary(run, destination)
-    extension_id = args.los_extension
-    extension_snapshot = destination / "los_extension" / "manifest.json"
-    if extension_id is None and extension_snapshot.exists():
-        extension_id = read_json(extension_snapshot)["extension_id"]
-    if extension_id:
-        import re
-        if not re.fullmatch(r"[a-f0-9]{12}", extension_id):
-            raise ValueError("Invalid LOS extension ID")
-        extension = root / "reports" / "extensions" / "los" / extension_id
-        metadata = read_json(extension / "manifest.json")
-        if metadata["base_run"] != args.run_id or metadata["base_manifest_sha256"] != digest(run / "manifest.json"):
-            raise ValueError("LOS extension belongs to a different initial experiment")
-        if read_json(extension / "status.json")["state"] != "complete":
-            raise ValueError("LOS extension is incomplete")
+    extension_id = extension.name if extension else None
+    if extension:
         copy_summary(extension, destination / "los_extension")
         for name in ["los_initial", "los_extension", "readmission"]:
             source = root / "reports" / "demo" / f"{name}.csv"
@@ -198,22 +207,11 @@ def main():
                 demo.mkdir(exist_ok=True)
                 shutil.copy2(source, demo / source.name)
                 shutil.copy2(sidecar, demo / sidecar.name)
-    cluster_id = args.cluster_extension
-    cluster_snapshot = destination / "cluster_sensitivity" / "manifest.json"
-    if cluster_id is None and cluster_snapshot.exists():
-        cluster_id = read_json(cluster_snapshot)["extension_id"]
-    if cluster_id:
-        import re
-        if not re.fullmatch(r"[a-f0-9]{12}", cluster_id):
-            raise ValueError("Invalid clustering extension ID")
-        source = root / "reports" / "extensions" / "clustering" / cluster_id
-        metadata = read_json(source / "manifest.json")
-        if metadata["base_run"] != args.run_id or metadata["base_manifest_sha256"] != digest(run / "manifest.json"):
-            raise ValueError("Clustering extension belongs to a different initial run")
-        if read_json(source / "status.json")["state"] != "complete":
-            raise ValueError("Clustering extension is incomplete")
-        copy_summary(source, destination / "cluster_sensitivity")
-    _, development = diagnostics(root, run, destination)
+    if cluster:
+        copy_summary(cluster, destination / "cluster_sensitivity")
+    data, development = diagnostics(root, run, destination)
+    write_cohort_audit(data, run, destination)
+    build_comparisons(root, run, destination)
     explain_on_development(development, run, destination)
     plot_diagnostics(destination)
     write_discussion(destination)
@@ -229,6 +227,8 @@ def main():
 - `figures/`: 6 biểu đồ gốc và 2 biểu đồ bổ sung. Nếu có mở rộng LOS, biểu đồ riêng nằm ở `los_extension/`.
 - `classification/`, `regression/`, `clustering/`, `association/`: bảng tổng hợp và cấu hình đã chốt.
 - `oof_pooled_metrics.csv`: chỉ số OOF gộp từ đúng checkpoint validation.
+- `cohort_audit.csv` và `missingness_by_cohort.csv` ghi số lượt, số người, nhãn và tỷ lệ thiếu trước và sau lọc.
+- `development_comparisons.csv` và `development_comparison_folds.csv` đối chiếu trọng số cây và cách biểu diễn tiền sử trên các fold phát triển.
 - `classification_subgroups.csv`, `regression_subgroups.csv`: lỗi theo nhóm của mô hình đã cố định.
 - `permutation_importance.csv`, `permutation_metadata.json`: giải thích trên development validation.
 - `notebook_execution.json`: trạng thái chạy của {len(notebook_status)} notebook ở thư mục `notebooks/` của dự án.
@@ -242,13 +242,29 @@ Bản tóm tắt không chứa dữ liệu gốc, dự báo từng lượt hoặ
 Chạy lại thực nghiệm bằng `scripts/run.ps1`; dựng lại bộ bàn giao bằng `python scripts/build_delivery.py --run-id {args.run_id} --execute-notebooks` sau khi thực nghiệm hoàn tất. Với một run mới, dùng ID trong `reports/LATEST.txt`. Lần test này đã được xem; không sử dụng để chọn lại cấu hình rồi gọi là kiểm chứng độc lập mới.
 '''
     (destination / "README.md").write_text(readme, encoding="utf-8")
+    generated = {item["notebook"] for item in notebook_status}
+    notebook_files = sorted((root / "notebooks").glob("*.ipynb"))
+    historical = {}
+    for path in notebook_files:
+        if path.name in generated or path.name == "08_pretrained_model_comparison.ipynb":
+            continue
+        source_run = read_json(path)["metadata"].get("experiment_run_id", "")
+        if not isinstance(source_run, str) or not re.fullmatch(r"[a-f0-9]{12}", source_run):
+            raise ValueError(f"Notebook without a verified source run: {path.name}")
+        historical_manifest = read_json(root / "reports/delivery" / source_run / "delivery_manifest.json")
+        if historical_manifest["notebooks"].get(path.name) != digest(path):
+            raise ValueError(f"Notebook differs from its original delivery: {path.name}")
+        historical[path.name] = source_run
     manifest = {
         "run_id": args.run_id,
         "original_manifest_sha256": digest(run / "manifest.json"),
-        "supplement_scripts": {p.name: digest(p) for p in sorted(set([*Path(__file__).parent.glob("*delivery*.py"), Path(__file__).with_name("html_report.py")]))},
+        "supplement_scripts": {p.name: digest(p) for p in [
+            *Path(__file__).parent.glob("*delivery*.py"), Path(__file__).with_name("html_report.py"),
+            Path(__file__).with_name("cohort_audit.py"), Path(__file__).with_name("development_comparisons.py")]},
         "source_artifact_sha256": {p.relative_to(run).as_posix(): digest(p) for p in run.rglob("*") if p.is_file() and "matplotlib-cache" not in p.parts},
         "files": {p.relative_to(destination).as_posix(): digest(p) for p in destination.rglob("*") if p.is_file() and p.name != "delivery_manifest.json"},
-        "notebooks": {p.name: digest(p) for p in (root / "notebooks").glob("*.ipynb")},
+        "notebooks": {p.name: digest(p) for p in notebook_files},
+        "historical_notebooks": historical,
         "analysis_scope": "Post-selection explanation and frozen-model error analysis; no new model selection or test tuning",
     }
     write_json(destination / "delivery_manifest.json", manifest)

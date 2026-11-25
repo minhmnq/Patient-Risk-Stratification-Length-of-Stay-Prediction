@@ -75,8 +75,8 @@ Các bảng đầy đủ còn có giới tính, chủng tộc và loại nhập 
 | random_forest | 1-3 | 9772 | 2.2133 | 2.4094 | 0.2910 |
 | random_forest | 4-7 | 7312 | 1.0813 | 1.3849 | -0.0532 |
 | random_forest | 8-14 | 3069 | 5.3580 | 5.7139 | -0.6202 |
-| ridge_1 | 1-3 | 9772 | 2.2283 | 2.4108 | 0.3060 |
-| ridge_1 | 4-7 | 7312 | 1.0604 | 1.3590 | -0.0742 |
+| ridge_1 | 1-3 | 9772 | 2.2283 | 2.4109 | 0.3060 |
+| ridge_1 | 4-7 | 7312 | 1.0604 | 1.3590 | -0.0741 |
 | ridge_1 | 8-14 | 3069 | 5.4260 | 5.7583 | -0.5522 |
 
 Dummy dự báo trung vị phù hợp với mục tiêu MAE. Ridge và Random Forest trong lượt này tối ưu sai số bình phương, nên có thể cải thiện RMSE mà không cải thiện MAE. Tám biến nhập viện cũng thiếu thông tin mức độ nặng và diễn tiến bệnh. Đây là các giải thích hợp lý cho kết quả, chưa tách được đóng góp riêng của mỗi yếu tố.
@@ -114,6 +114,23 @@ Luật mô tả các mã được ghi cùng lượt trong ba trường công b�
 - [scikit-learn: grouped cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html).
 - [scikit-learn: permutation importance](https://scikit-learn.org/stable/modules/permutation_importance.html).
 - [mlxtend: FP-Growth](https://rasbt.github.io/mlxtend/user_guide/frequent_patterns/fpgrowth/).
+
+## Đối chứng bổ sung trên năm fold phát triển
+
+Cây quyết định dùng cùng các lượt để so trọng số lớp. Với cả cây và Ridge, `separate` giữ ba số lượt tiền sử, còn `sum` thay chúng bằng tổng.
+
+| class_weight | prior_features | macro_f1_mean | macro_f1_std | early_ap_mean |
+| --- | --- | --- | --- | --- |
+| balanced | separate | 0.4204 | 0.0100 | 0.2038 |
+| unweighted | separate | 0.3855 | 0.0047 | 0.1931 |
+| balanced | sum | 0.4091 | 0.0162 | 0.1900 |
+
+| model | prior_features | mae_mean | mae_std | rmse_mean |
+| --- | --- | --- | --- | --- |
+| ridge_1 | separate | 2.3005 | 0.0071 | 2.9424 |
+| ridge_1 | sum | 2.3073 | 0.0063 | 2.9493 |
+
+Xem [kết quả từng fold](development_comparison_folds.csv), [số người và số lượt theo điều kiện lọc](cohort_audit.csv) và [tỷ lệ thiếu theo từng mẫu số](missingness_by_cohort.csv).
 
 
 ## 8. Phần phát triển tiếp: LOS tối ưu MAE

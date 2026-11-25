@@ -14,6 +14,7 @@ import pandas as pd
 
 from patient_risk.data import (ADMISSION, COUNTS, DRUGS, LABELS, PRIOR, admission_features,
                                discharge_features)
+from patient_risk.experiments.provenance import verified_base_manifest
 from patient_risk.io import digest, read_json, write_json
 
 AGE_LEVELS = {f"[{n}-{n+10})" for n in range(0, 100, 10)}
@@ -92,8 +93,7 @@ def model_location(root: Path, base_id: str, task: str, extension_id=None):
             raise ValueError("A LOS extension ID is valid only for task los")
         folder = root / "reports" / "extensions" / "los" / extension_id
         extension = read_json(folder / "manifest.json")
-        if extension["base_run"] != base_id or extension["base_manifest_sha256"] != digest(base / "manifest.json"):
-            raise ValueError("Extension belongs to a different initial experiment")
+        verified_base_manifest(base, root / "reports" / "delivery" / base_id, extension_id, extension)
         if read_json(folder / "status.json")["state"] != "complete":
             raise ValueError("Extension training is incomplete")
         selection = read_json(folder / "selection.json")

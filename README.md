@@ -24,7 +24,7 @@ Gửi cùng link trên cho mọi người: [cách chia sẻ](docs/SHARING.md). N
 
 Lượt thực nghiệm đầy đủ đầu tiên đã hoàn tất. Xem [kết quả và diễn giải](reports/RESULTS.md). Các giới hạn, bao gồm việc mô hình LOS chưa vượt baseline về MAE, được giữ nguyên trong báo cáo.
 
-Bộ bàn giao có [báo cáo thực nghiệm](reports/delivery/fd45891cfdd2/REPORT.md), [phân tích và hướng dẫn trình bày](reports/delivery/fd45891cfdd2/DISCUSSION.md) và [6 notebook](notebooks/01_data_understanding.ipynb) đã chạy. Các bảng tổng hợp và hình ảnh trong `reports/delivery/` được lưu cùng Git, nên đọc được sau khi clone mà không cần thư mục run lớn.
+Bộ bàn giao gồm tám notebook, báo cáo và bảng tổng hợp. Các phép so sánh trọng số Decision Tree và cách gộp tiền sử dùng năm fold phát triển của thực nghiệm gốc. [Báo cáo thực nghiệm](reports/delivery/fd45891cfdd2/REPORT.md) · [Phân tích và hướng dẫn trình bày](reports/delivery/fd45891cfdd2/DISCUSSION.md) · [Kết quả đối chứng](reports/delivery/fd45891cfdd2/development_comparisons.csv) · [Bảng luồng dữ liệu](reports/delivery/fd45891cfdd2/cohort_audit.csv)
 
 Đã bổ sung [mở rộng LOS trên development](reports/extensions/los/489de08c27f3/REPORT.md) và [công cụ dự báo CSV](docs/PREDICTION.md). Mô hình tối ưu sai số tuyệt đối giảm MAE CV từ 2,2610 xuống 2,2123 ngày; đây là thực nghiệm phát triển tiếp, chưa có đánh giá test độc lập cho mô hình mới. Kết quả test ban đầu giữ nguyên. [Notebook 06](notebooks/06_los_refinement_and_prediction.ipynb) trình bày phần mở rộng và demo trên dữ liệu giả.
 
@@ -70,7 +70,9 @@ powershell -ExecutionPolicy Bypass -File scripts/run.ps1
 
 Script tải/kiểm tra dữ liệu, chạy tests, rồi chạy toàn bộ pipeline. Bất kỳ bước nào lỗi đều dừng với mã lỗi. Script chạy một chuỗi công việc hữu hạn, không phải dịch vụ nền.
 
-Mặc định script cũng chạy phân tích bổ sung, thực thi notebook và tạo ZIP ở `dist/`. Cần cài `requirements-notebooks-lock.txt` trước. Chỉ chạy thực nghiệm lõi bằng `scripts/run.ps1 -SkipDelivery`. Nếu bản bàn giao đã có LOS mở rộng, notebook thứ sáu được giữ khi dựng lại.
+Mặc định script chạy phân tích bổ sung, thực thi notebook của lượt gốc và tạo ZIP ở `dist/`. Cài `requirements-notebooks-lock.txt` để dựng gói. Chạy `scripts/run.ps1 -SkipDelivery` trong môi trường tối thiểu để xuất kết quả khoa học, gồm cả bảng luồng dữ liệu và đối chứng trên năm fold, vào `reports/runs/<run_id>/`.
+
+Để kiểm tra SHA-256, các liên kết và thực thi từng notebook trực tiếp từ bản giải nén, dùng `.\.venv\Scripts\python.exe -X utf8 scripts/verify_delivery.py --run-id fd45891cfdd2 --portable`. Với lượt mới, thay mã bằng giá trị trong `reports/LATEST.txt`.
 
 Các bước tương đương:
 
@@ -117,13 +119,14 @@ Dữ liệu và đầu ra lớn được `.gitignore` bỏ qua. Khi bàn giao, c
 | `04_readmission.ipynb` | CV, OOF, test, precision/recall, biến quan trọng và lỗi theo nhóm |
 | `05_length_of_stay.ipynb` | Danh sách biến nhập viện, baseline, MAE/RMSE và lỗi theo LOS thực tế |
 | `06_los_refinement_and_prediction.ipynb` | Mô hình LOS tối ưu MAE trên development và demo suy luận từ CSV |
+| `07_cluster_sensitivity.ipynb` | Độ ổn định của cụm khi thay đổi tập thuộc tính và khoảng tin cậy của tỷ lệ tái nhập viện |
 | `08_pretrained_model_comparison.ipynb` | Pretrained, đối chứng CatBoost, bootstrap và bản web đã triển khai |
 
 Phân tích biến quan trọng học lại cấu hình đã chọn trên bốn fold development và đo hoán vị trên tối đa 4.000 lượt validation của fold còn lại (ba lần lặp). Đây là diễn giải sau chọn mô hình, không phải ước lượng hiệu quả độc lập. Các bảng nhóm trên test chỉ mô tả lỗi của mô hình cố định; nhóm ít hơn 100 lượt được gắn cờ và chưa có khoảng tin cậy riêng.
 
 ## Chạy phần mở rộng và demo
 
-Sau khi đã có run gốc, lệnh sau chạy kiểm thử, thử ba cấu hình LOS dùng absolute error trên development, tạo demo và dựng lại bộ bàn giao gồm 6 notebook:
+Sau khi đã có run gốc, lệnh sau chạy kiểm thử, thử ba cấu hình LOS dùng absolute error trên development, tạo demo và dựng lại bộ bàn giao.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/run_refinement.ps1 -BaseRun fd45891cfdd2

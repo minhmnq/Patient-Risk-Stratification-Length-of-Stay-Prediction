@@ -115,3 +115,41 @@ def test_original_model_checksum_is_verified(tmp_path):
     model.write_bytes(b"tampered-model")
     with pytest.raises(ValueError, match="checksum mismatch"):
         model_location(tmp_path, base_id, "los")
+
+
+@pytest.mark.parametrize("archived", [False, True])
+def test_los_extension_can_predict_from_equivalent_rebuild_and_rejects_changes(tmp_path, archived):
+    import importlib.metadata
+    from patient_risk.io import digest, write_json
+    base_id, extension_id = "123456789abc", "abc123456789"
+    reports = tmp_path / "reports"
+    base = reports / "runs" / base_id / "manifest.json"
+    delivery = reports / "delivery" / base_id
+    versions = {name: importlib.metadata.version(name)
+                for name in ("numpy", "pandas", "scipy", "scikit-learn", "joblib")}
+    original = {"run_id": base_id, "versions": versions, "config": {"seed": 42}, "code_sha256": {},
+                "python": "3.13.5", "source_sha256": "original-data", "created_utc": "first"}
+    published = delivery / "manifest.json"
+    write_json(published, original)
+    original_hash = digest(published)
+    current = {**original, "created_utc": "rebuilt", "git_revision": "new-revision"}
+    write_json(base, current)
+    if archived:
+        (delivery / "provenance").mkdir()
+        published.rename(delivery / "provenance" / f"{original_hash}.json")
+        write_json(published, current)
+    folder = reports / "extensions" / "los" / extension_id
+    write_json(folder / "manifest.json", {"extension_id": extension_id, "base_run": base_id,
+               "base_manifest_sha256": original_hash})
+    write_json(folder / "status.json", {"state": "complete"})
+    model = tmp_path / "artifacts" / "los_extensions" / extension_id / "selected_model.joblib"
+    model.parent.mkdir(parents=True)
+    model.write_bytes(b"historical-model")
+    write_json(folder / "selection.json", {"model": "hgb", "model_sha256": digest(model)})
+    assert model_location(tmp_path, base_id, "los", extension_id)[0] == model
+    model.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        model_location(tmp_path, base_id, "los", extension_id)
+    write_json(base, {**current, "source_sha256": "different-data"})
+    with pytest.raises(ValueError, match="identity"):
+        model_location(tmp_path, base_id, "los", extension_id)

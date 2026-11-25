@@ -18,8 +18,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Methodology tests failed.' }
     & $projectPython -u -m patient_risk.cli all
     if ($LASTEXITCODE -ne 0) { throw 'Experiment failed. See reports/runs/<run_id>/status.json; rerun to resume.' }
-    if (-not $SkipDelivery) {
-        $completedRun = (Get-Content -LiteralPath (Join-Path $projectRoot 'reports\LATEST.txt') -Raw).Trim()
+    $completedRun = (Get-Content -LiteralPath (Join-Path $projectRoot 'reports\LATEST.txt') -Raw).Trim()
+    if ($SkipDelivery) {
+        & $projectPython -X utf8 -u scripts/build_delivery.py --run-id $completedRun --tables-only
+        if ($LASTEXITCODE -ne 0) { throw 'Cohort audit or development comparisons failed.' }
+    } else {
         & $projectPython -X utf8 -u scripts/build_delivery.py --run-id $completedRun --execute-notebooks
         if ($LASTEXITCODE -ne 0) { throw 'Delivery failed. The completed experiment is retained; rerun the delivery command.' }
     }

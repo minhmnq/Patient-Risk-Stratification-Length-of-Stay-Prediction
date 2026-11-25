@@ -67,7 +67,7 @@ Ngưỡng IQR của số xét nghiệm/ngày được học trên development: Q
 
 Báo cáo đầy đủ và biểu đồ: [REPORT.md](delivery/fd45891cfdd2/REPORT.md). Phần [phân tích bổ sung](delivery/fd45891cfdd2/DISCUSSION.md) có giải thích biến quan trọng trên development validation, lỗi theo nhóm và bố cục trình bày theo CRISP-DM. Các bản tổng hợp này được lưu cùng Git. Hướng dẫn chạy lại nằm trong [README](../README.md). Cấu hình giới hạn ngân sách trong một tuần nằm ở `configs/experiment.json`.
 
-Năm notebook trong `notebooks/` trình bày đầy đủ chuỗi thực nghiệm, có bảng và hình chạy sẵn. Chúng dùng kết quả đã cố định, không tự động huấn luyện lại khi mở. Gói ZIP ở `dist/` có mã nguồn và bản bàn giao để chia sẻ; không kèm môi trường Python hoặc dữ liệu gốc.
+Notebook 01–05 trình bày chuỗi thực nghiệm gốc. Notebook 06–08 lần lượt trình bày mở rộng LOS, độ nhạy phân cụm và đối chứng pretrained/CatBoost. Gói ZIP ở `dist/` chứa mã nguồn, bảng số liệu và notebook đã thực thi.
 
 ## Lượt mở rộng LOS: chỉ trên development
 
@@ -82,4 +82,22 @@ MAE giảm khoảng **2,15%**, nhưng RMSE tăng. Đây là sự đánh đổi c
 
 Công cụ [dự báo CSV](../docs/PREDICTION.md) đã chạy trên ba đầu vào giả cho mô hình tái nhập viện, LOS ban đầu và LOS mở rộng. Các ví dụ minh họa khả năng nạp mô hình/xuất dự báo, không đo chất lượng trên dữ liệu mới.
 
-Lần test gốc đã được xem; không dùng nó để tối ưu rồi gọi kết quả mới là kiểm chứng độc lập. Đối chiếu phân cụm có/không có biến nhân khẩu học vẫn là hướng chưa thực nghiệm.
+Phân tích độ nhạy đã đối chiếu các cụm khi bỏ chủng tộc và khi bỏ cả chủng tộc lẫn giới tính trên tập phát triển. [Kết quả độ nhạy](delivery/fd45891cfdd2/cluster_sensitivity/REPORT.md)
+
+## Đối chứng bổ sung theo đặc tả
+
+Cả 25 lượt đánh giá dưới đây dùng lại đúng năm fold phát triển theo bệnh nhân. Bảng ghi trung bình theo fold. Các chỉ số của cấu hình đối chứng gốc được tái lập trên cùng bản ghi. [Kết quả từng fold](delivery/fd45891cfdd2/development_comparison_folds.csv)
+
+| Mô hình | Cách dùng ba biến tiền sử | Macro-F1 | AP lớp dưới 30 ngày | MAE (ngày) | RMSE (ngày) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Decision Tree có trọng số lớp | Giữ riêng | 0,4204 | 0,2038 | — | — |
+| Decision Tree không trọng số lớp | Giữ riêng | 0,3855 | 0,1931 | — | — |
+| Decision Tree có trọng số lớp | Cộng thành một biến | 0,4091 | 0,1900 | — | — |
+| Ridge, alpha = 1 | Giữ riêng | — | — | 2,3005 | 2,9424 |
+| Ridge, alpha = 1 | Cộng thành một biến | — | — | 2,3073 | 2,9493 |
+
+Dùng trọng số lớp tăng Macro-F1 của cây khoảng 0,0348. Giữ ba loại lượt khám riêng cho điểm tốt hơn phép cộng ở cả hai mô hình đã thử. Các số này là kết quả trên tập phát triển. [Trung bình và độ lệch chuẩn](delivery/fd45891cfdd2/development_comparisons.csv)
+
+Lượt dựng lại giữ nguyên Macro-F1 kiểm thử của Random Forest và MAE của mô hình trung vị. MAE kiểm thử của Ridge là 2,291540 ngày, so với 2,291533 ngày trong lượt công bố ban đầu. Cả hai cùng làm tròn thành 2,2915 ngày.
+
+Từ 101.766 lượt của 71.518 người, điều kiện phân lớp tái nhập viện giữ 99.343 lượt của 69.990 người. Sau lọc giỏ rỗng, phân tích nhóm bệnh giữ 99.531 lượt của 70.225 người và phân tích ICD-9 ba chữ số giữ 101.722 lượt của 71.496 người. Tỷ lệ thiếu của mỗi biến dùng số lượt trong chính tập và điều kiện lọc tương ứng làm mẫu số. [Luồng dữ liệu và nhãn](delivery/fd45891cfdd2/cohort_audit.csv) · [Tỷ lệ thiếu](delivery/fd45891cfdd2/missingness_by_cohort.csv)

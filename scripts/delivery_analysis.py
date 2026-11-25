@@ -14,6 +14,7 @@ from sklearn.metrics import f1_score
 
 from patient_risk.data import assert_disjoint, load_data
 from patient_risk.evaluation import class_metrics, regression_metrics
+from patient_risk.experiments.provenance import verified_base_manifest
 from patient_risk.io import digest, read_json, write_json
 from patient_risk.models import candidates, task_data
 
@@ -39,6 +40,29 @@ def verify_run(root: Path, run_id: str) -> Path:
     for task in ("classification", "regression"):
         read_json(run / task / "test_complete.json")
     return run
+
+
+def resolve_extension(folder: Path, run: Path, destination: Path, snapshot: str,
+                      requested: str | None) -> Path | None:
+    """Attach a completed extension to its original study or a reproducible rebuild."""
+    snapshot_manifest = destination / snapshot / "manifest.json"
+    if requested is None:
+        if not snapshot_manifest.is_file():
+            return None
+        requested = read_json(snapshot_manifest)["extension_id"]
+    if not re.fullmatch(r"[a-f0-9]{12}", requested):
+        raise ValueError("Invalid extension ID")
+    source = folder / requested
+    metadata = read_json(source / "manifest.json")
+    if read_json(source / "status.json")["state"] != "complete":
+        raise ValueError(f"Incomplete extension: {requested}")
+    reference = verified_base_manifest(run, destination, requested, metadata)
+    if reference == destination / "manifest.json":
+        # Keep original bytes when copy_summary replaces the published manifest.
+        archived = destination / "provenance" / f"{metadata['base_manifest_sha256']}.json"
+        archived.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(reference, archived)
+    return source
 
 
 def copy_summary(run: Path, destination: Path) -> None:

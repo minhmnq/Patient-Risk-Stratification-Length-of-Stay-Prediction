@@ -1,0 +1,85 @@
+{
+  "config": {
+    "seed": 42,
+    "test_size": 0.2,
+    "folds": 5,
+    "n_jobs": 4,
+    "classification": {
+      "tree_depth": 8,
+      "tree_leaf": 50,
+      "forest_trees": 200,
+      "forest_depth": 16,
+      "forest_leaf": 20
+    },
+    "regression": {
+      "ridge_alphas": [
+        1.0,
+        10.0,
+        100.0
+      ],
+      "forest_trees": 150,
+      "forest_depth": 12,
+      "forest_leaf": 20
+    },
+    "clustering": {
+      "sample_size": 2000,
+      "evaluation_size": 2000,
+      "seeds": [
+        42,
+        43,
+        44
+      ],
+      "k_values": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "max_iter": 100,
+      "batch_size": 4096,
+      "variants": [
+        "raw",
+        "log1p"
+      ],
+      "minimum_cluster_fraction": 0.02,
+      "minimum_mean_ari": 0.5
+    },
+    "association": {
+      "min_support": 0.02,
+      "min_confidence": 0.6,
+      "min_lift": 1.2,
+      "levels": [
+        "group",
+        "icd3"
+      ]
+    },
+    "bootstrap_repeats": 300
+  },
+  "source_sha256": "0689e7ec031237dc63031b938805c48377748761a3b26acab621567afa24df97",
+  "code_sha256": {
+    "__init__.py": "bcb8afffc95dac1b1dc0df8f4214e2fbe94c0a9e1a8c3825945989a66b15eb2c",
+    "association.py": "534aaba28e29de5b27af47f6d0d46cb3a1a248d28762a263f324d6b50228951d",
+    "cli.py": "d43d5fb2e57a41b2ad7549262560209ecb7512d5b8392c76a38a8225ed240e46",
+    "clustering.py": "07bdc83f74caf96a3e2b8fea7d7c9e4623bb600b465889a972f331c149f28f2d",
+    "data.py": "45ff4dddcb4a05aaba8e4c7067766aafcfd37f1c51ac705e71f253d739dca83d",
+    "evaluation.py": "d4cc87e1d80181aaaccc94fd2c1dd505c6b825da9f6edb2aa17add6edc85873e",
+    "io.py": "0a4a383501d88b0e6354d36d64b029ed3236737179bd127a3220c53c03cf384a",
+    "models.py": "87c055dccadba7902c9eea76fbc741ee55b70833c382a5e2e94517133b2d3278",
+    "reporting.py": "88dd0db9f2981e347f8cf906dd35e4e33e86cd03534c9890561ddd10ca8bac85"
+  },
+  "versions": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "mlxtend": "0.25.0",
+    "matplotlib": "3.11.2",
+    "joblib": "1.6.0"
+  },
+  "python": "3.13.5",
+  "run_id": "fd45891cfdd2",
+  "git_revision": "5e0dc38a5a7c0e6c4a8c7ffeb3fb860a6766f351",
+  "created_utc": "2026-11-24T07:14:12.762816+00:00",
+  "note": "Uncommitted source is identified by per-file content hashes"
+}

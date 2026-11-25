@@ -108,7 +108,7 @@ p{margin:10px 0 16px}.note{border-left:3px solid #b8c9d7;padding:4px 14px;color:
 <details><summary>Biến mô hình phụ thuộc trên development validation</summary>{{IMPORTANCE}}<p>Hoán vị trên tối đa 4.000 lượt validation, ba lần lặp. SD không phải khoảng tin cậy. Vai trò của biến tương quan có thể bị che; không suy ra nhân quả.</p></details>
 <h3>Nhóm dễ dự báo sai</h3><div class="controls"><label for="subgroup">Chọn nhóm</label><select id="subgroup"><option value="prior_inpatient">Tiền sử nội trú</option><option value="age">Tuổi</option><option value="gender">Giới tính</option><option value="race">Chủng tộc</option><option value="admission_type">Loại nhập viện</option></select></div><div id="subgroup-table"></div><p class="caption">Mô hình cố định, chỉ phân tích lỗi. Nhóm ít hơn 100 lượt được gắn cờ; chưa có khoảng tin cậy riêng hoặc kết luận về công bằng.</p></section>
 <section id="los"><div class="section-heading"><h2>Số ngày nằm viện</h2><span class="tag">Test ban đầu</span></div><p>Trong các cấu hình ban đầu, dự báo trung vị có MAE CV thấp nhất. Ridge và Random Forest cải thiện RMSE nhưng chưa vượt baseline về MAE.</p>{{LOS_TEST}}{{LOS_ERRORS}}
-{{LOS_EXTRA}}</section>
+{{LOS_COMPARISON}}{{LOS_EXTRA}}</section>
 <section id="clusters"><h2>Phân cụm hồ sơ nhập viện</h2><p>Gower + K-Medoids trên mẫu, gán lượt còn lại tới medoid. Chọn cụm bằng tiêu chí không giám sát trước khi xem kết cục. Độ ổn định cấu trúc chưa chứng minh khả năng phân tầng rủi ro.</p>{{CLUSTER_PLOT}}{{CLUSTER_EXTRA}}</section>
 <section id="rules"><h2>Chẩn đoán đồng xuất hiện</h2><p>FP-Growth: support ≥2%, confidence ≥60%, lift &gt;1,2. Mỗi lượt tạo một tập chẩn đoán phân biệt. Cấp nhóm bệnh không có luật đạt đồng thời các ngưỡng; cấp ICD chi tiết có luật 411 → 414 được chốt trên development và tính lại trên test.</p>
 <h3>Luật chi tiết trên test</h3>{{RULES}}<p class="note">Hai cấp có mẫu số giỏ không rỗng riêng, vẫn giữ giỏ một phần tử. Luật mô tả đồng xuất hiện trong ba chẩn đoán được công bố; mũi tên không chứng minh nhân quả.</p></section>
@@ -147,6 +147,19 @@ document.getElementById('cls-phase').addEventListener('change',updateClass);docu
         "LOS_EXTRA": los_extra, "CLUSTER_PLOT": image(destination/"figures"/"clustering_selection.png", "Silhouette theo số cụm trên development"),
         "CLUSTER_EXTRA": cluster_extra, "RULES": table(pd.read_csv(destination/"association"/"icd3_test_rules.csv")),
         "DEMO": "".join(demo)}
+    replacements["LOS_COMPARISON"] = ""
+    if (destination / "cohort_audit.csv").exists():
+        counts = pd.read_csv(destination / "cohort_audit.csv")
+        replacements["FLOW"] = table(counts.drop(columns=[c for c in counts if c.endswith("_fraction")]))
+        replacements["FLOW"] += '<p><a href="missingness_by_cohort.csv">Tỷ lệ thiếu theo biến và điều kiện lọc (CSV)</a></p>'
+    if (destination / "development_comparisons.csv").exists():
+        comparisons = pd.read_csv(destination / "development_comparisons.csv")
+        trees = comparisons.loc[comparisons.task.eq("classification"),
+                                ["class_weight", "prior_features", "macro_f1_mean", "early_ap_mean"]]
+        ridge = comparisons.loc[comparisons.task.eq("regression"),
+                                ["model", "prior_features", "mae_mean", "rmse_mean"]]
+        replacements["IMPORTANCE"] += "<h3>Trọng số cây và cách gộp tiền sử trên năm fold phát triển</h3>" + table(trees)
+        replacements["LOS_COMPARISON"] = "<h3>Ridge với ba biến tiền sử và tổng số lượt trên năm fold phát triển</h3>" + table(ridge)
     for key, value in replacements.items():
         template = template.replace("{{"+key+"}}", value)
     target = destination / "index.html"
