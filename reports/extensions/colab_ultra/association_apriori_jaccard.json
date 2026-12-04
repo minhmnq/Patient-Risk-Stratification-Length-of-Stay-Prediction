@@ -1,0 +1,89 @@
+{
+  "group_fpgrowth_apriori_exact_match": true,
+  "group_frequent_itemsets_count": 22,
+  "icd3_fpgrowth_apriori_exact_match": true,
+  "icd3_frequent_itemsets_count": 37,
+  "top10_jaccard_diagnosis_pairs": [
+    {
+      "group_a": "Circulatory",
+      "group_b": "Diabetes",
+      "intersection": 14879,
+      "union": 63165,
+      "jaccard_similarity": 0.2356,
+      "jaccard_distance": 0.7644
+    },
+    {
+      "group_a": "Circulatory",
+      "group_b": "Respiratory",
+      "intersection": 12000,
+      "union": 57198,
+      "jaccard_similarity": 0.2098,
+      "jaccard_distance": 0.7902
+    },
+    {
+      "group_a": "Diabetes",
+      "group_b": "Respiratory",
+      "intersection": 5834,
+      "union": 46288,
+      "jaccard_similarity": 0.126,
+      "jaccard_distance": 0.874
+    },
+    {
+      "group_a": "Circulatory",
+      "group_b": "Genitourinary",
+      "intersection": 6555,
+      "union": 55338,
+      "jaccard_similarity": 0.1185,
+      "jaccard_distance": 0.8815
+    },
+    {
+      "group_a": "Diabetes",
+      "group_b": "Digestive",
+      "intersection": 3727,
+      "union": 38234,
+      "jaccard_similarity": 0.0975,
+      "jaccard_distance": 0.9025
+    },
+    {
+      "group_a": "Diabetes",
+      "group_b": "Genitourinary",
+      "intersection": 3300,
+      "union": 41517,
+      "jaccard_similarity": 0.0795,
+      "jaccard_distance": 0.9205
+    },
+    {
+      "group_a": "Diabetes",
+      "group_b": "Musculoskeletal",
+      "intersection": 2622,
+      "union": 33889,
+      "jaccard_similarity": 0.0774,
+      "jaccard_distance": 0.9226
+    },
+    {
+      "group_a": "Circulatory",
+      "group_b": "Digestive",
+      "intersection": 3952,
+      "union": 55085,
+      "jaccard_similarity": 0.0717,
+      "jaccard_distance": 0.9283
+    },
+    {
+      "group_a": "Genitourinary",
+      "group_b": "Respiratory",
+      "intersection": 2406,
+      "union": 33565,
+      "jaccard_similarity": 0.0717,
+      "jaccard_distance": 0.9283
+    },
+    {
+      "group_a": "Circulatory",
+      "group_b": "Injury",
+      "intersection": 3274,
+      "union": 52260,
+      "jaccard_similarity": 0.0626,
+      "jaccard_distance": 0.9374
+    }
+  ],
+  "diag_to_med_rules_lift_gt_1_05": []
+}

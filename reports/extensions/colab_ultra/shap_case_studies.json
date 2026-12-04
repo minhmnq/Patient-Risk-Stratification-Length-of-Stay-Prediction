@@ -1,0 +1,122 @@
+{
+  "true_positive_early30": {
+    "encounter_id": 38070768,
+    "true_label": "<30",
+    "predicted_label": "<30",
+    "early30_score": 0.7765,
+    "top_contributions": [
+      {
+        "feature": "number__number_inpatient",
+        "shap_value": 0.8958
+      },
+      {
+        "feature": "number__number_emergency",
+        "shap_value": 0.3313
+      },
+      {
+        "feature": "category__discharge_disposition_id_1",
+        "shap_value": 0.0822
+      },
+      {
+        "feature": "category__diag_1_group_Respiratory",
+        "shap_value": -0.0757
+      },
+      {
+        "feature": "number__number_outpatient",
+        "shap_value": 0.0625
+      },
+      {
+        "feature": "category__discharge_disposition_id_2",
+        "shap_value": 0.0431
+      },
+      {
+        "feature": "category__admission_type_id_5",
+        "shap_value": -0.041
+      },
+      {
+        "feature": "number__num_lab_procedures",
+        "shap_value": 0.0392
+      }
+    ]
+  },
+  "false_positive_early30": {
+    "encounter_id": 48138906,
+    "true_label": ">30",
+    "predicted_label": "<30",
+    "early30_score": 0.7415,
+    "top_contributions": [
+      {
+        "feature": "number__number_inpatient",
+        "shap_value": 0.9561
+      },
+      {
+        "feature": "number__number_emergency",
+        "shap_value": 0.2798
+      },
+      {
+        "feature": "category__insulin_Down",
+        "shap_value": 0.0902
+      },
+      {
+        "feature": "category__discharge_disposition_id_1",
+        "shap_value": -0.0523
+      },
+      {
+        "feature": "number__num_medications",
+        "shap_value": -0.049
+      },
+      {
+        "feature": "number__age",
+        "shap_value": 0.0307
+      },
+      {
+        "feature": "category__admission_source_id_17",
+        "shap_value": -0.0297
+      },
+      {
+        "feature": "category__diag_3_group_Other",
+        "shap_value": -0.0246
+      }
+    ]
+  },
+  "false_negative_early30": {
+    "encounter_id": 24446016,
+    "true_label": "<30",
+    "predicted_label": "NO",
+    "early30_score": 0.0891,
+    "top_contributions": [
+      {
+        "feature": "number__number_inpatient",
+        "shap_value": -0.1832
+      },
+      {
+        "feature": "category__diag_1_group_Respiratory",
+        "shap_value": -0.1361
+      },
+      {
+        "feature": "number__age",
+        "shap_value": -0.1213
+      },
+      {
+        "feature": "category__discharge_disposition_id_1",
+        "shap_value": -0.1131
+      },
+      {
+        "feature": "number__number_diagnoses",
+        "shap_value": -0.1086
+      },
+      {
+        "feature": "number__num_medications",
+        "shap_value": -0.0891
+      },
+      {
+        "feature": "category__metformin_No",
+        "shap_value": -0.0474
+      },
+      {
+        "feature": "number__time_in_hospital",
+        "shap_value": -0.0332
+      }
+    ]
+  }
+}
