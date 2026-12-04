@@ -101,3 +101,10 @@ Dùng trọng số lớp tăng Macro-F1 của cây khoảng 0,0348. Giữ ba lo�
 Lượt dựng lại giữ nguyên Macro-F1 kiểm thử của Random Forest và MAE của mô hình trung vị. MAE kiểm thử của Ridge là 2,291540 ngày, so với 2,291533 ngày trong lượt công bố ban đầu. Cả hai cùng làm tròn thành 2,2915 ngày.
 
 Từ 101.766 lượt của 71.518 người, điều kiện phân lớp tái nhập viện giữ 99.343 lượt của 69.990 người. Sau lọc giỏ rỗng, phân tích nhóm bệnh giữ 99.531 lượt của 70.225 người và phân tích ICD-9 ba chữ số giữ 101.722 lượt của 71.496 người. Tỷ lệ thiếu của mỗi biến dùng số lượt trong chính tập và điều kiện lọc tương ứng làm mẫu số. [Luồng dữ liệu và nhãn](delivery/fd45891cfdd2/cohort_audit.csv) · [Tỷ lệ thiếu](delivery/fd45891cfdd2/missingness_by_cohort.csv)
+
+## Cập nhật Mở rộng Đa GPU, Hiệu chỉnh Lâm sàng & Trình bày Tổng hợp
+
+- Toàn bộ kết quả lượt đầu `fd45891cfdd2` và tập test gốc giữ nguyên không thay đổi.
+- Các phần mở rộng chỉ trên 5 fold development đóng băng gồm tối ưu đa GPU (`gpu_profiles.py`, đo kiểm tăng tốc **10,68×** và giảm **95,9%** đỉnh VRAM trên RTX 5080), bổ sung `tabicl_topics_e8` (Skrub `GapEncoder(12)`), hiệu chỉnh Platt/Isotonic (ECE giảm xuống `0,0005`), Decision Curve Analysis, kiểm toán công bằng 4 phân nhóm, Conformal 80% LOS, TreeSHAP và nâng cấp Web Demo cục bộ.
+- **Trạng thái kiểm thử hiện tại:** **140 kiểm thử đạt** (`pytest -q`), xác minh toàn vẹn SHA-256 & liên kết (`scripts/verify_delivery.py --run-id fd45891cfdd2`) đạt, kèm tự động hóa GitHub Actions CI ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
+- **Tài liệu tổng hợp & trình bày:** [Báo cáo tổng hợp PDF/HTML](FINAL_REPORT.html) · [Slide bảo vệ 12 trang](DEFENSE_SLIDES.html) · [Tối ưu Đa GPU](../docs/GPU_OPTIMIZATION.md) · [Notebook 09](../notebooks/09_gpu_calibration_conformal_shap.ipynb) · [Báo cáo mở rộng GPU](extensions/colab_ultra/SUMMARY_REPORT.md)
