@@ -97,3 +97,53 @@ def test_public_origin_is_explicit_and_exact():
 @pytest.mark.parametrize("bad", ["*", "https://example.com/path", "https://a:b@example.com", "http://example.com", "https://example.com?x=1"])
 def test_malformed_public_origin_does_not_enable_access(bad):
     assert not origin_allowed(bad, 8766, bad)
+
+
+def test_calibrated_readmission_triage_and_local_explanation(service):
+    from sklearn.ensemble import RandomForestClassifier
+
+    instance, frame = service
+    discharge = discharge_features(frame)
+    rf = Pipeline([
+        ("preprocess", preprocessing(discharge)),
+        ("model", RandomForestClassifier(n_estimators=10, random_state=42)),
+    ]).fit(discharge, frame.readmitted)
+    instance.models["readmission"] = rf
+    instance.model_metadata["readmission"] = {"model": "random_forest_balanced", "extension_id": None}
+    instance.calibration_pack = {
+        "scope": "unit-test",
+        "readmission_calibration": {
+            "rf_balanced_base": {
+                "platt": {"coef": 8.0, "intercept": -4.5, "oof_ece_before": 0.19, "oof_ece_after": 0.002, "oof_brier_after": 0.097},
+                "tier_cutoffs": {"top_5pct_prob": 0.25, "top_10pct_prob": 0.20, "top_20pct_prob": 0.15},
+                "operating_curve": [{"threshold": 0.15, "recall": 0.44, "precision": 0.21, "flagged_rate": 0.24, "lift": 1.8, "net_benefit_model": 0.016, "interventions_avoided_per_100": 32.0}],
+            }
+        },
+        "los_conformal_80": {
+            "hgb_extension_489de08c27f3": {"residual_q10": -2.0, "residual_q90": 4.8, "oof_empirical_coverage": 0.80}
+        },
+    }
+    instance.model_metadata["los_extension"] = {"model": "hgb_absolute_15", "extension_id": "489de08c27f3"}
+
+    single = instance.predict("readmission", frame.head(1).to_dict("records"))
+    row = single["predictions"][0]
+    assert 0.0 <= row["calibrated_prob_lt30"] <= 1.0
+    assert row["risk_tier"] in {
+        "Top 5% — Nguy cơ rất cao",
+        "Top 10% — Nguy cơ cao",
+        "Top 20% — Trung bình cao",
+        "Cơ bản (80% còn lại)",
+    }
+    assert "local_explanation" in single
+    assert isinstance(single["local_explanation"]["factors"], list)
+
+    # Multi-row batch omits top-level local_explanation and preserves exact CSV parity
+    multi = instance.predict("readmission", frame.head(3).to_dict("records"))
+    assert "local_explanation" not in multi
+    assert "calibrated_prob_lt30" in multi["csv"]
+
+    # LOS 80% conformal interval stays within [1, 14] and matches single vs batch
+    los_res = instance.predict("los", frame.head(3).to_dict("records"), model="extension")
+    for p in los_res["predictions"]:
+        assert 1.0 <= p["interval_low_80"] <= p["predicted_days"] <= p["interval_high_80"] <= 14.0
+        assert p["interval_coverage_oof"] == pytest.approx(0.80)

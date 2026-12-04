@@ -16,7 +16,11 @@
     <button data-page="batch" class="nav-button" aria-pressed="false">Dự báo từ tệp CSV</button>
     <button data-page="rules" class="nav-button" aria-pressed="false">Tra luật chẩn đoán</button>
   </nav>
-  <a class="report-link" href="/report" target="_blank" rel="noopener">Xem báo cáo thực nghiệm</a>
+  <div class="sidebar-links">
+    <a class="report-link" id="link-final-report" href="/final-report" target="_blank" rel="noopener" hidden>Báo cáo tổng hợp (PDF/HTML)</a>
+    <a class="report-link" id="link-slides" href="/slides" target="_blank" rel="noopener" hidden>Slide bảo vệ (12 trang)</a>
+    <a class="report-link" href="/report" target="_blank" rel="noopener">Báo cáo gốc thực nghiệm</a>
+  </div>
   <div class="connection" id="connection" role="status">Đang kết nối mô hình…</div>
 </aside>
 <main>
@@ -75,6 +79,6 @@
       <button class="primary" type="submit">Tra luật liên quan</button>
     </form><div class="panel result-panel" id="rules-result" aria-live="polite"><div class="empty-state"><span class="empty-icon">⋯</span><h2>Tìm quan hệ đồng xuất hiện</h2><p>Ví dụ, thử mã 411 để xem luật 411 → 414 cùng số lượt hỗ trợ, confidence và lift.</p></div></div></div>
   </section>
-  <footer>Demo nghiên cứu trên dữ liệu UCI 1999–2008. Hãy dùng dữ liệu mẫu giả khi thử. Điểm mô hình chưa được hiệu chỉnh thành xác suất lâm sàng. Hồ sơ được xử lý trên máy chủ chạy demo và không được lưu thành hồ sơ.</footer>
+  <footer>Demo nghiên cứu trên dữ liệu UCI 1999–2008. Hãy dùng dữ liệu mẫu giả khi thử. Xác suất &lt;30 đã hiệu chỉnh Platt và khoảng Conformal 80% LOS được ước lượng trên 5-fold development OOF (fd45891cfdd2), chỉ phục vụ minh họa nghiên cứu, chưa phải công cụ lâm sàng được thẩm định. Hồ sơ được xử lý cục bộ trên máy chủ demo và không lưu trữ.</footer>
 </main>
 </body></html>

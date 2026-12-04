@@ -120,22 +120,125 @@ function renderTable(target,rows,columns){
 }
 
 function renderLos(target,result){
-  const value=result.predictions[0].predicted_days;target.replaceChildren(el('div','Đã tính dự báo','result-eyebrow'));
+  const p=result.predictions[0];const value=p.predicted_days;target.replaceChildren(el('div','Đã tính dự báo','result-eyebrow'));
   const big=el('div',format(value,1)+' ','big-result');big.appendChild(el('span','ngày'));target.appendChild(big);
   target.appendChild(el('h2','Thời gian nằm viện ước lượng'));
+  if(p.interval_low_80!==undefined&&p.interval_high_80!==undefined){
+    const box=el('div',undefined,'conformal-box');
+    const head=el('div',undefined,'conformal-head');
+    head.append(el('strong','Khoảng dự báo Conformal 80%'),el('span',format(p.interval_low_80,1)+' – '+format(p.interval_high_80,1)+' ngày','conformal-range'));
+    box.appendChild(head);
+    const bar=el('div',undefined,'range-bar');
+    const pctPos=v=>Math.max(0,Math.min(100,((Number(v)-1)/13)*100));
+    const band=el('div',undefined,'range-band');
+    const left=pctPos(p.interval_low_80);const right=pctPos(p.interval_high_80);
+    band.style.left=left+'%';band.style.width=Math.max(2,right-left)+'%';
+    const dot=el('div',undefined,'range-dot');dot.style.left=pctPos(value)+'%';dot.title='Dự báo điểm: '+format(value,1)+' ngày';
+    bar.append(band,dot);box.appendChild(bar);
+    const ticks=el('div',undefined,'range-ticks');ticks.append(el('span','1 ngày'),el('span','7 ngày'),el('span','14 ngày'));box.appendChild(ticks);
+    const cov=p.interval_coverage_oof!==undefined?percent(p.interval_coverage_oof):'~80%';
+    box.appendChild(el('small','Khoảng dự báo ước lượng bằng Conformal residuals trên 5-fold development OOF (độ phủ thực nghiệm: '+cov+'). Chú ý: bệnh nhân nằm viện rất dài (8–14 ngày) vẫn khó dự báo sớm tại thời điểm nhập viện.'));
+    target.appendChild(box);
+  }
   target.appendChild(el('p','Dự báo dùng tám biến nhập viện. Số ngày được giữ trong phạm vi 1–14 của bộ dữ liệu.','result-note'));
   if(result.model.model==='dummy')target.appendChild(el('p','Bạn đang dùng baseline trung vị: mô hình này trả cùng một giá trị cho mọi hồ sơ.','result-callout'));
   downloadButton(target,result,'du-bao-ngay-nam-vien.csv');modelDetails(target,result);
 }
 
+function tierClassName(tier){
+  if(!tier)return 'tier-pill tier-base';
+  if(tier.startsWith('Top 5%'))return 'tier-pill tier-5';
+  if(tier.startsWith('Top 10%'))return 'tier-pill tier-10';
+  if(tier.startsWith('Top 20%'))return 'tier-pill tier-20';
+  return 'tier-pill tier-base';
+}
+
+function nearestOperatingPoint(curve, threshold){
+  if(!curve||!curve.length)return null;
+  let best=curve[0];let bestDiff=Math.abs(curve[0].threshold-threshold);
+  for(const pt of curve){
+    const d=Math.abs(pt.threshold-threshold);
+    if(d<bestDiff){best=pt;bestDiff=d;}
+  }
+  return best;
+}
+
 function renderReadmission(target,result){
   const p=result.predictions[0];const labels={'<30':'Tái nhập viện dưới 30 ngày','>30':'Tái nhập viện trên 30 ngày','NO':'Chưa ghi nhận tái nhập viện'};
-  target.replaceChildren(el('div','Đã chạy phân lớp','result-eyebrow'),el('h2',labels[p.predicted_readmission],'result-title'));
+  target.replaceChildren(el('div','Đã chạy phân lớp & hiệu chỉnh rủi ro','result-eyebrow'),el('h2',labels[p.predicted_readmission],'result-title'));
+
+  const calMeta=metadata?.calibration?.readmission||null;
+  if(p.calibrated_prob_lt30!==undefined){
+    const hero=el('div',undefined,'cal-hero');
+    const top=el('div',undefined,'cal-hero-top');
+    const left=el('div');
+    left.append(el('div','Xác suất hiệu chỉnh Platt (<30 ngày)','cal-label'),el('div',percent(p.calibrated_prob_lt30),'cal-prob'));
+    top.append(left,el('span',p.risk_tier||'Cơ bản',tierClassName(p.risk_tier)));
+    hero.appendChild(top);
+    if(calMeta?.platt){
+      hero.appendChild(el('small','Hiệu chỉnh Platt 5-fold OOF trên development (ECE giảm từ '+format(calMeta.platt.oof_ece_before,4)+' xuống '+format(calMeta.platt.oof_ece_after,4)+', Brier '+format(calMeta.platt.oof_brier_after,4)+').'));
+    }
+    target.appendChild(hero);
+
+    if(calMeta?.operating_curve?.length){
+      const tbox=el('div',undefined,'threshold-box');
+      const thead=el('div',undefined,'threshold-head');
+      const tlabel=el('strong','Ngưỡng cảnh báo can thiệp: 15%');
+      const badge=el('span','','decision-badge');
+      thead.append(tlabel,badge);
+      const slider=document.createElement('input');
+      slider.type='range';slider.min='5';slider.max='40';slider.step='1';slider.value='15';slider.className='threshold-slider';
+      slider.setAttribute('aria-label','Ngưỡng xác suất can thiệp tái nhập viện dưới 30 ngày');
+      const kpiGrid=el('div',undefined,'kpi-4');
+      const updateThreshold=()=>{
+        const th=Number(slider.value)/100;
+        tlabel.textContent='Ngưỡng cảnh báo can thiệp: '+slider.value+'%';
+        const flagged=Number(p.calibrated_prob_lt30)>=th;
+        badge.textContent=flagged?'CẢNH BÁO CAN THIỆP':'THEO DÕI THƯỜNG QUY';
+        badge.className='decision-badge '+(flagged?'decision-flag':'decision-ok');
+        const pt=nearestOperatingPoint(calMeta.operating_curve,th);
+        kpiGrid.replaceChildren();
+        if(pt){
+          [[percent(pt.recall),'Recall (<30) OOF'],[percent(pt.precision),'Precision (<30) OOF'],
+           [percent(pt.flagged_rate),'Tỷ lệ hồ sơ gắn cờ'],[format(pt.lift,2)+'× · tránh '+format(pt.interventions_avoided_per_100,1)+'/100','Lift & Lợi ích ròng (DCA)']]
+          .forEach(([v,lbl])=>{const c=el('div',undefined,'kpi-card');c.append(el('strong',v),el('span',lbl));kpiGrid.appendChild(c);});
+        }
+      };
+      slider.addEventListener('input',updateThreshold);
+      updateThreshold();
+      tbox.append(thead,slider,kpiGrid,el('small','Kéo thanh trượt để mô phỏng điểm vận hành theo năng lực chăm sóc sau xuất viện của bệnh viện (dữ liệu Decision Curve 5-fold OOF).'));
+      target.appendChild(tbox);
+    }
+  }
+
+  target.appendChild(el('h3','Điểm thô của mô hình theo 3 lớp'));
   [['<30','score_lt30'],['>30','score_gt30'],['NO','score_no']].forEach(([label,key])=>{
     const row=el('div',undefined,'score-row'+(label===p.predicted_readmission?' winner':''));const heading=el('div',undefined,'score-label');
     heading.append(el('span',labels[label]),el('strong',percent(p[key])));const track=el('div',undefined,'score-track');const bar=el('div',undefined,'score-fill');bar.style.width=(100*p[key])+'%';track.appendChild(bar);row.append(heading,track);target.appendChild(row);
   });
-  target.appendChild(el('p','Các phần trăm trên là điểm đầu ra của mô hình, chưa được hiệu chỉnh thành xác suất lâm sàng. NO chỉ có nghĩa chưa ghi nhận lần tái nhập viện tiếp theo trong nguồn.','result-note'));
+
+  if(result.local_explanation?.factors?.length){
+    const fsec=el('div',undefined,'factor-section');
+    fsec.appendChild(el('h3','Top yếu tố ảnh hưởng đến rủi ro <30 của hồ sơ này'));
+    const maxAbs=Math.max(...result.local_explanation.factors.map(f=>Math.abs(f.impact)),1e-4);
+    const isProb=result.local_explanation.unit==='prob_delta';
+    result.local_explanation.factors.forEach(f=>{
+      const r=el('div',undefined,'factor-row');
+      const m=el('div',undefined,'factor-meta');
+      const left=el('span');left.append(document.createTextNode(f.label+' '),el('span','('+f.value+')','factor-val'));
+      const sign=f.impact>=0?'+':'';
+      const numText=isProb?(sign+format(f.impact*100,2)+' đ%'):(sign+format(f.impact,3));
+      const dir=f.direction==='increase'?'up':'down';
+      m.append(left,el('span',numText,'factor-num '+dir));
+      const track=el('div',undefined,'factor-track');const bar=el('div',undefined,'factor-bar '+dir);
+      bar.style.width=Math.max(4,Math.min(100,(Math.abs(f.impact)/maxAbs)*100))+'%';
+      track.appendChild(bar);r.append(m,track);fsec.appendChild(r);
+    });
+    fsec.appendChild(el('small','Phương pháp: '+result.local_explanation.method+'. Thanh đỏ đẩy rủi ro <30 tăng lên; thanh xanh kéo rủi ro giảm xuống.'));
+    target.appendChild(fsec);
+  }
+
+  target.appendChild(el('p','Điểm 3 lớp ở trên là đầu ra thô từ mô hình (đã cân bằng lớp); xác suất hiệu chỉnh Platt phía trên là ước lượng 5-fold development OOF, không phải chẩn đoán lâm sàng. NO chỉ nghĩa là chưa ghi nhận tái nhập viện trong nguồn.','result-note'));
   downloadButton(target,result,'du-bao-tai-nhap-vien.csv');modelDetails(target,result);
 }
 
@@ -220,6 +323,8 @@ async function initialize(){
     metadata.drugs.forEach(name=>drugField(document.querySelector(['insulin','metformin'].includes(name)?'.main-drug-fields':'.other-drug-fields'),name));
     ['los-form','cluster-form'].forEach(id=>populate(document.getElementById(id),'los',0));populate(document.getElementById('readmission-form'),'readmission',0);
     document.querySelectorAll('.sample-button').forEach(button=>button.addEventListener('click',()=>{const form=document.getElementById(button.dataset.form);populate(form,button.dataset.task,Number(form.dataset.sampleIndex||0)+1);}));
+    if(metadata.reports?.final)document.getElementById('link-final-report').hidden=false;
+    if(metadata.reports?.slides)document.getElementById('link-slides').hidden=false;
     document.getElementById('connection').textContent='Mô hình đã nạp · sẵn sàng';
   }catch(error){
     const target=document.getElementById('startup-error');target.hidden=false;

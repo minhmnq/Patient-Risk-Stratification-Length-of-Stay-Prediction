@@ -64,12 +64,206 @@ class DemoService:
         self.examples = {task: pd.read_csv(root / "examples" / name, dtype=str,
                                           keep_default_na=False).to_dict("records")
                          for task, name in [("los", "admission.csv"), ("readmission", "discharge.csv")]}
+        pack_path = root / "reports" / "extensions" / "colab_ultra" / "serving_calibration_pack.json"
+        self.calibration_pack = read_json(pack_path) if pack_path.is_file() else {}
+
+    def _readmission_cal_entry(self):
+        pack = getattr(self, "calibration_pack", None) or {}
+        cal_map = pack.get("readmission_calibration", {})
+        model_name = str(self.model_metadata.get("readmission", {}).get("model", ""))
+        if model_name == "random_forest_balanced":
+            return cal_map.get("rf_balanced_base")
+        if model_name.startswith("catboost"):
+            return cal_map.get("catboost_cpu_deployed")
+        return None
+
+    def _los_conformal_entry(self, key: str):
+        pack = getattr(self, "calibration_pack", None) or {}
+        los_map = pack.get("los_conformal_80", {})
+        model_name = str(self.model_metadata.get(key, {}).get("model", ""))
+        if model_name == "dummy":
+            return los_map.get("dummy_median")
+        if model_name.startswith("hgb_"):
+            return los_map.get("hgb_extension_489de08c27f3")
+        if model_name.startswith("catboost"):
+            return los_map.get("catboost_cpu_deployed")
+        return None
+
+    @staticmethod
+    def _platt_transform(raw_scores: np.ndarray, platt: dict) -> np.ndarray:
+        z = float(platt["coef"]) * np.asarray(raw_scores, dtype=np.float64) + float(platt["intercept"])
+        return 1.0 / (1.0 + np.exp(-np.clip(z, -40.0, 40.0)))
+
+    @staticmethod
+    def _assign_risk_tier(prob: float, cutoffs: dict) -> str:
+        if prob >= float(cutoffs["top_5pct_prob"]):
+            return "Top 5% — Nguy cơ rất cao"
+        if prob >= float(cutoffs["top_10pct_prob"]):
+            return "Top 10% — Nguy cơ cao"
+        if prob >= float(cutoffs["top_20pct_prob"]):
+            return "Top 20% — Trung bình cao"
+        return "Cơ bản (80% còn lại)"
+
+    def _local_readmission_explanation(self, fitted, features: pd.DataFrame, cal_entry: dict | None) -> dict | None:
+        """Fast single-patient feature impact for <30 readmission (TreeSHAP for CatBoost, perturbation delta for sklearn)."""
+        if len(features) != 1:
+            return None
+        feature_labels = {
+            "number_inpatient": "Lượt nội trú năm trước",
+            "discharge_disposition_id": "Hình thức xuất viện",
+            "time_in_hospital": "Số ngày nằm viện đợt này",
+            "number_emergency": "Lượt cấp cứu năm trước",
+            "number_outpatient": "Lượt ngoại trú năm trước",
+            "number_diagnoses": "Tổng số chẩn đoán",
+            "num_medications": "Số thuốc trong đợt",
+            "num_lab_procedures": "Số xét nghiệm",
+            "num_procedures": "Số thủ thuật",
+            "age": "Nhóm tuổi",
+            "diag_1_group": "Nhóm bệnh chẩn đoán chính",
+            "diag_2_group": "Nhóm bệnh chẩn đoán 2",
+            "diag_3_group": "Nhóm bệnh chẩn đoán 3",
+            "medical_specialty": "Chuyên khoa tiếp nhận",
+            "insulin": "Điều trị Insulin",
+            "diabetesMed": "Dùng thuốc đái tháo đường",
+            "change": "Thay đổi thuốc đái tháo đường",
+            "A1Cresult": "Kết quả HbA1c",
+            "max_glu_serum": "Glucose huyết thanh",
+            "admission_type_id": "Loại nhập viện",
+            "admission_source_id": "Nguồn tiếp nhận",
+            "metformin": "Điều trị Metformin",
+        }
+        try:
+            classes = list(fitted.classes_)
+            if "<30" not in classes:
+                return None
+            early_idx = classes.index("<30")
+            est = fitted.named_steps.get("model") if hasattr(fitted, "named_steps") else None
+            prep = fitted.named_steps.get("preprocess") if hasattr(fitted, "named_steps") else None
+
+            # Native exact TreeSHAP if CatBoost model is active
+            if est is not None and prep is not None and type(est).__name__.startswith("CatBoost"):
+                from catboost import Pool
+                X_t = prep.transform(features)
+                feat_names = list(prep.get_feature_names_out())
+                shap_vals = est.get_feature_importance(Pool(X_t), type="ShapValues")[0, early_idx, :-1]
+                grouped: dict[str, float] = {}
+                for fname, val in zip(feat_names, shap_vals):
+                    raw = fname.split("__", 1)[-1]
+                    matched = raw if raw in features.columns else next(
+                        (c for c in sorted(features.columns, key=len, reverse=True) if raw.startswith(c + "_")),
+                        raw,
+                    )
+                    grouped[matched] = grouped.get(matched, 0.0) + float(val)
+                items = sorted(grouped.items(), key=lambda kv: abs(kv[1]), reverse=True)[:6]
+                factors = []
+                for col, imp in items:
+                    if abs(imp) < 1e-4:
+                        continue
+                    raw_val = features.iloc[0][col] if col in features.columns else ""
+                    if col == "age" and pd.notna(raw_val):
+                        a = int(raw_val) * 10
+                        raw_val = f"[{a}-{a+10})"
+                    factors.append({
+                        "feature": col,
+                        "label": feature_labels.get(col, col),
+                        "value": str(json_clean(raw_val)),
+                        "impact": round(float(imp), 4),
+                        "direction": "increase" if imp > 0 else "decrease",
+                    })
+                return {"method": "CatBoost TreeSHAP (log-odds lớp <30)", "unit": "log-odds", "factors": factors}
+
+            # Vectorized single-pass reference perturbation delta for sklearn Pipeline (e.g., RandomForest)
+            ref_values = {
+                "number_inpatient": 0,
+                "discharge_disposition_id": "1",
+                "time_in_hospital": 4,
+                "number_emergency": 0,
+                "number_outpatient": 0,
+                "number_diagnoses": 7,
+                "num_medications": 15,
+                "num_lab_procedures": 43,
+                "num_procedures": 1,
+                "age": 6,
+                "diag_1_group": "Circulatory",
+                "diag_2_group": "Circulatory",
+                "diag_3_group": "Diabetes",
+                "medical_specialty": "Missing",
+                "insulin": "No",
+                "diabetesMed": "Yes",
+                "change": "No",
+                "A1Cresult": "None",
+                "max_glu_serum": "None",
+                "admission_type_id": "1",
+                "admission_source_id": "7",
+            }
+            candidate_cols = [c for c in ref_values if c in features.columns]
+            if not candidate_cols:
+                return None
+            base_score = float(fitted.predict_proba(features)[0, early_idx])
+            base_prob = float(self._platt_transform(np.array([base_score]), cal_entry["platt"])[0]) if cal_entry else base_score
+            rows = []
+            active_cols = []
+            for col in candidate_cols:
+                cur = features.iloc[0][col]
+                ref = ref_values[col]
+                if pd.notna(cur) and str(cur) == str(ref):
+                    continue
+                mod = features.iloc[0].copy()
+                mod[col] = ref
+                rows.append(mod)
+                active_cols.append(col)
+            if not rows:
+                return {"method": "Phân tích độ nhạy cục bộ (so với hồ sơ tham chiếu)", "unit": "prob_delta", "factors": []}
+            pert_df = pd.DataFrame(rows, columns=features.columns)
+            pert_scores = fitted.predict_proba(pert_df)[:, early_idx]
+            pert_probs = self._platt_transform(pert_scores, cal_entry["platt"]) if cal_entry else pert_scores
+            deltas = [(col, float(base_prob - p_ref)) for col, p_ref in zip(active_cols, pert_probs)]
+            deltas.sort(key=lambda kv: abs(kv[1]), reverse=True)
+            factors = []
+            for col, imp in deltas[:6]:
+                if abs(imp) < 1e-4:
+                    continue
+                raw_val = features.iloc[0][col]
+                if col == "age" and pd.notna(raw_val):
+                    a = int(raw_val) * 10
+                    raw_val = f"[{a}-{a+10})"
+                factors.append({
+                    "feature": col,
+                    "label": feature_labels.get(col, col),
+                    "value": str(json_clean(raw_val)),
+                    "impact": round(float(imp), 4),
+                    "direction": "increase" if imp > 0 else "decrease",
+                })
+            return {
+                "method": "Độ nhạy cục bộ trên xác suất hiệu chỉnh (so với hồ sơ tham chiếu)" if cal_entry else "Độ nhạy cục bộ trên điểm thô <30",
+                "unit": "prob_delta",
+                "factors": factors,
+            }
+        except Exception:
+            return None
 
     def metadata(self):
+        pack = getattr(self, "calibration_pack", None) or {}
+        root = getattr(self, "root", None)
+        reports = {"delivery": "/report"}
+        if root is not None:
+            if (root / "reports" / "FINAL_REPORT.html").is_file():
+                reports["final"] = "/final-report"
+            if (root / "reports" / "DEFENSE_SLIDES.html").is_file():
+                reports["slides"] = "/slides"
+        calibration = {
+            "scope": pack.get("scope"),
+            "readmission": self._readmission_cal_entry(),
+            "los": {
+                "initial": self._los_conformal_entry("los_initial"),
+                "extension": self._los_conformal_entry("los_extension"),
+            },
+        }
         return {"base_run": self.base_run, "los_extension": self.los_extension,
             "examples": self.examples, "mapping": self.mapping, "drugs": DRUGS,
             "admission_features": ADMISSION, "discharge_features": DISCHARGE_RAW,
-            "max_batch_rows": MAX_ROWS, "models": self.model_metadata}
+            "max_batch_rows": MAX_ROWS, "models": self.model_metadata,
+            "calibration": calibration, "reports": reports}
 
     def predict(self, task, records, model="extension"):
         if task not in {"los", "readmission"}:
@@ -88,12 +282,18 @@ class DemoService:
         for column in ["encounter_id", "patient_nbr"]:
             if column in frame:
                 output[column] = frame[column].where(frame[column].notna(), "").astype(str)
+        local_explanation = None
         with self.lock, threadpool_limits(limits=4):
             if task == "los":
                 values = np.clip(fitted.predict(features), 1, 14)
                 if not np.isfinite(values).all():
                     raise ValueError("Mô hình không trả được số ngày hợp lệ.")
                 output["predicted_days"] = values
+                conf = self._los_conformal_entry(key)
+                if conf is not None:
+                    output["interval_low_80"] = np.round(np.clip(values + float(conf["residual_q10"]), 1.0, 14.0), 2)
+                    output["interval_high_80"] = np.round(np.clip(values + float(conf["residual_q90"]), 1.0, 14.0), 2)
+                    output["interval_coverage_oof"] = float(conf["oof_empirical_coverage"])
             else:
                 scores = fitted.predict_proba(features)
                 if not np.isfinite(scores).all() or not np.allclose(scores.sum(axis=1), 1):
@@ -101,9 +301,19 @@ class DemoService:
                 output["predicted_readmission"] = fitted.classes_[scores.argmax(axis=1)]
                 for label, name in [("<30", "score_lt30"), (">30", "score_gt30"), ("NO", "score_no")]:
                     output[name] = scores[:, list(fitted.classes_).index(label)]
-        return {"task": task, "model": self.model_metadata[key], "rows": len(output),
+                cal_entry = self._readmission_cal_entry()
+                if cal_entry is not None:
+                    cal_probs = self._platt_transform(output["score_lt30"].to_numpy(), cal_entry["platt"])
+                    output["calibrated_prob_lt30"] = np.round(cal_probs, 6)
+                    output["risk_tier"] = [self._assign_risk_tier(float(p), cal_entry["tier_cutoffs"]) for p in cal_probs]
+                if len(records) == 1:
+                    local_explanation = self._local_readmission_explanation(fitted, features, cal_entry)
+        payload = {"task": task, "model": self.model_metadata[key], "rows": len(output),
                 "predictions": json.loads(output.to_json(orient="records", force_ascii=False, double_precision=15)),
                 "csv": output.to_csv(index=False)}
+        if local_explanation is not None:
+            payload["local_explanation"] = local_explanation
+        return payload
 
     def batch(self, task, text, model="extension"):
         if not isinstance(text, str) or len(text.encode("utf-8")) > MAX_BODY:
@@ -193,6 +403,14 @@ def make_handler(service):
                 return self.send_bytes(200, text.encode("utf-8-sig"), "text/csv; charset=utf-8")
             if parsed.path == "/report":
                 path = service.root / "reports" / "delivery" / service.base_run / "index.html"
+                if path.exists():
+                    return self.send_bytes(200, path.read_bytes(), "text/html; charset=utf-8")
+            if parsed.path == "/final-report":
+                path = service.root / "reports" / "FINAL_REPORT.html"
+                if path.exists():
+                    return self.send_bytes(200, path.read_bytes(), "text/html; charset=utf-8")
+            if parsed.path == "/slides":
+                path = service.root / "reports" / "DEFENSE_SLIDES.html"
                 if path.exists():
                     return self.send_bytes(200, path.read_bytes(), "text/html; charset=utf-8")
             return self.send_json(404, {"error": "Không tìm thấy trang hoặc chức năng này."})
