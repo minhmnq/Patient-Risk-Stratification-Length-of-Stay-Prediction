@@ -40,9 +40,15 @@ def collect_bundle_files(root: Path, base_run: str = "fd45891cfdd2", deployed_ex
         raise FileNotFoundError("Missing required files for Colab bundle:\n" + "\n".join(str(p) for p in missing))
 
     files: list[Path] = list(required)
-    # Include read-only core package sources
+    # Include read-only core package sources + GPU profiles helper
     for py_file in sorted((root / "src/patient_risk").glob("*.py")):
         files.append(py_file)
+    for extra_py in [
+        root / "src/patient_risk/experiments/__init__.py",
+        root / "src/patient_risk/experiments/gpu_profiles.py",
+    ]:
+        if extra_py.is_file():
+            files.append(extra_py)
     # Include frozen baseline & RF CV OOF predictions
     for pattern in [
         f"reports/runs/{base_run}/classification/cv_dummy_*.npz",

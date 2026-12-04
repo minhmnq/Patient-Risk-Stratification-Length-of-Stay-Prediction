@@ -55,6 +55,15 @@ from patient_risk.data import (
     readmission_mask,
 )
 from patient_risk.evaluation import class_metrics, los_groups, regression_metrics
+from patient_risk.experiments.gpu_profiles import (
+    GPUProfile,
+    apply_pytorch_runtime,
+    catboost_gpu_kwargs,
+    detect_hardware,
+    resolve_gpu_profile,
+    tabicl_kwargs,
+    tabpfn_kwargs,
+)
 from patient_risk.io import digest, read_json, write_json
 from patient_risk.models import preprocessing
 from patient_risk.reporting import markdown_table
@@ -283,9 +292,20 @@ def run_gpu_models(
     seed: int = 42,
     smoke: bool = False,
 ) -> dict[str, dict[str, dict[str, np.ndarray]]]:
-    has_cuda, gpu_name = _detect_cuda()
-    device = "cuda" if has_cuda and not smoke else "cpu"
-    print(f"[Stage 1] Device={device} ({gpu_name}), models={models_to_run}, smoke={smoke}", flush=True)
+    hw = detect_hardware()
+    profile = resolve_gpu_profile(hw)
+    if smoke and profile.spec.device == "cuda":
+        from patient_risk.experiments.gpu_profiles import HardwareSpec
+        profile = resolve_gpu_profile(HardwareSpec("cpu", "CPU-smoke", 0, 0, 0.0, 0.0, 0, False, hw.os_name, hw.cpu_threads))
+    rt_info = apply_pytorch_runtime(profile)
+    device = profile.spec.device
+    write_json(out_dir / "gpu_profile_used.json", {"profile": profile.to_dict(), "runtime_applied": rt_info})
+    print(
+        f"[Stage 1] Profile={profile.profile_id} | Device={device} ({profile.spec.name}, "
+        f"cc={profile.spec.compute_major}.{profile.spec.compute_minor}, usable_vram={profile.usable_vram_gb}GB, "
+        f"amp={profile.amp_dtype}, tf32={profile.allow_tf32}), models={models_to_run}, smoke={smoke}",
+        flush=True,
+    )
 
     ckpt_dir = out_dir / "checkpoints_hf"
     need_families = []
@@ -310,7 +330,7 @@ def run_gpu_models(
         for model_name in models_to_run:
             if model_name == "catboost_gpu_multiq" and task != "los":
                 continue
-            if model_name == "catboost_gpu_d7_1200" and task != "readmission":
+            if model_name in {"catboost_gpu_d7_1200", "tabicl_topics_e8"} and task != "readmission":
                 continue
 
             model_oof_parts: dict[str, np.ndarray] = {}
@@ -348,7 +368,7 @@ def run_gpu_models(
                             val_idx=val_idx,
                             fold=fold,
                             seed=seed,
-                            device=device,
+                            profile=profile,
                             ckpts=ckpts,
                             fold_dir=fold_dir,
                         )
@@ -403,11 +423,12 @@ def _fit_predict_fold(
     val_idx: np.ndarray,
     fold: int,
     seed: int,
-    device: str,
+    profile: GPUProfile,
     ckpts: dict[str, Path],
     fold_dir: Path,
 ) -> tuple[dict[str, np.ndarray], int]:
     from sklearn.pipeline import Pipeline
+    device = profile.spec.device
 
     if model_name == "lgbm_full":
         import lightgbm as lgb
@@ -451,33 +472,30 @@ def _fit_predict_fold(
     if model_name == "catboost_gpu_multiq":
         from catboost import CatBoostRegressor
 
-        task_type = "GPU" if device == "cuda" else "CPU"
-        # Note: CatBoost MultiQuantile supports CPU reliably and GPU on modern versions; fallback cleanly to CPU if GPU MultiQuantile unsupported.
         prep = preprocessing(X)
         X_tr = prep.fit_transform(X.iloc[train_idx])
         X_va = prep.transform(X.iloc[val_idx])
-        kwargs = dict(
+        kwargs = catboost_gpu_kwargs(
+            profile,
+            seed=seed + fold,
             loss_function="MultiQuantile:alpha=0.1,0.5,0.9",
             iterations=1000,
             depth=6,
             learning_rate=0.04,
             l2_leaf_reg=10.0,
-            random_seed=seed + fold,
-            verbose=False,
-            allow_writing_files=False,
-            task_type=task_type,
         )
         try:
             est = CatBoostRegressor(**kwargs)
             est.fit(X_tr, y[train_idx])
         except Exception as err:
-            print(f"    [INFO] MultiQuantile on {task_type} fallback to CPU ({err})", flush=True)
+            print(f"    [INFO] MultiQuantile on {kwargs.get('task_type')} fallback to CPU ({err})", flush=True)
+            for k in ("gpu_ram_part", "pinned_memory_size", "gpu_cat_features_storage"):
+                kwargs.pop(k, None)
             kwargs["task_type"] = "CPU"
-            kwargs["thread_count"] = os.cpu_count() or 4
+            kwargs["thread_count"] = profile.spec.cpu_threads
             est = CatBoostRegressor(**kwargs)
             est.fit(X_tr, y[train_idx])
         qs = np.clip(np.asarray(est.predict(X_va), dtype=np.float64), 1.0, 14.0)
-        # Ensure non-crossing quantiles
         qs = np.sort(qs, axis=1)
         return {
             "prediction": qs[:, 1],
@@ -489,19 +507,17 @@ def _fit_predict_fold(
     if model_name == "catboost_gpu_d7_1200":
         from catboost import CatBoostClassifier
 
-        task_type = "GPU" if device == "cuda" else "CPU"
-        est = CatBoostClassifier(
+        cb_opts = catboost_gpu_kwargs(
+            profile,
+            seed=seed + fold,
             loss_function="MultiClass",
             auto_class_weights="Balanced",
             iterations=1200,
             depth=7,
             learning_rate=0.035,
             l2_leaf_reg=12.0,
-            random_seed=seed + fold,
-            verbose=False,
-            allow_writing_files=False,
-            task_type=task_type,
         )
+        est = CatBoostClassifier(**cb_opts)
         pipe = Pipeline([("preprocess", preprocessing(X)), ("model", est)])
         pipe.fit(X.iloc[train_idx], y[train_idx])
         return _format_clf_probs(pipe.predict_proba(X.iloc[val_idx]), list(pipe.classes_)), len(train_idx)
@@ -511,29 +527,25 @@ def _fit_predict_fold(
         from tabicl import TabICLClassifier, TabICLRegressor
 
         n_est = 16 if "e16" in model_name else 8
-        ctx_limit = None if "full" in model_name else 32768
+        ctx_limit = None if ("full" in model_name or "topics" in model_name) else 32768
         ctx_idx = patient_subset(frame, train_idx, ctx_limit, seed + fold + 100)
         ckpt_key = next(k for k in ckpts if k.startswith("tabicl:") and ("regressor" if task == "los" else "classifier") in k)
         cls = TabICLRegressor if task == "los" else TabICLClassifier
-        vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if device == "cuda" else 0.0
-        kv_mode = True if vram_gb >= 65.0 else "repr"
-        tabicl_bs = 2 if vram_gb >= 35.0 else 1
-        opts = _filter_supported_kwargs(
-            cls,
-            dict(
-                n_estimators=n_est,
-                device=device,
-                batch_size=tabicl_bs if device == "cuda" else 1,
-                kv_cache=kv_mode,
-                use_amp=(device == "cuda"),
-                random_state=seed + fold,
-                model_path=str(ckpts[ckpt_key]),
-                allow_auto_download=False,
-            ),
-        )
-        model = cls(**opts)
+        raw_opts, batch_rows = tabicl_kwargs(profile, task, n_est, str(ckpts[ckpt_key]), seed + fold)
+        opts = _filter_supported_kwargs(cls, raw_opts)
+        base_model = cls(**opts)
+        if "topics" in model_name:
+            from skrub import GapEncoder, TableVectorizer
+
+            encoder = TableVectorizer(
+                low_cardinality="passthrough",
+                high_cardinality=GapEncoder(n_components=12, random_state=seed + fold),
+                n_jobs=1,
+            )
+            model: Any = Pipeline([("string_features", encoder), ("model", base_model)])
+        else:
+            model = base_model
         model.fit(X.iloc[ctx_idx], y[ctx_idx])
-        batch_rows = 4096 if device == "cuda" else 512
         parts = []
         for start in range(0, len(val_idx), batch_rows):
             b_idx = val_idx[start : start + batch_rows]
@@ -573,27 +585,14 @@ def _fit_predict_fold(
         import torch
         from tabpfn import TabPFNClassifier, TabPFNRegressor
 
-        vram_gb = (torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)) if device == "cuda" else 0.0
-        pfn_ctx = 5000 if (task == "readmission" and device == "cuda" and vram_gb < 24.0) else 10000
-        ctx_idx = patient_subset(frame, train_idx, pfn_ctx, seed + fold + 200)
         fam = "tabpfn_v2_regressor" if task == "los" else "tabpfn_v2_classifier"
         ckpt_key = next(k for k in ckpts if k.startswith(fam + ":"))
         cls = TabPFNRegressor if task == "los" else TabPFNClassifier
-        opts = _filter_supported_kwargs(
-            cls,
-            dict(
-                model_path=str(ckpts[ckpt_key]),
-                device=device,
-                n_estimators=8,
-                random_state=seed + fold,
-                ignore_pretraining_limits=True,
-                memory_saving_mode=True,
-                n_preprocessing_jobs=1,
-            ),
-        )
+        raw_opts, pfn_ctx, batch_rows = tabpfn_kwargs(profile, task, 8, str(ckpts[ckpt_key]), seed + fold)
+        ctx_idx = patient_subset(frame, train_idx, pfn_ctx, seed + fold + 200)
+        opts = _filter_supported_kwargs(cls, raw_opts)
         model = cls(**opts)
         model.fit(X.iloc[ctx_idx], y[ctx_idx])
-        batch_rows = 512 if (task == "readmission" and device == "cuda" and vram_gb < 24.0) else (2048 if device == "cuda" else 256)
         parts = []
         for start in range(0, len(val_idx), batch_rows):
             b_idx = val_idx[start : start + batch_rows]

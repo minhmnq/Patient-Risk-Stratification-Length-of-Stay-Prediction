@@ -1,0 +1,2085 @@
+{
+  "scope": "Development 5-fold frozen patient OOF (fd45891cfdd2); zero held-out test tuning",
+  "readmission_calibration": {
+    "rf_balanced_base": {
+      "platt": {
+        "coef": 8.437079562823945,
+        "intercept": -4.830371481907002,
+        "oof_brier_before": 0.13752227574017273,
+        "oof_brier_after": 0.09758442222166462,
+        "oof_ece_before": 0.19865310454906981,
+        "oof_ece_after": 0.0022666880741094527
+      },
+      "tier_cutoffs": {
+        "top_5pct_prob": 0.2417,
+        "top_10pct_prob": 0.2034,
+        "top_20pct_prob": 0.1619
+      },
+      "operating_curve": [
+        {
+          "threshold": 0.05,
+          "recall": 0.9614,
+          "precision": 0.1238,
+          "flagged_rate": 0.8947,
+          "lift": 1.075,
+          "net_benefit_model": 0.069481,
+          "interventions_avoided_per_100": 1.64
+        },
+        {
+          "threshold": 0.06,
+          "recall": 0.9152,
+          "precision": 0.1315,
+          "flagged_rate": 0.8017,
+          "lift": 1.142,
+          "net_benefit_model": 0.060971,
+          "interventions_avoided_per_100": 3.55
+        },
+        {
+          "threshold": 0.07,
+          "recall": 0.8639,
+          "precision": 0.1405,
+          "flagged_rate": 0.7085,
+          "lift": 1.219,
+          "net_benefit_model": 0.053669,
+          "interventions_avoided_per_100": 6.75
+        },
+        {
+          "threshold": 0.08,
+          "recall": 0.8087,
+          "precision": 0.1492,
+          "flagged_rate": 0.6245,
+          "lift": 1.295,
+          "net_benefit_model": 0.046947,
+          "interventions_avoided_per_100": 10.01
+        },
+        {
+          "threshold": 0.09,
+          "recall": 0.7557,
+          "precision": 0.1569,
+          "flagged_rate": 0.555,
+          "lift": 1.362,
+          "net_benefit_model": 0.040774,
+          "interventions_avoided_per_100": 13.24
+        },
+        {
+          "threshold": 0.1,
+          "recall": 0.7037,
+          "precision": 0.1642,
+          "flagged_rate": 0.4935,
+          "lift": 1.426,
+          "net_benefit_model": 0.03522,
+          "interventions_avoided_per_100": 16.51
+        },
+        {
+          "threshold": 0.11,
+          "recall": 0.6553,
+          "precision": 0.1724,
+          "flagged_rate": 0.4378,
+          "lift": 1.497,
+          "net_benefit_model": 0.0307,
+          "interventions_avoided_per_100": 20.13
+        },
+        {
+          "threshold": 0.12,
+          "recall": 0.6016,
+          "precision": 0.1801,
+          "flagged_rate": 0.3848,
+          "lift": 1.563,
+          "net_benefit_model": 0.026271,
+          "interventions_avoided_per_100": 23.28
+        },
+        {
+          "threshold": 0.13,
+          "recall": 0.5458,
+          "precision": 0.1882,
+          "flagged_rate": 0.334,
+          "lift": 1.634,
+          "net_benefit_model": 0.022357,
+          "interventions_avoided_per_100": 26.36
+        },
+        {
+          "threshold": 0.14,
+          "recall": 0.4907,
+          "precision": 0.1975,
+          "flagged_rate": 0.2862,
+          "lift": 1.715,
+          "net_benefit_model": 0.019133,
+          "interventions_avoided_per_100": 29.48
+        },
+        {
+          "threshold": 0.15,
+          "recall": 0.4366,
+          "precision": 0.2064,
+          "flagged_rate": 0.2436,
+          "lift": 1.792,
+          "net_benefit_model": 0.016176,
+          "interventions_avoided_per_100": 32.38
+        },
+        {
+          "threshold": 0.16,
+          "recall": 0.3841,
+          "precision": 0.2144,
+          "flagged_rate": 0.2064,
+          "lift": 1.861,
+          "net_benefit_model": 0.013358,
+          "interventions_avoided_per_100": 35.02
+        },
+        {
+          "threshold": 0.17,
+          "recall": 0.341,
+          "precision": 0.2244,
+          "flagged_rate": 0.1751,
+          "lift": 1.948,
+          "net_benefit_model": 0.011468,
+          "interventions_avoided_per_100": 37.84
+        },
+        {
+          "threshold": 0.18,
+          "recall": 0.2998,
+          "precision": 0.2328,
+          "flagged_rate": 0.1484,
+          "lift": 2.021,
+          "net_benefit_model": 0.009552,
+          "interventions_avoided_per_100": 40.36
+        },
+        {
+          "threshold": 0.19,
+          "recall": 0.2653,
+          "precision": 0.2421,
+          "flagged_rate": 0.1262,
+          "lift": 2.102,
+          "net_benefit_model": 0.008114,
+          "interventions_avoided_per_100": 42.84
+        },
+        {
+          "threshold": 0.2,
+          "recall": 0.2334,
+          "precision": 0.2525,
+          "flagged_rate": 0.1065,
+          "lift": 2.192,
+          "net_benefit_model": 0.006983,
+          "interventions_avoided_per_100": 45.2
+        },
+        {
+          "threshold": 0.21,
+          "recall": 0.2035,
+          "precision": 0.2625,
+          "flagged_rate": 0.0893,
+          "lift": 2.279,
+          "net_benefit_model": 0.005932,
+          "interventions_avoided_per_100": 47.38
+        },
+        {
+          "threshold": 0.22,
+          "recall": 0.1779,
+          "precision": 0.277,
+          "flagged_rate": 0.074,
+          "lift": 2.405,
+          "net_benefit_model": 0.005408,
+          "interventions_avoided_per_100": 49.56
+        },
+        {
+          "threshold": 0.23,
+          "recall": 0.1537,
+          "precision": 0.2862,
+          "flagged_rate": 0.0619,
+          "lift": 2.485,
+          "net_benefit_model": 0.004513,
+          "interventions_avoided_per_100": 51.43
+        },
+        {
+          "threshold": 0.24,
+          "recall": 0.1338,
+          "precision": 0.298,
+          "flagged_rate": 0.0517,
+          "lift": 2.587,
+          "net_benefit_model": 0.003947,
+          "interventions_avoided_per_100": 53.26
+        },
+        {
+          "threshold": 0.25,
+          "recall": 0.1181,
+          "precision": 0.3142,
+          "flagged_rate": 0.0433,
+          "lift": 2.728,
+          "net_benefit_model": 0.003708,
+          "interventions_avoided_per_100": 55.04
+        },
+        {
+          "threshold": 0.26,
+          "recall": 0.1043,
+          "precision": 0.3341,
+          "flagged_rate": 0.036,
+          "lift": 2.901,
+          "net_benefit_model": 0.003603,
+          "interventions_avoided_per_100": 56.72
+        },
+        {
+          "threshold": 0.27,
+          "recall": 0.0895,
+          "precision": 0.3424,
+          "flagged_rate": 0.0301,
+          "lift": 2.972,
+          "net_benefit_model": 0.002984,
+          "interventions_avoided_per_100": 58.15
+        },
+        {
+          "threshold": 0.28,
+          "recall": 0.0799,
+          "precision": 0.3636,
+          "flagged_rate": 0.0253,
+          "lift": 3.157,
+          "net_benefit_model": 0.002938,
+          "interventions_avoided_per_100": 59.62
+        },
+        {
+          "threshold": 0.29,
+          "recall": 0.07,
+          "precision": 0.3761,
+          "flagged_rate": 0.0214,
+          "lift": 3.265,
+          "net_benefit_model": 0.002599,
+          "interventions_avoided_per_100": 60.92
+        },
+        {
+          "threshold": 0.3,
+          "recall": 0.0594,
+          "precision": 0.3843,
+          "flagged_rate": 0.0178,
+          "lift": 3.337,
+          "net_benefit_model": 0.002145,
+          "interventions_avoided_per_100": 62.11
+        },
+        {
+          "threshold": 0.31,
+          "recall": 0.0504,
+          "precision": 0.3919,
+          "flagged_rate": 0.0148,
+          "lift": 3.402,
+          "net_benefit_model": 0.001756,
+          "interventions_avoided_per_100": 63.23
+        },
+        {
+          "threshold": 0.32,
+          "recall": 0.0433,
+          "precision": 0.4118,
+          "flagged_rate": 0.0121,
+          "lift": 3.575,
+          "net_benefit_model": 0.001634,
+          "interventions_avoided_per_100": 64.35
+        },
+        {
+          "threshold": 0.33,
+          "recall": 0.0376,
+          "precision": 0.4296,
+          "flagged_rate": 0.0101,
+          "lift": 3.73,
+          "net_benefit_model": 0.001499,
+          "interventions_avoided_per_100": 65.4
+        },
+        {
+          "threshold": 0.34,
+          "recall": 0.0318,
+          "precision": 0.4378,
+          "flagged_rate": 0.0084,
+          "lift": 3.801,
+          "net_benefit_model": 0.001241,
+          "interventions_avoided_per_100": 66.36
+        },
+        {
+          "threshold": 0.35,
+          "recall": 0.0265,
+          "precision": 0.4442,
+          "flagged_rate": 0.0069,
+          "lift": 3.857,
+          "net_benefit_model": 0.000996,
+          "interventions_avoided_per_100": 67.28
+        },
+        {
+          "threshold": 0.36,
+          "recall": 0.0226,
+          "precision": 0.4549,
+          "flagged_rate": 0.0057,
+          "lift": 3.95,
+          "net_benefit_model": 0.000847,
+          "interventions_avoided_per_100": 68.16
+        },
+        {
+          "threshold": 0.37,
+          "recall": 0.0186,
+          "precision": 0.456,
+          "flagged_rate": 0.0047,
+          "lift": 3.959,
+          "net_benefit_model": 0.000643,
+          "interventions_avoided_per_100": 68.98
+        },
+        {
+          "threshold": 0.38,
+          "recall": 0.0158,
+          "precision": 0.4677,
+          "flagged_rate": 0.0039,
+          "lift": 4.061,
+          "net_benefit_model": 0.000551,
+          "interventions_avoided_per_100": 69.78
+        },
+        {
+          "threshold": 0.39,
+          "recall": 0.0134,
+          "precision": 0.4824,
+          "flagged_rate": 0.0032,
+          "lift": 4.188,
+          "net_benefit_model": 0.000485,
+          "interventions_avoided_per_100": 70.54
+        },
+        {
+          "threshold": 0.4,
+          "recall": 0.0118,
+          "precision": 0.5118,
+          "flagged_rate": 0.0026,
+          "lift": 4.444,
+          "net_benefit_model": 0.000494,
+          "interventions_avoided_per_100": 71.28
+        }
+      ]
+    },
+    "catboost_cpu_deployed": {
+      "platt": {
+        "coef": 5.138982675945253,
+        "intercept": -3.7394592981516435,
+        "oof_brier_before": 0.13429557610021062,
+        "oof_brier_after": 0.09667104424029166,
+        "oof_ece_before": 0.18721926584560927,
+        "oof_ece_after": 0.0033137583534725
+      },
+      "tier_cutoffs": {
+        "top_5pct_prob": 0.261,
+        "top_10pct_prob": 0.2034,
+        "top_20pct_prob": 0.152
+      },
+      "operating_curve": [
+        {
+          "threshold": 0.05,
+          "recall": 0.9784,
+          "precision": 0.1217,
+          "flagged_rate": 0.9263,
+          "lift": 1.056,
+          "net_benefit_model": 0.069875,
+          "interventions_avoided_per_100": 2.39
+        },
+        {
+          "threshold": 0.06,
+          "recall": 0.9332,
+          "precision": 0.1295,
+          "flagged_rate": 0.8302,
+          "lift": 1.124,
+          "net_benefit_model": 0.061356,
+          "interventions_avoided_per_100": 4.15
+        },
+        {
+          "threshold": 0.07,
+          "recall": 0.8723,
+          "precision": 0.1398,
+          "flagged_rate": 0.7185,
+          "lift": 1.214,
+          "net_benefit_model": 0.053949,
+          "interventions_avoided_per_100": 7.13
+        },
+        {
+          "threshold": 0.08,
+          "recall": 0.8043,
+          "precision": 0.1505,
+          "flagged_rate": 0.6157,
+          "lift": 1.306,
+          "net_benefit_model": 0.047155,
+          "interventions_avoided_per_100": 10.25
+        },
+        {
+          "threshold": 0.09,
+          "recall": 0.7362,
+          "precision": 0.1614,
+          "flagged_rate": 0.5254,
+          "lift": 1.401,
+          "net_benefit_model": 0.041232,
+          "interventions_avoided_per_100": 13.71
+        },
+        {
+          "threshold": 0.1,
+          "recall": 0.669,
+          "precision": 0.1721,
+          "flagged_rate": 0.4476,
+          "lift": 1.495,
+          "net_benefit_model": 0.035883,
+          "interventions_avoided_per_100": 17.11
+        },
+        {
+          "threshold": 0.11,
+          "recall": 0.6097,
+          "precision": 0.1837,
+          "flagged_rate": 0.3824,
+          "lift": 1.594,
+          "net_benefit_model": 0.031645,
+          "interventions_avoided_per_100": 20.89
+        },
+        {
+          "threshold": 0.12,
+          "recall": 0.5489,
+          "precision": 0.1939,
+          "flagged_rate": 0.326,
+          "lift": 1.684,
+          "net_benefit_model": 0.027387,
+          "interventions_avoided_per_100": 24.1
+        },
+        {
+          "threshold": 0.13,
+          "recall": 0.4933,
+          "precision": 0.2044,
+          "flagged_rate": 0.278,
+          "lift": 1.774,
+          "net_benefit_model": 0.023767,
+          "interventions_avoided_per_100": 27.3
+        },
+        {
+          "threshold": 0.14,
+          "recall": 0.4446,
+          "precision": 0.2145,
+          "flagged_rate": 0.2388,
+          "lift": 1.862,
+          "net_benefit_model": 0.020678,
+          "interventions_avoided_per_100": 30.43
+        },
+        {
+          "threshold": 0.15,
+          "recall": 0.4007,
+          "precision": 0.2239,
+          "flagged_rate": 0.2061,
+          "lift": 1.944,
+          "net_benefit_model": 0.017927,
+          "interventions_avoided_per_100": 33.37
+        },
+        {
+          "threshold": 0.16,
+          "recall": 0.361,
+          "precision": 0.2341,
+          "flagged_rate": 0.1776,
+          "lift": 2.032,
+          "net_benefit_model": 0.015665,
+          "interventions_avoided_per_100": 36.23
+        },
+        {
+          "threshold": 0.17,
+          "recall": 0.3296,
+          "precision": 0.2451,
+          "flagged_rate": 0.1549,
+          "lift": 2.128,
+          "net_benefit_model": 0.014014,
+          "interventions_avoided_per_100": 39.09
+        },
+        {
+          "threshold": 0.18,
+          "recall": 0.2974,
+          "precision": 0.2532,
+          "flagged_rate": 0.1353,
+          "lift": 2.198,
+          "net_benefit_model": 0.012079,
+          "interventions_avoided_per_100": 41.51
+        },
+        {
+          "threshold": 0.19,
+          "recall": 0.2722,
+          "precision": 0.2645,
+          "flagged_rate": 0.1185,
+          "lift": 2.296,
+          "net_benefit_model": 0.010899,
+          "interventions_avoided_per_100": 44.02
+        },
+        {
+          "threshold": 0.2,
+          "recall": 0.2498,
+          "precision": 0.275,
+          "flagged_rate": 0.1047,
+          "lift": 2.387,
+          "net_benefit_model": 0.009805,
+          "interventions_avoided_per_100": 46.33
+        },
+        {
+          "threshold": 0.21,
+          "recall": 0.2263,
+          "precision": 0.2837,
+          "flagged_rate": 0.0919,
+          "lift": 2.463,
+          "net_benefit_model": 0.008572,
+          "interventions_avoided_per_100": 48.38
+        },
+        {
+          "threshold": 0.22,
+          "recall": 0.2075,
+          "precision": 0.2953,
+          "flagged_rate": 0.0809,
+          "lift": 2.564,
+          "net_benefit_model": 0.007813,
+          "interventions_avoided_per_100": 50.41
+        },
+        {
+          "threshold": 0.23,
+          "recall": 0.1901,
+          "precision": 0.3058,
+          "flagged_rate": 0.0716,
+          "lift": 2.655,
+          "net_benefit_model": 0.007048,
+          "interventions_avoided_per_100": 52.28
+        },
+        {
+          "threshold": 0.24,
+          "recall": 0.1744,
+          "precision": 0.3153,
+          "flagged_rate": 0.0637,
+          "lift": 2.738,
+          "net_benefit_model": 0.006314,
+          "interventions_avoided_per_100": 54.01
+        },
+        {
+          "threshold": 0.25,
+          "recall": 0.1613,
+          "precision": 0.3287,
+          "flagged_rate": 0.0565,
+          "lift": 2.854,
+          "net_benefit_model": 0.005934,
+          "interventions_avoided_per_100": 55.71
+        },
+        {
+          "threshold": 0.26,
+          "recall": 0.1472,
+          "precision": 0.3355,
+          "flagged_rate": 0.0506,
+          "lift": 2.913,
+          "net_benefit_model": 0.005157,
+          "interventions_avoided_per_100": 57.17
+        },
+        {
+          "threshold": 0.27,
+          "recall": 0.1378,
+          "precision": 0.3474,
+          "flagged_rate": 0.0457,
+          "lift": 3.016,
+          "net_benefit_model": 0.004845,
+          "interventions_avoided_per_100": 58.65
+        },
+        {
+          "threshold": 0.28,
+          "recall": 0.1295,
+          "precision": 0.3621,
+          "flagged_rate": 0.0412,
+          "lift": 3.144,
+          "net_benefit_model": 0.004696,
+          "interventions_avoided_per_100": 60.07
+        },
+        {
+          "threshold": 0.29,
+          "recall": 0.1201,
+          "precision": 0.3709,
+          "flagged_rate": 0.0373,
+          "lift": 3.22,
+          "net_benefit_model": 0.004251,
+          "interventions_avoided_per_100": 61.32
+        },
+        {
+          "threshold": 0.3,
+          "recall": 0.1091,
+          "precision": 0.3766,
+          "flagged_rate": 0.0334,
+          "lift": 3.27,
+          "net_benefit_model": 0.003651,
+          "interventions_avoided_per_100": 62.46
+        },
+        {
+          "threshold": 0.31,
+          "recall": 0.1017,
+          "precision": 0.3907,
+          "flagged_rate": 0.03,
+          "lift": 3.392,
+          "net_benefit_model": 0.003506,
+          "interventions_avoided_per_100": 63.62
+        },
+        {
+          "threshold": 0.32,
+          "recall": 0.0944,
+          "precision": 0.4062,
+          "flagged_rate": 0.0268,
+          "lift": 3.526,
+          "net_benefit_model": 0.003393,
+          "interventions_avoided_per_100": 64.73
+        },
+        {
+          "threshold": 0.33,
+          "recall": 0.0872,
+          "precision": 0.4122,
+          "flagged_rate": 0.0244,
+          "lift": 3.578,
+          "net_benefit_model": 0.002988,
+          "interventions_avoided_per_100": 65.7
+        },
+        {
+          "threshold": 0.34,
+          "recall": 0.0805,
+          "precision": 0.4208,
+          "flagged_rate": 0.022,
+          "lift": 3.654,
+          "net_benefit_model": 0.0027,
+          "interventions_avoided_per_100": 66.65
+        },
+        {
+          "threshold": 0.35,
+          "recall": 0.0743,
+          "precision": 0.4325,
+          "flagged_rate": 0.0198,
+          "lift": 3.755,
+          "net_benefit_model": 0.002512,
+          "interventions_avoided_per_100": 67.56
+        },
+        {
+          "threshold": 0.36,
+          "recall": 0.0678,
+          "precision": 0.438,
+          "flagged_rate": 0.0178,
+          "lift": 3.803,
+          "net_benefit_model": 0.002173,
+          "interventions_avoided_per_100": 68.39
+        },
+        {
+          "threshold": 0.37,
+          "recall": 0.061,
+          "precision": 0.442,
+          "flagged_rate": 0.0159,
+          "lift": 3.837,
+          "net_benefit_model": 0.001818,
+          "interventions_avoided_per_100": 69.18
+        },
+        {
+          "threshold": 0.38,
+          "recall": 0.0553,
+          "precision": 0.4507,
+          "flagged_rate": 0.0141,
+          "lift": 3.913,
+          "net_benefit_model": 0.00161,
+          "interventions_avoided_per_100": 69.95
+        },
+        {
+          "threshold": 0.39,
+          "recall": 0.0513,
+          "precision": 0.4622,
+          "flagged_rate": 0.0128,
+          "lift": 4.013,
+          "net_benefit_model": 0.001515,
+          "interventions_avoided_per_100": 70.7
+        },
+        {
+          "threshold": 0.4,
+          "recall": 0.0473,
+          "precision": 0.4743,
+          "flagged_rate": 0.0115,
+          "lift": 4.118,
+          "net_benefit_model": 0.001423,
+          "interventions_avoided_per_100": 71.42
+        }
+      ]
+    },
+    "catboost_gpu_d7_1200": {
+      "platt": {
+        "coef": 4.896220334149644,
+        "intercept": -3.631200468565278,
+        "oof_brier_before": 0.13238520560227066,
+        "oof_brier_after": 0.09660685454516829,
+        "oof_ece_before": 0.18065056538553315,
+        "oof_ece_after": 0.003729383703892081
+      },
+      "tier_cutoffs": {
+        "top_5pct_prob": 0.26,
+        "top_10pct_prob": 0.2022,
+        "top_20pct_prob": 0.1516
+      },
+      "operating_curve": [
+        {
+          "threshold": 0.05,
+          "recall": 0.9806,
+          "precision": 0.1214,
+          "flagged_rate": 0.9307,
+          "lift": 1.054,
+          "net_benefit_model": 0.069912,
+          "interventions_avoided_per_100": 2.46
+        },
+        {
+          "threshold": 0.06,
+          "recall": 0.9362,
+          "precision": 0.129,
+          "flagged_rate": 0.836,
+          "lift": 1.12,
+          "net_benefit_model": 0.061365,
+          "interventions_avoided_per_100": 4.16
+        },
+        {
+          "threshold": 0.07,
+          "recall": 0.8762,
+          "precision": 0.1389,
+          "flagged_rate": 0.7267,
+          "lift": 1.206,
+          "net_benefit_model": 0.053824,
+          "interventions_avoided_per_100": 6.96
+        },
+        {
+          "threshold": 0.08,
+          "recall": 0.8015,
+          "precision": 0.1489,
+          "flagged_rate": 0.6202,
+          "lift": 1.292,
+          "net_benefit_model": 0.046418,
+          "interventions_avoided_per_100": 9.4
+        },
+        {
+          "threshold": 0.09,
+          "recall": 0.7348,
+          "precision": 0.1606,
+          "flagged_rate": 0.5269,
+          "lift": 1.395,
+          "net_benefit_model": 0.040899,
+          "interventions_avoided_per_100": 13.37
+        },
+        {
+          "threshold": 0.1,
+          "recall": 0.667,
+          "precision": 0.172,
+          "flagged_rate": 0.4466,
+          "lift": 1.493,
+          "net_benefit_model": 0.035743,
+          "interventions_avoided_per_100": 16.98
+        },
+        {
+          "threshold": 0.11,
+          "recall": 0.6007,
+          "precision": 0.1825,
+          "flagged_rate": 0.3792,
+          "lift": 1.584,
+          "net_benefit_model": 0.030873,
+          "interventions_avoided_per_100": 20.27
+        },
+        {
+          "threshold": 0.12,
+          "recall": 0.5421,
+          "precision": 0.1929,
+          "flagged_rate": 0.3236,
+          "lift": 1.675,
+          "net_benefit_model": 0.026826,
+          "interventions_avoided_per_100": 23.69
+        },
+        {
+          "threshold": 0.13,
+          "recall": 0.4888,
+          "precision": 0.2031,
+          "flagged_rate": 0.2772,
+          "lift": 1.763,
+          "net_benefit_model": 0.023293,
+          "interventions_avoided_per_100": 26.99
+        },
+        {
+          "threshold": 0.14,
+          "recall": 0.4417,
+          "precision": 0.2139,
+          "flagged_rate": 0.2379,
+          "lift": 1.857,
+          "net_benefit_model": 0.020445,
+          "interventions_avoided_per_100": 30.28
+        },
+        {
+          "threshold": 0.15,
+          "recall": 0.3971,
+          "precision": 0.2231,
+          "flagged_rate": 0.205,
+          "lift": 1.937,
+          "net_benefit_model": 0.017623,
+          "interventions_avoided_per_100": 33.2
+        },
+        {
+          "threshold": 0.16,
+          "recall": 0.3639,
+          "precision": 0.2353,
+          "flagged_rate": 0.1781,
+          "lift": 2.043,
+          "net_benefit_model": 0.015971,
+          "interventions_avoided_per_100": 36.39
+        },
+        {
+          "threshold": 0.17,
+          "recall": 0.3276,
+          "precision": 0.2451,
+          "flagged_rate": 0.154,
+          "lift": 2.128,
+          "net_benefit_model": 0.013935,
+          "interventions_avoided_per_100": 39.05
+        },
+        {
+          "threshold": 0.18,
+          "recall": 0.2977,
+          "precision": 0.2558,
+          "flagged_rate": 0.1341,
+          "lift": 2.22,
+          "net_benefit_model": 0.012385,
+          "interventions_avoided_per_100": 41.65
+        },
+        {
+          "threshold": 0.19,
+          "recall": 0.2716,
+          "precision": 0.2667,
+          "flagged_rate": 0.1173,
+          "lift": 2.315,
+          "net_benefit_model": 0.011107,
+          "interventions_avoided_per_100": 44.11
+        },
+        {
+          "threshold": 0.2,
+          "recall": 0.2465,
+          "precision": 0.275,
+          "flagged_rate": 0.1033,
+          "lift": 2.387,
+          "net_benefit_model": 0.009679,
+          "interventions_avoided_per_100": 46.28
+        },
+        {
+          "threshold": 0.21,
+          "recall": 0.2257,
+          "precision": 0.2877,
+          "flagged_rate": 0.0904,
+          "lift": 2.498,
+          "net_benefit_model": 0.008887,
+          "interventions_avoided_per_100": 48.49
+        },
+        {
+          "threshold": 0.22,
+          "recall": 0.2081,
+          "precision": 0.2999,
+          "flagged_rate": 0.0799,
+          "lift": 2.604,
+          "net_benefit_model": 0.008188,
+          "interventions_avoided_per_100": 50.55
+        },
+        {
+          "threshold": 0.23,
+          "recall": 0.1913,
+          "precision": 0.314,
+          "flagged_rate": 0.0702,
+          "lift": 2.726,
+          "net_benefit_model": 0.007655,
+          "interventions_avoided_per_100": 52.48
+        },
+        {
+          "threshold": 0.24,
+          "recall": 0.1757,
+          "precision": 0.3245,
+          "flagged_rate": 0.0624,
+          "lift": 2.817,
+          "net_benefit_model": 0.006933,
+          "interventions_avoided_per_100": 54.2
+        },
+        {
+          "threshold": 0.25,
+          "recall": 0.1626,
+          "precision": 0.3342,
+          "flagged_rate": 0.056,
+          "lift": 2.902,
+          "net_benefit_model": 0.006294,
+          "interventions_avoided_per_100": 55.81
+        },
+        {
+          "threshold": 0.26,
+          "recall": 0.1482,
+          "precision": 0.3415,
+          "flagged_rate": 0.05,
+          "lift": 2.964,
+          "net_benefit_model": 0.005504,
+          "interventions_avoided_per_100": 57.26
+        },
+        {
+          "threshold": 0.27,
+          "recall": 0.1366,
+          "precision": 0.352,
+          "flagged_rate": 0.0447,
+          "lift": 3.056,
+          "net_benefit_model": 0.005018,
+          "interventions_avoided_per_100": 58.7
+        },
+        {
+          "threshold": 0.28,
+          "recall": 0.1254,
+          "precision": 0.3617,
+          "flagged_rate": 0.0399,
+          "lift": 3.14,
+          "net_benefit_model": 0.004534,
+          "interventions_avoided_per_100": 60.03
+        },
+        {
+          "threshold": 0.29,
+          "recall": 0.1172,
+          "precision": 0.3718,
+          "flagged_rate": 0.0363,
+          "lift": 3.228,
+          "net_benefit_model": 0.004184,
+          "interventions_avoided_per_100": 61.31
+        },
+        {
+          "threshold": 0.3,
+          "recall": 0.1098,
+          "precision": 0.3852,
+          "flagged_rate": 0.0328,
+          "lift": 3.344,
+          "net_benefit_model": 0.003996,
+          "interventions_avoided_per_100": 62.54
+        },
+        {
+          "threshold": 0.31,
+          "recall": 0.1014,
+          "precision": 0.3936,
+          "flagged_rate": 0.0297,
+          "lift": 3.417,
+          "net_benefit_model": 0.003593,
+          "interventions_avoided_per_100": 63.64
+        },
+        {
+          "threshold": 0.32,
+          "recall": 0.095,
+          "precision": 0.405,
+          "flagged_rate": 0.027,
+          "lift": 3.516,
+          "net_benefit_model": 0.003379,
+          "interventions_avoided_per_100": 64.72
+        },
+        {
+          "threshold": 0.33,
+          "recall": 0.0885,
+          "precision": 0.4192,
+          "flagged_rate": 0.0243,
+          "lift": 3.639,
+          "net_benefit_model": 0.003238,
+          "interventions_avoided_per_100": 65.75
+        },
+        {
+          "threshold": 0.34,
+          "recall": 0.0814,
+          "precision": 0.4271,
+          "flagged_rate": 0.022,
+          "lift": 3.708,
+          "net_benefit_model": 0.002898,
+          "interventions_avoided_per_100": 66.68
+        },
+        {
+          "threshold": 0.35,
+          "recall": 0.075,
+          "precision": 0.4377,
+          "flagged_rate": 0.0197,
+          "lift": 3.8,
+          "net_benefit_model": 0.002661,
+          "interventions_avoided_per_100": 67.58
+        },
+        {
+          "threshold": 0.36,
+          "recall": 0.0695,
+          "precision": 0.4518,
+          "flagged_rate": 0.0177,
+          "lift": 3.923,
+          "net_benefit_model": 0.002544,
+          "interventions_avoided_per_100": 68.46
+        },
+        {
+          "threshold": 0.37,
+          "recall": 0.0652,
+          "precision": 0.4632,
+          "flagged_rate": 0.0162,
+          "lift": 4.021,
+          "net_benefit_model": 0.002398,
+          "interventions_avoided_per_100": 69.28
+        },
+        {
+          "threshold": 0.38,
+          "recall": 0.0595,
+          "precision": 0.4731,
+          "flagged_rate": 0.0145,
+          "lift": 4.108,
+          "net_benefit_model": 0.002176,
+          "interventions_avoided_per_100": 70.04
+        },
+        {
+          "threshold": 0.39,
+          "recall": 0.0548,
+          "precision": 0.4813,
+          "flagged_rate": 0.0131,
+          "lift": 4.179,
+          "net_benefit_model": 0.001964,
+          "interventions_avoided_per_100": 70.77
+        },
+        {
+          "threshold": 0.4,
+          "recall": 0.0495,
+          "precision": 0.4871,
+          "flagged_rate": 0.0117,
+          "lift": 4.229,
+          "net_benefit_model": 0.001699,
+          "interventions_avoided_per_100": 71.46
+        }
+      ]
+    },
+    "tabicl_full_e8": {
+      "platt": {
+        "coef": 7.6564792794590435,
+        "intercept": -2.9470624512215604,
+        "oof_brier_before": 0.0970532641760287,
+        "oof_brier_after": 0.09726049425326865,
+        "oof_ece_before": 0.011080568334649186,
+        "oof_ece_after": 0.011502811033181277
+      },
+      "tier_cutoffs": {
+        "top_5pct_prob": 0.2382,
+        "top_10pct_prob": 0.1803,
+        "top_20pct_prob": 0.1376
+      },
+      "operating_curve": [
+        {
+          "threshold": 0.05,
+          "recall": 1.0,
+          "precision": 0.1152,
+          "flagged_rate": 1.0,
+          "lift": 1.0,
+          "net_benefit_model": 0.068615,
+          "interventions_avoided_per_100": 0.0
+        },
+        {
+          "threshold": 0.06,
+          "recall": 0.9918,
+          "precision": 0.1186,
+          "flagged_rate": 0.9632,
+          "lift": 1.03,
+          "net_benefit_model": 0.060054,
+          "interventions_avoided_per_100": 2.11
+        },
+        {
+          "threshold": 0.07,
+          "recall": 0.932,
+          "precision": 0.1292,
+          "flagged_rate": 0.8309,
+          "lift": 1.122,
+          "net_benefit_model": 0.052888,
+          "interventions_avoided_per_100": 5.72
+        },
+        {
+          "threshold": 0.08,
+          "recall": 0.8363,
+          "precision": 0.1439,
+          "flagged_rate": 0.6695,
+          "lift": 1.249,
+          "net_benefit_model": 0.046485,
+          "interventions_avoided_per_100": 9.48
+        },
+        {
+          "threshold": 0.09,
+          "recall": 0.7429,
+          "precision": 0.1585,
+          "flagged_rate": 0.5399,
+          "lift": 1.376,
+          "net_benefit_model": 0.040639,
+          "interventions_avoided_per_100": 13.11
+        },
+        {
+          "threshold": 0.1,
+          "recall": 0.6574,
+          "precision": 0.1733,
+          "flagged_rate": 0.4369,
+          "lift": 1.505,
+          "net_benefit_model": 0.035597,
+          "interventions_avoided_per_100": 16.85
+        },
+        {
+          "threshold": 0.11,
+          "recall": 0.5731,
+          "precision": 0.1875,
+          "flagged_rate": 0.3521,
+          "lift": 1.628,
+          "net_benefit_model": 0.030649,
+          "interventions_avoided_per_100": 20.09
+        },
+        {
+          "threshold": 0.12,
+          "recall": 0.4956,
+          "precision": 0.2012,
+          "flagged_rate": 0.2838,
+          "lift": 1.746,
+          "net_benefit_model": 0.02617,
+          "interventions_avoided_per_100": 23.2
+        },
+        {
+          "threshold": 0.13,
+          "recall": 0.4306,
+          "precision": 0.2139,
+          "flagged_rate": 0.2318,
+          "lift": 1.857,
+          "net_benefit_model": 0.022369,
+          "interventions_avoided_per_100": 26.37
+        },
+        {
+          "threshold": 0.14,
+          "recall": 0.3768,
+          "precision": 0.227,
+          "flagged_rate": 0.1912,
+          "lift": 1.971,
+          "net_benefit_model": 0.019339,
+          "interventions_avoided_per_100": 29.61
+        },
+        {
+          "threshold": 0.15,
+          "recall": 0.3325,
+          "precision": 0.2392,
+          "flagged_rate": 0.1601,
+          "lift": 2.077,
+          "net_benefit_model": 0.016806,
+          "interventions_avoided_per_100": 32.73
+        },
+        {
+          "threshold": 0.16,
+          "recall": 0.2938,
+          "precision": 0.2495,
+          "flagged_rate": 0.1357,
+          "lift": 2.166,
+          "net_benefit_model": 0.01445,
+          "interventions_avoided_per_100": 35.6
+        },
+        {
+          "threshold": 0.17,
+          "recall": 0.264,
+          "precision": 0.2614,
+          "flagged_rate": 0.1163,
+          "lift": 2.269,
+          "net_benefit_model": 0.012805,
+          "interventions_avoided_per_100": 38.5
+        },
+        {
+          "threshold": 0.18,
+          "recall": 0.2364,
+          "precision": 0.2712,
+          "flagged_rate": 0.1004,
+          "lift": 2.354,
+          "net_benefit_model": 0.011164,
+          "interventions_avoided_per_100": 41.09
+        },
+        {
+          "threshold": 0.19,
+          "recall": 0.2155,
+          "precision": 0.2826,
+          "flagged_rate": 0.0878,
+          "lift": 2.453,
+          "net_benefit_model": 0.01004,
+          "interventions_avoided_per_100": 43.66
+        },
+        {
+          "threshold": 0.2,
+          "recall": 0.1971,
+          "precision": 0.2927,
+          "flagged_rate": 0.0776,
+          "lift": 2.541,
+          "net_benefit_model": 0.008982,
+          "interventions_avoided_per_100": 46.0
+        },
+        {
+          "threshold": 0.21,
+          "recall": 0.1815,
+          "precision": 0.3051,
+          "flagged_rate": 0.0685,
+          "lift": 2.648,
+          "net_benefit_model": 0.008245,
+          "interventions_avoided_per_100": 48.25
+        },
+        {
+          "threshold": 0.22,
+          "recall": 0.1657,
+          "precision": 0.3152,
+          "flagged_rate": 0.0605,
+          "lift": 2.737,
+          "net_benefit_model": 0.00739,
+          "interventions_avoided_per_100": 50.26
+        },
+        {
+          "threshold": 0.23,
+          "recall": 0.153,
+          "precision": 0.324,
+          "flagged_rate": 0.0544,
+          "lift": 2.813,
+          "net_benefit_model": 0.006642,
+          "interventions_avoided_per_100": 52.14
+        },
+        {
+          "threshold": 0.24,
+          "recall": 0.1414,
+          "precision": 0.3308,
+          "flagged_rate": 0.0492,
+          "lift": 2.872,
+          "net_benefit_model": 0.00588,
+          "interventions_avoided_per_100": 53.87
+        },
+        {
+          "threshold": 0.25,
+          "recall": 0.1307,
+          "precision": 0.3392,
+          "flagged_rate": 0.0444,
+          "lift": 2.945,
+          "net_benefit_model": 0.005277,
+          "interventions_avoided_per_100": 55.51
+        },
+        {
+          "threshold": 0.26,
+          "recall": 0.1208,
+          "precision": 0.3478,
+          "flagged_rate": 0.04,
+          "lift": 3.019,
+          "net_benefit_model": 0.004744,
+          "interventions_avoided_per_100": 57.05
+        },
+        {
+          "threshold": 0.27,
+          "recall": 0.1118,
+          "precision": 0.352,
+          "flagged_rate": 0.0366,
+          "lift": 3.056,
+          "net_benefit_model": 0.004109,
+          "interventions_avoided_per_100": 58.45
+        },
+        {
+          "threshold": 0.28,
+          "recall": 0.107,
+          "precision": 0.3653,
+          "flagged_rate": 0.0337,
+          "lift": 3.172,
+          "net_benefit_model": 0.003999,
+          "interventions_avoided_per_100": 59.89
+        },
+        {
+          "threshold": 0.29,
+          "recall": 0.1023,
+          "precision": 0.3785,
+          "flagged_rate": 0.0311,
+          "lift": 3.286,
+          "net_benefit_model": 0.003881,
+          "interventions_avoided_per_100": 61.23
+        },
+        {
+          "threshold": 0.3,
+          "recall": 0.0974,
+          "precision": 0.3889,
+          "flagged_rate": 0.0289,
+          "lift": 3.376,
+          "net_benefit_model": 0.003664,
+          "interventions_avoided_per_100": 62.46
+        },
+        {
+          "threshold": 0.31,
+          "recall": 0.0906,
+          "precision": 0.3901,
+          "flagged_rate": 0.0267,
+          "lift": 3.387,
+          "net_benefit_model": 0.003106,
+          "interventions_avoided_per_100": 63.54
+        },
+        {
+          "threshold": 0.32,
+          "recall": 0.0853,
+          "precision": 0.3931,
+          "flagged_rate": 0.025,
+          "lift": 3.413,
+          "net_benefit_model": 0.002687,
+          "interventions_avoided_per_100": 64.58
+        },
+        {
+          "threshold": 0.33,
+          "recall": 0.0805,
+          "precision": 0.3962,
+          "flagged_rate": 0.0234,
+          "lift": 3.44,
+          "net_benefit_model": 0.002315,
+          "interventions_avoided_per_100": 65.57
+        },
+        {
+          "threshold": 0.34,
+          "recall": 0.0764,
+          "precision": 0.4043,
+          "flagged_rate": 0.0218,
+          "lift": 3.51,
+          "net_benefit_model": 0.00212,
+          "interventions_avoided_per_100": 66.53
+        },
+        {
+          "threshold": 0.35,
+          "recall": 0.0727,
+          "precision": 0.4097,
+          "flagged_rate": 0.0204,
+          "lift": 3.557,
+          "net_benefit_model": 0.001877,
+          "interventions_avoided_per_100": 67.44
+        },
+        {
+          "threshold": 0.36,
+          "recall": 0.0684,
+          "precision": 0.4137,
+          "flagged_rate": 0.0191,
+          "lift": 3.592,
+          "net_benefit_model": 0.001599,
+          "interventions_avoided_per_100": 68.29
+        },
+        {
+          "threshold": 0.37,
+          "recall": 0.065,
+          "precision": 0.4224,
+          "flagged_rate": 0.0177,
+          "lift": 3.667,
+          "net_benefit_model": 0.001473,
+          "interventions_avoided_per_100": 69.12
+        },
+        {
+          "threshold": 0.38,
+          "recall": 0.0614,
+          "precision": 0.4255,
+          "flagged_rate": 0.0166,
+          "lift": 3.694,
+          "net_benefit_model": 0.00122,
+          "interventions_avoided_per_100": 69.89
+        },
+        {
+          "threshold": 0.39,
+          "recall": 0.0591,
+          "precision": 0.4326,
+          "flagged_rate": 0.0157,
+          "lift": 3.755,
+          "net_benefit_model": 0.001098,
+          "interventions_avoided_per_100": 70.64
+        },
+        {
+          "threshold": 0.4,
+          "recall": 0.056,
+          "precision": 0.4374,
+          "flagged_rate": 0.0148,
+          "lift": 3.798,
+          "net_benefit_model": 0.000921,
+          "interventions_avoided_per_100": 71.34
+        }
+      ]
+    },
+    "tabicl_topics_e8": {
+      "platt": {
+        "coef": 7.706091613173948,
+        "intercept": -2.9630946087580976,
+        "oof_brier_before": 0.09726646551615689,
+        "oof_brier_after": 0.09748201948146905,
+        "oof_ece_before": 0.009258752590943152,
+        "oof_ece_after": 0.011763718326264098
+      },
+      "tier_cutoffs": {
+        "top_5pct_prob": 0.2317,
+        "top_10pct_prob": 0.1801,
+        "top_20pct_prob": 0.1397
+      },
+      "operating_curve": [
+        {
+          "threshold": 0.05,
+          "recall": 1.0,
+          "precision": 0.1152,
+          "flagged_rate": 0.9998,
+          "lift": 1.0,
+          "net_benefit_model": 0.068624,
+          "interventions_avoided_per_100": 0.02
+        },
+        {
+          "threshold": 0.06,
+          "recall": 0.9907,
+          "precision": 0.1188,
+          "flagged_rate": 0.9604,
+          "lift": 1.032,
+          "net_benefit_model": 0.060097,
+          "interventions_avoided_per_100": 2.18
+        },
+        {
+          "threshold": 0.07,
+          "recall": 0.9299,
+          "precision": 0.1292,
+          "flagged_rate": 0.8289,
+          "lift": 1.122,
+          "net_benefit_model": 0.052785,
+          "interventions_avoided_per_100": 5.58
+        },
+        {
+          "threshold": 0.08,
+          "recall": 0.8411,
+          "precision": 0.1439,
+          "flagged_rate": 0.6734,
+          "lift": 1.249,
+          "net_benefit_model": 0.046747,
+          "interventions_avoided_per_100": 9.78
+        },
+        {
+          "threshold": 0.09,
+          "recall": 0.7459,
+          "precision": 0.1568,
+          "flagged_rate": 0.5478,
+          "lift": 1.362,
+          "net_benefit_model": 0.040238,
+          "interventions_avoided_per_100": 12.7
+        },
+        {
+          "threshold": 0.1,
+          "recall": 0.6659,
+          "precision": 0.1714,
+          "flagged_rate": 0.4476,
+          "lift": 1.488,
+          "net_benefit_model": 0.035496,
+          "interventions_avoided_per_100": 16.76
+        },
+        {
+          "threshold": 0.11,
+          "recall": 0.5825,
+          "precision": 0.1836,
+          "flagged_rate": 0.3654,
+          "lift": 1.594,
+          "net_benefit_model": 0.030215,
+          "interventions_avoided_per_100": 19.73
+        },
+        {
+          "threshold": 0.12,
+          "recall": 0.503,
+          "precision": 0.1958,
+          "flagged_rate": 0.296,
+          "lift": 1.7,
+          "net_benefit_model": 0.025481,
+          "interventions_avoided_per_100": 22.7
+        },
+        {
+          "threshold": 0.13,
+          "recall": 0.4356,
+          "precision": 0.2081,
+          "flagged_rate": 0.2411,
+          "lift": 1.807,
+          "net_benefit_model": 0.021646,
+          "interventions_avoided_per_100": 25.88
+        },
+        {
+          "threshold": 0.14,
+          "recall": 0.3786,
+          "precision": 0.219,
+          "flagged_rate": 0.1991,
+          "lift": 1.901,
+          "net_benefit_model": 0.018296,
+          "interventions_avoided_per_100": 28.96
+        },
+        {
+          "threshold": 0.15,
+          "recall": 0.3317,
+          "precision": 0.2314,
+          "flagged_rate": 0.1651,
+          "lift": 2.009,
+          "net_benefit_model": 0.015813,
+          "interventions_avoided_per_100": 32.17
+        },
+        {
+          "threshold": 0.16,
+          "recall": 0.2937,
+          "precision": 0.2437,
+          "flagged_rate": 0.1388,
+          "lift": 2.116,
+          "net_benefit_model": 0.013835,
+          "interventions_avoided_per_100": 35.27
+        },
+        {
+          "threshold": 0.17,
+          "recall": 0.2609,
+          "precision": 0.2551,
+          "flagged_rate": 0.1178,
+          "lift": 2.215,
+          "net_benefit_model": 0.012078,
+          "interventions_avoided_per_100": 38.14
+        },
+        {
+          "threshold": 0.18,
+          "recall": 0.2329,
+          "precision": 0.2676,
+          "flagged_rate": 0.1002,
+          "lift": 2.323,
+          "net_benefit_model": 0.010712,
+          "interventions_avoided_per_100": 40.89
+        },
+        {
+          "threshold": 0.19,
+          "recall": 0.2062,
+          "precision": 0.2755,
+          "flagged_rate": 0.0862,
+          "lift": 2.392,
+          "net_benefit_model": 0.009099,
+          "interventions_avoided_per_100": 43.26
+        },
+        {
+          "threshold": 0.2,
+          "recall": 0.1877,
+          "precision": 0.2879,
+          "flagged_rate": 0.0751,
+          "lift": 2.5,
+          "net_benefit_model": 0.008251,
+          "interventions_avoided_per_100": 45.71
+        },
+        {
+          "threshold": 0.21,
+          "recall": 0.1707,
+          "precision": 0.299,
+          "flagged_rate": 0.0657,
+          "lift": 2.596,
+          "net_benefit_model": 0.007409,
+          "interventions_avoided_per_100": 47.94
+        },
+        {
+          "threshold": 0.22,
+          "recall": 0.1561,
+          "precision": 0.3116,
+          "flagged_rate": 0.0577,
+          "lift": 2.705,
+          "net_benefit_model": 0.006774,
+          "interventions_avoided_per_100": 50.05
+        },
+        {
+          "threshold": 0.23,
+          "recall": 0.1411,
+          "precision": 0.3183,
+          "flagged_rate": 0.0511,
+          "lift": 2.763,
+          "net_benefit_model": 0.005855,
+          "interventions_avoided_per_100": 51.88
+        },
+        {
+          "threshold": 0.24,
+          "recall": 0.1296,
+          "precision": 0.3285,
+          "flagged_rate": 0.0454,
+          "lift": 2.852,
+          "net_benefit_model": 0.005289,
+          "interventions_avoided_per_100": 53.68
+        },
+        {
+          "threshold": 0.25,
+          "recall": 0.1203,
+          "precision": 0.3374,
+          "flagged_rate": 0.0411,
+          "lift": 2.929,
+          "net_benefit_model": 0.004787,
+          "interventions_avoided_per_100": 55.36
+        },
+        {
+          "threshold": 0.26,
+          "recall": 0.1128,
+          "precision": 0.3458,
+          "flagged_rate": 0.0376,
+          "lift": 3.002,
+          "net_benefit_model": 0.004357,
+          "interventions_avoided_per_100": 56.94
+        },
+        {
+          "threshold": 0.27,
+          "recall": 0.1056,
+          "precision": 0.3536,
+          "flagged_rate": 0.0344,
+          "lift": 3.07,
+          "net_benefit_model": 0.003942,
+          "interventions_avoided_per_100": 58.4
+        },
+        {
+          "threshold": 0.28,
+          "recall": 0.098,
+          "precision": 0.3606,
+          "flagged_rate": 0.0313,
+          "lift": 3.131,
+          "net_benefit_model": 0.003504,
+          "interventions_avoided_per_100": 59.76
+        },
+        {
+          "threshold": 0.29,
+          "recall": 0.0922,
+          "precision": 0.368,
+          "flagged_rate": 0.0289,
+          "lift": 3.195,
+          "net_benefit_model": 0.00317,
+          "interventions_avoided_per_100": 61.06
+        },
+        {
+          "threshold": 0.3,
+          "recall": 0.0873,
+          "precision": 0.3748,
+          "flagged_rate": 0.0268,
+          "lift": 3.254,
+          "net_benefit_model": 0.002868,
+          "interventions_avoided_per_100": 62.27
+        },
+        {
+          "threshold": 0.31,
+          "recall": 0.0826,
+          "precision": 0.3817,
+          "flagged_rate": 0.0249,
+          "lift": 3.314,
+          "net_benefit_model": 0.00259,
+          "interventions_avoided_per_100": 63.42
+        },
+        {
+          "threshold": 0.32,
+          "recall": 0.0788,
+          "precision": 0.391,
+          "flagged_rate": 0.0232,
+          "lift": 3.395,
+          "net_benefit_model": 0.002424,
+          "interventions_avoided_per_100": 64.52
+        },
+        {
+          "threshold": 0.33,
+          "recall": 0.0748,
+          "precision": 0.4002,
+          "flagged_rate": 0.0215,
+          "lift": 3.475,
+          "net_benefit_model": 0.002256,
+          "interventions_avoided_per_100": 65.55
+        },
+        {
+          "threshold": 0.34,
+          "recall": 0.0701,
+          "precision": 0.4014,
+          "flagged_rate": 0.0201,
+          "lift": 3.485,
+          "net_benefit_model": 0.00187,
+          "interventions_avoided_per_100": 66.49
+        },
+        {
+          "threshold": 0.35,
+          "recall": 0.0671,
+          "precision": 0.4104,
+          "flagged_rate": 0.0188,
+          "lift": 3.563,
+          "net_benefit_model": 0.001751,
+          "interventions_avoided_per_100": 67.42
+        },
+        {
+          "threshold": 0.36,
+          "recall": 0.0639,
+          "precision": 0.4168,
+          "flagged_rate": 0.0177,
+          "lift": 3.618,
+          "net_benefit_model": 0.001566,
+          "interventions_avoided_per_100": 68.28
+        },
+        {
+          "threshold": 0.37,
+          "recall": 0.0605,
+          "precision": 0.4243,
+          "flagged_rate": 0.0164,
+          "lift": 3.684,
+          "net_benefit_model": 0.001416,
+          "interventions_avoided_per_100": 69.11
+        },
+        {
+          "threshold": 0.38,
+          "recall": 0.0573,
+          "precision": 0.4249,
+          "flagged_rate": 0.0155,
+          "lift": 3.689,
+          "net_benefit_model": 0.001125,
+          "interventions_avoided_per_100": 69.87
+        },
+        {
+          "threshold": 0.39,
+          "recall": 0.0542,
+          "precision": 0.4296,
+          "flagged_rate": 0.0145,
+          "lift": 3.729,
+          "net_benefit_model": 0.000942,
+          "interventions_avoided_per_100": 70.61
+        },
+        {
+          "threshold": 0.4,
+          "recall": 0.0516,
+          "precision": 0.44,
+          "flagged_rate": 0.0135,
+          "lift": 3.82,
+          "net_benefit_model": 0.0009,
+          "interventions_avoided_per_100": 71.34
+        }
+      ]
+    },
+    "nested_ensemble_cb_tabicl": {
+      "platt": {
+        "coef": 5.13712296131996,
+        "intercept": -3.5647555755907967,
+        "oof_brier_before": 0.12270494842030642,
+        "oof_brier_after": 0.09656490927730027,
+        "oof_ece_before": 0.15356524854372522,
+        "oof_ece_after": 0.003024581704113952
+      },
+      "tier_cutoffs": {
+        "top_5pct_prob": 0.2585,
+        "top_10pct_prob": 0.2012,
+        "top_20pct_prob": 0.1517
+      },
+      "operating_curve": [
+        {
+          "threshold": 0.05,
+          "recall": 0.9799,
+          "precision": 0.1215,
+          "flagged_rate": 0.9288,
+          "lift": 1.055,
+          "net_benefit_model": 0.069932,
+          "interventions_avoided_per_100": 2.5
+        },
+        {
+          "threshold": 0.06,
+          "recall": 0.933,
+          "precision": 0.1294,
+          "flagged_rate": 0.8307,
+          "lift": 1.123,
+          "net_benefit_model": 0.061299,
+          "interventions_avoided_per_100": 4.06
+        },
+        {
+          "threshold": 0.07,
+          "recall": 0.8727,
+          "precision": 0.1397,
+          "flagged_rate": 0.7195,
+          "lift": 1.213,
+          "net_benefit_model": 0.053932,
+          "interventions_avoided_per_100": 7.1
+        },
+        {
+          "threshold": 0.08,
+          "recall": 0.8049,
+          "precision": 0.1507,
+          "flagged_rate": 0.6151,
+          "lift": 1.309,
+          "net_benefit_model": 0.047291,
+          "interventions_avoided_per_100": 10.4
+        },
+        {
+          "threshold": 0.09,
+          "recall": 0.7366,
+          "precision": 0.1613,
+          "flagged_rate": 0.5261,
+          "lift": 1.4,
+          "net_benefit_model": 0.041202,
+          "interventions_avoided_per_100": 13.68
+        },
+        {
+          "threshold": 0.1,
+          "recall": 0.6714,
+          "precision": 0.1713,
+          "flagged_rate": 0.4513,
+          "lift": 1.488,
+          "net_benefit_model": 0.035778,
+          "interventions_avoided_per_100": 17.02
+        },
+        {
+          "threshold": 0.11,
+          "recall": 0.6104,
+          "precision": 0.1825,
+          "flagged_rate": 0.3853,
+          "lift": 1.584,
+          "net_benefit_model": 0.031371,
+          "interventions_avoided_per_100": 20.67
+        },
+        {
+          "threshold": 0.12,
+          "recall": 0.5518,
+          "precision": 0.1937,
+          "flagged_rate": 0.3281,
+          "lift": 1.682,
+          "net_benefit_model": 0.027486,
+          "interventions_avoided_per_100": 24.17
+        },
+        {
+          "threshold": 0.13,
+          "recall": 0.4932,
+          "precision": 0.2033,
+          "flagged_rate": 0.2794,
+          "lift": 1.765,
+          "net_benefit_model": 0.023551,
+          "interventions_avoided_per_100": 27.16
+        },
+        {
+          "threshold": 0.14,
+          "recall": 0.4444,
+          "precision": 0.2149,
+          "flagged_rate": 0.2382,
+          "lift": 1.866,
+          "net_benefit_model": 0.020746,
+          "interventions_avoided_per_100": 30.47
+        },
+        {
+          "threshold": 0.15,
+          "recall": 0.4005,
+          "precision": 0.225,
+          "flagged_rate": 0.205,
+          "lift": 1.954,
+          "net_benefit_model": 0.018096,
+          "interventions_avoided_per_100": 33.46
+        },
+        {
+          "threshold": 0.16,
+          "recall": 0.3617,
+          "precision": 0.2356,
+          "flagged_rate": 0.1769,
+          "lift": 2.045,
+          "net_benefit_model": 0.015918,
+          "interventions_avoided_per_100": 36.37
+        },
+        {
+          "threshold": 0.17,
+          "recall": 0.3261,
+          "precision": 0.2461,
+          "flagged_rate": 0.1526,
+          "lift": 2.137,
+          "net_benefit_model": 0.013998,
+          "interventions_avoided_per_100": 39.08
+        },
+        {
+          "threshold": 0.18,
+          "recall": 0.2971,
+          "precision": 0.2566,
+          "flagged_rate": 0.1334,
+          "lift": 2.228,
+          "net_benefit_model": 0.01246,
+          "interventions_avoided_per_100": 41.69
+        },
+        {
+          "threshold": 0.19,
+          "recall": 0.2689,
+          "precision": 0.2669,
+          "flagged_rate": 0.116,
+          "lift": 2.317,
+          "net_benefit_model": 0.011017,
+          "interventions_avoided_per_100": 44.07
+        },
+        {
+          "threshold": 0.2,
+          "recall": 0.2451,
+          "precision": 0.2782,
+          "flagged_rate": 0.1015,
+          "lift": 2.415,
+          "net_benefit_model": 0.009921,
+          "interventions_avoided_per_100": 46.38
+        },
+        {
+          "threshold": 0.21,
+          "recall": 0.2218,
+          "precision": 0.2861,
+          "flagged_rate": 0.0893,
+          "lift": 2.484,
+          "net_benefit_model": 0.008605,
+          "interventions_avoided_per_100": 48.39
+        },
+        {
+          "threshold": 0.22,
+          "recall": 0.2054,
+          "precision": 0.3008,
+          "flagged_rate": 0.0787,
+          "lift": 2.612,
+          "net_benefit_model": 0.008152,
+          "interventions_avoided_per_100": 50.53
+        },
+        {
+          "threshold": 0.23,
+          "recall": 0.1906,
+          "precision": 0.3137,
+          "flagged_rate": 0.07,
+          "lift": 2.723,
+          "net_benefit_model": 0.007606,
+          "interventions_avoided_per_100": 52.47
+        },
+        {
+          "threshold": 0.24,
+          "recall": 0.1734,
+          "precision": 0.3246,
+          "flagged_rate": 0.0615,
+          "lift": 2.818,
+          "net_benefit_model": 0.006847,
+          "interventions_avoided_per_100": 54.17
+        },
+        {
+          "threshold": 0.25,
+          "recall": 0.1598,
+          "precision": 0.3359,
+          "flagged_rate": 0.0548,
+          "lift": 2.916,
+          "net_benefit_model": 0.006273,
+          "interventions_avoided_per_100": 55.81
+        },
+        {
+          "threshold": 0.26,
+          "recall": 0.1488,
+          "precision": 0.3472,
+          "flagged_rate": 0.0494,
+          "lift": 3.014,
+          "net_benefit_model": 0.005814,
+          "interventions_avoided_per_100": 57.35
+        },
+        {
+          "threshold": 0.27,
+          "recall": 0.1375,
+          "precision": 0.3543,
+          "flagged_rate": 0.0447,
+          "lift": 3.076,
+          "net_benefit_model": 0.005164,
+          "interventions_avoided_per_100": 58.74
+        },
+        {
+          "threshold": 0.28,
+          "recall": 0.1285,
+          "precision": 0.3666,
+          "flagged_rate": 0.0404,
+          "lift": 3.183,
+          "net_benefit_model": 0.004856,
+          "interventions_avoided_per_100": 60.11
+        },
+        {
+          "threshold": 0.29,
+          "recall": 0.1178,
+          "precision": 0.3748,
+          "flagged_rate": 0.0362,
+          "lift": 3.254,
+          "net_benefit_model": 0.004326,
+          "interventions_avoided_per_100": 61.34
+        },
+        {
+          "threshold": 0.3,
+          "recall": 0.1098,
+          "precision": 0.3845,
+          "flagged_rate": 0.0329,
+          "lift": 3.338,
+          "net_benefit_model": 0.003969,
+          "interventions_avoided_per_100": 62.53
+        },
+        {
+          "threshold": 0.31,
+          "recall": 0.102,
+          "precision": 0.3915,
+          "flagged_rate": 0.03,
+          "lift": 3.399,
+          "net_benefit_model": 0.003544,
+          "interventions_avoided_per_100": 63.63
+        },
+        {
+          "threshold": 0.32,
+          "recall": 0.0947,
+          "precision": 0.4023,
+          "flagged_rate": 0.0271,
+          "lift": 3.493,
+          "net_benefit_model": 0.003283,
+          "interventions_avoided_per_100": 64.7
+        },
+        {
+          "threshold": 0.33,
+          "recall": 0.0884,
+          "precision": 0.4136,
+          "flagged_rate": 0.0246,
+          "lift": 3.59,
+          "net_benefit_model": 0.003071,
+          "interventions_avoided_per_100": 65.72
+        },
+        {
+          "threshold": 0.34,
+          "recall": 0.0826,
+          "precision": 0.4218,
+          "flagged_rate": 0.0226,
+          "lift": 3.662,
+          "net_benefit_model": 0.002797,
+          "interventions_avoided_per_100": 66.67
+        },
+        {
+          "threshold": 0.35,
+          "recall": 0.0777,
+          "precision": 0.4303,
+          "flagged_rate": 0.0208,
+          "lift": 3.736,
+          "net_benefit_model": 0.00257,
+          "interventions_avoided_per_100": 67.57
+        },
+        {
+          "threshold": 0.36,
+          "recall": 0.0727,
+          "precision": 0.4438,
+          "flagged_rate": 0.0189,
+          "lift": 3.853,
+          "net_benefit_model": 0.00247,
+          "interventions_avoided_per_100": 68.44
+        },
+        {
+          "threshold": 0.37,
+          "recall": 0.0675,
+          "precision": 0.4508,
+          "flagged_rate": 0.0172,
+          "lift": 3.914,
+          "net_benefit_model": 0.002212,
+          "interventions_avoided_per_100": 69.25
+        },
+        {
+          "threshold": 0.38,
+          "recall": 0.0614,
+          "precision": 0.4559,
+          "flagged_rate": 0.0155,
+          "lift": 3.958,
+          "net_benefit_model": 0.001897,
+          "interventions_avoided_per_100": 70.0
+        },
+        {
+          "threshold": 0.39,
+          "recall": 0.0571,
+          "precision": 0.4658,
+          "flagged_rate": 0.0141,
+          "lift": 4.044,
+          "net_benefit_model": 0.001754,
+          "interventions_avoided_per_100": 70.74
+        },
+        {
+          "threshold": 0.4,
+          "recall": 0.053,
+          "precision": 0.4812,
+          "flagged_rate": 0.0127,
+          "lift": 4.178,
+          "net_benefit_model": 0.001716,
+          "interventions_avoided_per_100": 71.46
+        }
+      ]
+    }
+  },
+  "los_conformal_80": {
+    "dummy_median": {
+      "alpha": 0.2,
+      "target_coverage": 0.8,
+      "residual_q10": -3.0,
+      "residual_q90": 5.0,
+      "oof_empirical_coverage": 0.9221,
+      "oof_mean_width_days": 8.0
+    },
+    "hgb_extension_489de08c27f3": {
+      "alpha": 0.2,
+      "target_coverage": 0.8,
+      "residual_q10": -2.0005,
+      "residual_q90": 5.0,
+      "oof_empirical_coverage": 0.8233,
+      "oof_mean_width_days": 6.9967
+    },
+    "catboost_cpu_deployed": {
+      "alpha": 0.2,
+      "target_coverage": 0.8,
+      "residual_q10": -2.1832,
+      "residual_q90": 4.9994,
+      "oof_empirical_coverage": 0.7997,
+      "oof_mean_width_days": 7.1227
+    },
+    "lgbm_full": {
+      "alpha": 0.2,
+      "target_coverage": 0.8,
+      "residual_q10": -2.1201,
+      "residual_q90": 4.9999,
+      "oof_empirical_coverage": 0.8001,
+      "oof_mean_width_days": 7.0672
+    }
+  }
+}

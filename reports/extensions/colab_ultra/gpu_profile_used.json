@@ -1,0 +1,51 @@
+{
+  "profile": {
+    "spec": {
+      "device": "cuda",
+      "name": "NVIDIA GeForce RTX 5080",
+      "compute_major": 12,
+      "compute_minor": 0,
+      "total_vram_gb": 15.89,
+      "free_vram_gb": 14.63,
+      "sm_count": 84,
+      "bf16_native": true,
+      "os_name": "Windows",
+      "cpu_threads": 24
+    },
+    "profile_id": "blackwell_16g_wddm",
+    "usable_vram_gb": 13.89,
+    "allow_tf32": true,
+    "matmul_precision": "high",
+    "cudnn_benchmark": true,
+    "amp_dtype": "bfloat16",
+    "sdpa_flash": true,
+    "sdpa_mem_efficient": true,
+    "tabicl_use_amp": true,
+    "tabicl_use_fa3": false,
+    "tabicl_kv_cache": "repr",
+    "tabicl_batch_size_low_dim": 2,
+    "tabicl_batch_size_high_dim": 1,
+    "tabicl_val_batch_rows": 4096,
+    "tabpfn_precision": "bfloat16",
+    "tabpfn_memory_saving": true,
+    "tabpfn_ctx_low_dim": 10000,
+    "tabpfn_ctx_high_dim": 5000,
+    "tabpfn_val_batch_low_dim": 2048,
+    "tabpfn_val_batch_high_dim": 512,
+    "catboost_task_type": "GPU",
+    "catboost_gpu_ram_part": 0.8,
+    "catboost_border_count": 128,
+    "catboost_pinned_memory": "2gb",
+    "catboost_cat_storage": "GpuRam"
+  },
+  "runtime_applied": {
+    "profile_id": "blackwell_16g_wddm",
+    "device": "cuda",
+    "allow_tf32": true,
+    "matmul_precision": "high",
+    "cudnn_benchmark": true,
+    "amp_dtype": "bfloat16",
+    "sdpa_flash": true,
+    "sdpa_mem_efficient": true
+  }
+}

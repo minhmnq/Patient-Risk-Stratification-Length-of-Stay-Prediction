@@ -1,7 +1,7 @@
 # Báo cáo Thực nghiệm Google Colab Ultra GPU (5-Fold Development CV)
 
 - **Phạm vi:** Development only trên đúng 5 fold bệnh nhân đóng băng của `fd45891cfdd2` (79.655 lượt tái nhập viện, 81.613 lượt LOS). **Không dùng tập test gốc để chọn hoặc hiệu chỉnh mô hình.**
-- **GPU/Device:** `Google Colab Tesla T4 High-RAM (20/20 fold LOS) & NVIDIA GeForce RTX 5080 (20/20 fold Readmission + Stages 2–5)`
+- **GPU/Device:** `Google Colab Tesla T4 High-RAM (20/20 fold LOS) & NVIDIA GeForce RTX 5080 sm_120 (25/25 fold Readmission + GPU benchmark + Stages 2–5)`
 
 ## 1. Tổng hợp kết quả 5-Fold CV đầy đủ
 
@@ -15,6 +15,8 @@
 | readmission | rf_balanced_base | 0.4334 | 0.0060 | 0.2181 | 0.4578 | 0.1965 | — | — | — |
 | readmission | tabicl_full_e8 | 0.3971 | 0.0039 | 0.2301 | 0.0196 | 0.5405 | — | — | — |
 | readmission | tabicl_full_e8_prior_adj | 0.4637 | 0.0050 | 0.2308 | 0.2590 | 0.2570 | — | — | — |
+| readmission | tabicl_topics_e8 | 0.3928 | 0.0059 | 0.2257 | 0.0141 | 0.5160 | — | — | — |
+| readmission | tabicl_topics_e8_prior_adj | 0.4589 | 0.0062 | 0.2263 | 0.2649 | 0.2428 | — | — | — |
 | readmission | tabpfn_ctx10k_e8 | 0.3731 | 0.0119 | 0.1867 | 0.0081 | 0.1873 | — | — | — |
 | readmission | tabpfn_ctx10k_e8_prior_adj | 0.3864 | 0.0302 | 0.1849 | 0.1830 | 0.1380 | — | — | — |
 | los | catboost_cpu_deployed | — | — | — | — | — | 2.2009 | 0.0100 | 3.0200 |
@@ -47,6 +49,9 @@
 | tabicl_full_e8 | raw | 0.2298 | 0.0971 | 0.0111 | 0.1433 | 0.3302 | 2.8663 | 0.2359 | 0.2717 | 2.3584 | 0.3154 | 0.2422 | 2.1029 | 0.3893 | 0.2242 | 1.9466 |
 | tabicl_full_e8 | nested_platt | 0.2296 | 0.0973 | 0.0115 | 0.1438 | 0.3312 | 2.8750 | 0.2356 | 0.2714 | 2.3563 | 0.3160 | 0.2426 | 2.1065 | 0.3893 | 0.2242 | 1.9466 |
 | tabicl_full_e8 | nested_isotonic | 0.2262 | 0.0970 | 0.0010 | 0.1411 | 0.3251 | 2.8227 | 0.2334 | 0.2688 | 2.3334 | 0.3155 | 0.2423 | 2.1036 | 0.3868 | 0.2228 | 1.9341 |
+| tabicl_topics_e8 | raw | 0.2251 | 0.0973 | 0.0093 | 0.1387 | 0.3196 | 2.7748 | 0.2336 | 0.2690 | 2.3355 | 0.3093 | 0.2375 | 2.0622 | 0.3804 | 0.2191 | 1.9019 |
+| tabicl_topics_e8 | nested_platt | 0.2249 | 0.0975 | 0.0118 | 0.1394 | 0.3211 | 2.7878 | 0.2327 | 0.2680 | 2.3268 | 0.3094 | 0.2376 | 2.0629 | 0.3799 | 0.2188 | 1.8997 |
+| tabicl_topics_e8 | nested_isotonic | 0.2205 | 0.0973 | 0.0010 | 0.1378 | 0.3173 | 2.7551 | 0.2329 | 0.2683 | 2.3290 | 0.3104 | 0.2384 | 2.0694 | 0.3792 | 0.2184 | 1.8959 |
 | tabpfn_ctx10k_e8 | raw | 0.1594 | 0.1028 | 0.0194 | 0.0797 | 0.1835 | 1.5934 | 0.1407 | 0.1621 | 1.4070 | 0.2202 | 0.1691 | 1.4678 | 0.2846 | 0.1639 | 1.4229 |
 | tabpfn_ctx10k_e8 | nested_platt | 0.1517 | 0.1047 | 0.0362 | 0.0687 | 0.1582 | 1.3732 | 0.1280 | 0.1474 | 1.2795 | 0.2118 | 0.1626 | 1.4118 | 0.2804 | 0.1615 | 1.4022 |
 | tabpfn_ctx10k_e8 | nested_isotonic | 0.1466 | 0.1049 | 0.0232 | 0.0705 | 0.1624 | 1.4103 | 0.1224 | 0.1410 | 1.2239 | 0.1851 | 0.1421 | 1.2338 | 0.2613 | 0.1505 | 1.3063 |
@@ -55,7 +60,7 @@
 
 | task | ensemble_members | macro_f1_mean | macro_f1_std | early_ap_mean | early_ap_std | early_recall_oof | early_precision_oof | brier_isotonic | mean_weights | mae_mean | mae_std | rmse_mean | rmse_std |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| readmission | catboost_cpu_deployed+catboost_gpu_d7_1200+lgbm_full+tabicl_full_e8_prior_adj+tabpfn_ctx10k_e8_prior_adj | 0.4647 | 0.0064 | 0.2373 | 0.0108 | 0.3138 | 0.2451 | 0.1227 | {"catboost_cpu_deployed": 0.0, "catboost_gpu_d7_1200": 0.4, "lgbm_full": 0.0, "tabicl_full_e8_prior_adj": 0.6, "tabpfn_ctx10k_e8_prior_adj": 0.0} | — | — | — | — |
+| readmission | catboost_cpu_deployed+catboost_gpu_d7_1200+lgbm_full+tabicl_full_e8_prior_adj+tabicl_topics_e8_prior_adj+tabpfn_ctx10k_e8_prior_adj | 0.4647 | 0.0064 | 0.2373 | 0.0108 | 0.3138 | 0.2451 | 0.1227 | {"catboost_cpu_deployed": 0.0, "catboost_gpu_d7_1200": 0.4, "lgbm_full": 0.0, "tabicl_full_e8_prior_adj": 0.6, "tabicl_topics_e8_prior_adj": 0.0, "tabpfn_ctx10k_e8_prior_adj": 0.0} | — | — | — | — |
 | los | catboost_cpu_deployed+catboost_gpu_multiq+lgbm_full+tabicl_full_e8+tabpfn_ctx10k_e8 | — | — | — | — | — | — | — | {"catboost_cpu_deployed": 0.68, "catboost_gpu_multiq": 0.12, "lgbm_full": 0.2, "tabicl_full_e8": 0.0, "tabpfn_ctx10k_e8": 0.0} | 2.2008 | 0.0100 | 3.0214 | 0.0165 |
 
 ## 4. Khoảng dự báo 80% Conformal Quantile cho LOS

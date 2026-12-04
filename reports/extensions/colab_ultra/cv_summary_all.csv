@@ -7,6 +7,8 @@ readmission,nested_ensemble,0.4647,0.0064,0.2373,0.3138,0.2451,,,
 readmission,rf_balanced_base,0.4334,0.006,0.2181,0.4578,0.1965,,,
 readmission,tabicl_full_e8,0.3971,0.0039,0.2301,0.0196,0.5405,,,
 readmission,tabicl_full_e8_prior_adj,0.4637,0.005,0.2308,0.259,0.257,,,
+readmission,tabicl_topics_e8,0.3928,0.0059,0.2257,0.0141,0.516,,,
+readmission,tabicl_topics_e8_prior_adj,0.4589,0.0062,0.2263,0.2649,0.2428,,,
 readmission,tabpfn_ctx10k_e8,0.3731,0.0119,0.1867,0.0081,0.1873,,,
 readmission,tabpfn_ctx10k_e8_prior_adj,0.3864,0.0302,0.1849,0.183,0.138,,,
 los,catboost_cpu_deployed,,,,,,2.2009,0.01,3.02

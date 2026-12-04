@@ -1,0 +1,6 @@
+workload,variant,context_rows,eval_rows,n_estimators,fit_seconds,median_seconds,mean_seconds,std_seconds,throughput_rows_per_sec,peak_vram_mib,early_ap,max_abs_prob_diff_vs_fp32,mean_abs_prob_diff_vs_fp32,speedup_vs_baseline
+tabicl_v2_readmission_infer,tabicl_naive_fp32_nokv,12000,2048,4,0.563,5.338,5.341,0.0106,383.7,11930.1,0.21657,0.0,0.0,1.0
+tabicl_v2_readmission_infer,tabicl_optimized_blackwell_16g_wddm,12000,2048,4,1.497,0.5,0.5,0.0059,4095.5,494.1,0.21624,0.01162,0.00156,10.68
+catboost_d7_readmission_train,catboost_cpu_multicore,63724,15931,400,2.298,2.298,2.309,0.0246,27727.4,,0.24499,,,1.0
+catboost_d7_readmission_train,catboost_gpu_default_b254,63724,15931,400,3.098,3.098,3.093,0.0128,20572.6,,0.24784,,,0.74
+catboost_d7_readmission_train,catboost_gpu_optimized_blackwell_16g_wddm,63724,15931,400,3.278,3.278,3.282,0.0301,19441.6,,0.24784,,,0.7
