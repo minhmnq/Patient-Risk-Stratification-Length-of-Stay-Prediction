@@ -1,84 +1,103 @@
 <!doctype html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Patient Risk — Demo dự báo</title>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Patient Risk — Hồ sơ dự báo lâm sàng</title>
   <link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
 </head>
 <body>
 <aside class="sidebar">
-  <div class="brand-mark" aria-hidden="true">PR</div><div class="brand">Patient Risk</div>
-  <p class="brand-sub">Demo khai phá hồ sơ nội trú</p>
+  <div class="brand-head">
+    <div class="brand-top">
+      <div class="brand-mark" aria-hidden="true">PR</div>
+      <div>
+        <div class="brand">Patient Risk</div>
+        <p class="brand-sub">Khai phá hồ sơ nội trú · UCI</p>
+      </div>
+    </div>
+    <div class="mobile-docs">
+      <a class="mobile-doc-link" id="m-link-final" href="/final-report" target="_blank" rel="noopener" hidden>Báo cáo</a>
+      <a class="mobile-doc-link" id="m-link-slides" href="/slides" target="_blank" rel="noopener" hidden>Slide</a>
+      <a class="mobile-doc-link" href="/report" target="_blank" rel="noopener">Gốc</a>
+    </div>
+  </div>
   <nav aria-label="Chức năng">
-    <button data-page="los" class="nav-button active" aria-pressed="true">Dự báo ngày nằm viện</button>
-    <button data-page="readmission" class="nav-button" aria-pressed="false">Dự báo tái nhập viện</button>
-    <button data-page="cluster" class="nav-button" aria-pressed="false">Xếp nhóm hồ sơ</button>
-    <button data-page="batch" class="nav-button" aria-pressed="false">Dự báo từ tệp CSV</button>
-    <button data-page="rules" class="nav-button" aria-pressed="false">Tra luật chẩn đoán</button>
+    <button data-page="los" class="nav-button active" aria-pressed="true"><span class="nav-idx">01</span><span class="nav-full">Dự báo ngày nằm viện</span><span class="nav-short">Nằm viện</span></button>
+    <button data-page="readmission" class="nav-button" aria-pressed="false"><span class="nav-idx">02</span><span class="nav-full">Dự báo tái nhập viện</span><span class="nav-short">Tái nhập</span></button>
+    <button data-page="cluster" class="nav-button" aria-pressed="false"><span class="nav-idx">03</span><span class="nav-full">Xếp nhóm hồ sơ</span><span class="nav-short">Phân cụm</span></button>
+    <button data-page="batch" class="nav-button" aria-pressed="false"><span class="nav-idx">04</span><span class="nav-full">Dự báo từ tệp CSV</span><span class="nav-short">Tệp CSV</span></button>
+    <button data-page="rules" class="nav-button" aria-pressed="false"><span class="nav-idx">05</span><span class="nav-full">Tra luật chẩn đoán</span><span class="nav-short">Luật ICD</span></button>
   </nav>
   <div class="sidebar-links">
-    <a class="report-link" id="link-final-report" href="/final-report" target="_blank" rel="noopener" hidden>Báo cáo tổng hợp (PDF/HTML)</a>
-    <a class="report-link" id="link-slides" href="/slides" target="_blank" rel="noopener" hidden>Slide bảo vệ (12 trang)</a>
-    <a class="report-link" href="/report" target="_blank" rel="noopener">Báo cáo gốc thực nghiệm</a>
+    <a class="report-link" id="link-final-report" href="/final-report" target="_blank" rel="noopener" hidden>Báo cáo tổng hợp (PDF/HTML) ↗</a>
+    <a class="report-link" id="link-slides" href="/slides" target="_blank" rel="noopener" hidden>Slide bảo vệ (12 trang) ↗</a>
+    <a class="report-link" href="/report" target="_blank" rel="noopener">Báo cáo gốc thực nghiệm ↗</a>
   </div>
   <div class="connection" id="connection" role="status">Đang kết nối mô hình…</div>
 </aside>
 <main>
-  <header><div><span class="eyebrow">Demo mô hình dự báo</span><h1 id="page-title">Dự báo số ngày nằm viện</h1><p id="page-description">Nhập thông tin có tại thời điểm tiếp nhận, sau đó bấm dự báo.</p></div><span class="local-tag">Dùng dữ liệu mẫu giả</span></header>
+  <header class="masthead">
+    <div>
+      <span class="eyebrow">Hồ sơ nghiên cứu · CRISP-DM</span>
+      <h1 id="page-title">Dự báo số ngày nằm viện</h1>
+      <p id="page-description">Nhập thông tin có tại thời điểm tiếp nhận, sau đó bấm dự báo.</p>
+    </div>
+    <span class="local-tag">Dữ liệu mẫu giả định</span>
+  </header>
   <div id="startup-error" class="error" role="alert" hidden></div>
 
   <section class="page" id="page-los" aria-labelledby="page-title">
     <div class="workspace"><form id="los-form" class="panel input-panel">
-      <div class="panel-heading"><h2>Hồ sơ nhập viện</h2><button type="button" class="secondary sample-button" data-form="los-form" data-task="los">Nạp hồ sơ mẫu</button></div>
-      <p class="sample-note">Các giá trị ban đầu là hồ sơ mẫu giả. Bạn có thể sửa để chạy dự báo khác.</p>
+      <div class="panel-heading"><h2>Hồ sơ nhập viện</h2><button type="button" class="secondary sample-button" data-form="los-form" data-task="los">Đổi hồ sơ mẫu</button></div>
+      <p class="sample-note">Các giá trị ban đầu là hồ sơ mẫu giả. Bạn có thể chỉnh sửa trực tiếp để đối chiếu dự báo.</p>
       <div class="field-grid admission-fields"></div>
-      <div class="field"><label for="los-model">Mô hình</label><select id="los-model" name="_model"><option value="extension">Mô hình mở rộng — tối ưu MAE</option><option value="initial">Mô hình ban đầu — trung vị</option></select><small>Bản mở rộng được chọn trên development, chưa có kiểm chứng test độc lập.</small></div>
+      <div class="field"><label for="los-model">Mô hình hồi quy</label><select id="los-model" name="_model"><option value="extension">Mô hình mở rộng — tối ưu MAE</option><option value="initial">Mô hình ban đầu — trung vị</option></select><small>Bản mở rộng được chọn trên 5-fold development, chưa đánh giá thêm trên tập test gốc.</small></div>
       <button class="primary" type="submit">Dự báo số ngày nằm viện</button>
-    </form><div class="panel result-panel" id="los-result" aria-live="polite"><div class="empty-state"><span class="empty-icon">∿</span><h2>Nhận ước lượng số ngày</h2><p>Điền hồ sơ bên trái và bấm dự báo. Kết quả được tính từ mô hình Python đã lưu.</p></div></div></div>
+    </form><div class="panel result-panel" id="los-result" aria-live="polite" tabindex="-1"><div class="empty-state"><span class="empty-index">MỤC 01 · TIẾP NHẬN NỘI TRÚ</span><h2>Ước lượng thời gian điều trị</h2><p>Điền tám biến nhập viện và bấm dự báo. Kết quả được tính từ mô hình Python đã lưu.</p></div></div></div>
   </section>
 
   <section class="page" id="page-readmission" hidden>
     <div class="workspace"><form id="readmission-form" class="panel input-panel">
-      <div class="panel-heading"><h2>Hồ sơ khi xuất viện</h2><button type="button" class="secondary sample-button" data-form="readmission-form" data-task="readmission">Nạp hồ sơ mẫu</button></div>
-      <p class="sample-note">Hồ sơ mẫu giả. Cần thông tin cuối đợt điều trị cho chức năng này.</p>
-      <details open><summary>Thông tin nhập viện</summary><div class="field-grid admission-fields"></div></details>
-      <h3>Chẩn đoán và xuất viện</h3><div class="field-grid discharge-fields"></div>
-      <h3>Xét nghiệm và tổng kết đợt</h3><div class="field-grid treatment-fields"></div>
-      <h3>Thuốc thường gặp</h3><div class="field-grid main-drug-fields"></div>
-      <details><summary>Trạng thái các thuốc còn lại</summary><p class="helper">Mẫu đặt các thuốc này ở “Không dùng”. Chỉnh lại theo hồ sơ cần dự báo.</p><div class="field-grid other-drug-fields"></div></details>
-      <button class="primary" type="submit">Dự báo tái nhập viện</button>
-    </form><div class="panel result-panel" id="readmission-result" aria-live="polite"><div class="empty-state"><span class="empty-icon">↻</span><h2>Nhận nhãn tái nhập viện</h2><p>Mô hình phân loại thành dưới 30 ngày, trên 30 ngày hoặc chưa ghi nhận tái nhập viện.</p></div></div></div>
+      <div class="panel-heading"><h2>Hồ sơ khi xuất viện</h2><button type="button" class="secondary sample-button" data-form="readmission-form" data-task="readmission">Đổi hồ sơ mẫu</button></div>
+      <p class="sample-note">Hồ sơ mẫu giả cuối đợt điều trị — dùng để ước lượng rủi ro tái nhập viện trong 30 ngày.</p>
+      <details open><summary>1. Thông tin lúc nhập viện</summary><div class="field-grid admission-fields"></div></details>
+      <h3>2. Chẩn đoán và hình thức xuất viện</h3><div class="field-grid discharge-fields"></div>
+      <h3>3. Xét nghiệm và tổng kết đợt điều trị</h3><div class="field-grid treatment-fields"></div>
+      <h3>4. Phác đồ thuốc chủ đạo</h3><div class="field-grid main-drug-fields"></div>
+      <details><summary>5. Trạng thái 21 thuốc đái tháo đường còn lại</summary><p class="helper">Mặc định đặt ở “Không dùng”. Mở rộng khi hồ sơ có chỉ định thuốc phối hợp.</p><div class="field-grid other-drug-fields"></div></details>
+      <button class="primary" type="submit">Phân tầng rủi ro tái nhập viện</button>
+    </form><div class="panel result-panel" id="readmission-result" aria-live="polite" tabindex="-1"><div class="empty-state"><span class="empty-index">MỤC 02 · KẾT THÚC ĐỢT ĐIỀU TRỊ</span><h2>Phân lớp &amp; hiệu chỉnh rủi ro &lt;30 ngày</h2><p>Trả về xác suất hiệu chỉnh Platt, tầng nguy cơ, ngưỡng quyết định DCA và các yếu tố đóng góp cục bộ.</p></div></div></div>
   </section>
 
   <section class="page" id="page-cluster" hidden>
     <div class="workspace"><form id="cluster-form" class="panel input-panel">
-      <div class="panel-heading"><h2>Hồ sơ cần xếp nhóm</h2><button type="button" class="secondary sample-button" data-form="cluster-form" data-task="los">Nạp hồ sơ mẫu</button></div>
-      <p class="sample-note">Tìm cụm gần nhất bằng khoảng cách Gower đến medoid đã học.</p><div class="field-grid admission-fields"></div>
-      <button class="primary" type="submit">Xếp hồ sơ vào cụm</button>
-    </form><div class="panel result-panel" id="cluster-result" aria-live="polite"><div class="empty-state"><span class="empty-icon">⋈</span><h2>Khám phá hồ sơ tương tự</h2><p>Xem cụm được gán, hồ sơ đại diện và đặc điểm lịch sử của nhóm.</p></div></div></div>
+      <div class="panel-heading"><h2>Hồ sơ cần đối chiếu nhóm</h2><button type="button" class="secondary sample-button" data-form="cluster-form" data-task="los">Đổi hồ sơ mẫu</button></div>
+      <p class="sample-note">Đo khoảng cách Gower (biến đổi log1p tiền sử) tới 3 hồ sơ đại diện medoid đã học.</p><div class="field-grid admission-fields"></div>
+      <button class="primary" type="submit">Đối chiếu nhóm hồ sơ</button>
+    </form><div class="panel result-panel" id="cluster-result" aria-live="polite" tabindex="-1"><div class="empty-state"><span class="empty-index">MỤC 03 · CẤU TRÚC NHẬP VIỆN</span><h2>Đối chiếu medoid gần nhất</h2><p>Xem cụm được gán, khoảng cách Gower tới từng tâm cụm và thống kê lịch sử của nhóm.</p></div></div></div>
   </section>
 
   <section class="page" id="page-batch" hidden>
     <div class="workspace"><form id="batch-form" class="panel input-panel">
-      <h2>Dự báo nhiều hồ sơ</h2><p>Tải tệp CSV, chọn bài toán rồi nhận tệp kết quả.</p>
-      <div class="field"><label for="batch-task">Bài toán</label><select id="batch-task" name="task"><option value="los">Số ngày nằm viện</option><option value="readmission">Tái nhập viện</option></select></div>
-      <div class="field" id="batch-model-field"><label for="batch-model">Mô hình LOS</label><select id="batch-model" name="model"><option value="extension">Mô hình mở rộng</option><option value="initial">Mô hình ban đầu</option></select></div>
-      <div class="upload-box"><label for="batch-file">Chọn tệp CSV</label><input type="file" id="batch-file" accept=".csv,text/csv" required><small>Tối đa 1.000 dòng và 2 MB. Dùng CSV mẫu để có đúng tên cột.</small></div>
-      <button type="button" class="secondary" id="download-template">Tải CSV mẫu của bài toán này</button>
-      <button class="primary" type="submit">Chạy dự báo và tạo kết quả</button>
-    </form><div class="panel result-panel wide-result" id="batch-result" aria-live="polite"><div class="empty-state"><span class="empty-icon">≡</span><h2>Xuất kết quả theo từng dòng</h2><p>Giữ mã hồ sơ nếu có và tải xuống CSV dự báo. Không cần nhập từng hồ sơ bằng tay.</p></div></div></div>
+      <h2>Xử lý lô hồ sơ CSV</h2><p class="sample-note">Tải tệp CSV đúng định dạng cột để xuất dự báo và khoảng tin cậy theo từng dòng.</p>
+      <div class="field"><label for="batch-task">Bài toán dự báo</label><select id="batch-task" name="task"><option value="los">Số ngày nằm viện (8 biến nhập viện)</option><option value="readmission">Tái nhập viện (hồ sơ xuất viện)</option></select></div>
+      <div class="field" id="batch-model-field"><label for="batch-model">Mô hình LOS</label><select id="batch-model" name="model"><option value="extension">Mô hình mở rộng — tối ưu MAE</option><option value="initial">Mô hình ban đầu — trung vị</option></select></div>
+      <div class="upload-box"><label for="batch-file">Tệp dữ liệu đầu vào (.csv)</label><input type="file" id="batch-file" accept=".csv,text/csv" required><small>Giới hạn tối đa 1.000 hồ sơ và 2 MB. Khuyến nghị tải tệp CSV mẫu bên dưới để giữ đúng tên cột.</small></div>
+      <button type="button" class="secondary full-btn" id="download-template">Tải tệp CSV mẫu của bài toán này</button>
+      <button class="primary" type="submit">Chạy dự báo theo lô</button>
+    </form><div class="panel result-panel wide-result" id="batch-result" aria-live="polite" tabindex="-1"><div class="empty-state"><span class="empty-index">MỤC 04 · XỬ LÝ HÀNG LOẠT</span><h2>Bảng kết quả theo dòng</h2><p>Bảo toàn mã định danh hồ sơ nếu có và cho phép tải ngay tệp CSV đầu ra chuẩn UTF-8.</p></div></div></div>
   </section>
 
   <section class="page" id="page-rules" hidden>
     <div class="workspace"><form id="rules-form" class="panel input-panel">
-      <h2>Tra chẩn đoán đồng xuất hiện</h2><p>Nhập tối đa ba mã ICD-9 để tra các luật đã tìm được trong thực nghiệm.</p>
-      <div class="field"><label for="rule-code-1">Mã chẩn đoán 1</label><input id="rule-code-1" name="code1" value="411" placeholder="Ví dụ: 411"></div>
-      <div class="field"><label for="rule-code-2">Mã chẩn đoán 2</label><input id="rule-code-2" name="code2" placeholder="Ví dụ: 250.01"></div>
-      <div class="field"><label for="rule-code-3">Mã chẩn đoán 3</label><input id="rule-code-3" name="code3" placeholder="Có thể để trống"></div>
-      <div class="field"><label for="rule-level">Cấp phân tích</label><select id="rule-level" name="level"><option value="icd3">Mã ICD-9 ba chữ số</option><option value="group">Nhóm bệnh rộng</option></select></div>
-      <button class="primary" type="submit">Tra luật liên quan</button>
-    </form><div class="panel result-panel" id="rules-result" aria-live="polite"><div class="empty-state"><span class="empty-icon">⋯</span><h2>Tìm quan hệ đồng xuất hiện</h2><p>Ví dụ, thử mã 411 để xem luật 411 → 414 cùng số lượt hỗ trợ, confidence và lift.</p></div></div></div>
+      <h2>Tra cứu luật đồng xuất hiện ICD-9</h2><p class="sample-note">Nhập tối đa ba mã chẩn đoán ICD-9 ghi nhận trong đợt điều trị để đối chiếu các luật đã khóa.</p>
+      <div class="field"><label for="rule-code-1">Mã chẩn đoán chính (ICD-9)</label><input id="rule-code-1" name="code1" value="411" placeholder="Ví dụ: 411"></div>
+      <div class="field"><label for="rule-code-2">Mã chẩn đoán thứ hai</label><input id="rule-code-2" name="code2" placeholder="Ví dụ: 250.01"></div>
+      <div class="field"><label for="rule-code-3">Mã chẩn đoán thứ ba</label><input id="rule-code-3" name="code3" placeholder="Không bắt buộc"></div>
+      <div class="field"><label for="rule-level">Cấp độ phân tích</label><select id="rule-level" name="level"><option value="icd3">Mã ICD-9 ba chữ số (chi tiết)</option><option value="group">Nhóm bệnh lâm sàng rộng</option></select></div>
+      <button class="primary" type="submit">Tra cứu luật chẩn đoán</button>
+    </form><div class="panel result-panel" id="rules-result" aria-live="polite" tabindex="-1"><div class="empty-state"><span class="empty-index">MỤC 05 · LUẬT KẾT HỢP</span><h2>Quan hệ đồng xuất hiện lịch sử</h2><p>Thử mã 411 để đối chiếu luật 411 → 414 cùng chỉ số Support, Confidence và Lift trên tập kiểm định.</p></div></div></div>
   </section>
-  <footer>Demo nghiên cứu trên dữ liệu UCI 1999–2008. Hãy dùng dữ liệu mẫu giả khi thử. Xác suất &lt;30 đã hiệu chỉnh Platt và khoảng Conformal 80% LOS được ước lượng trên 5-fold development OOF (fd45891cfdd2), chỉ phục vụ minh họa nghiên cứu, chưa phải công cụ lâm sàng được thẩm định. Hồ sơ được xử lý cục bộ trên máy chủ demo và không lưu trữ.</footer>
+  <footer>Demo nghiên cứu trên dữ liệu UCI 1999–2008. Hãy dùng dữ liệu mẫu giả khi thử. Xác suất &lt;30 đã hiệu chỉnh Platt và khoảng Mondrian Conformal 80% LOS được ước lượng trên 5-fold development OOF (fd45891cfdd2), chỉ phục vụ minh họa nghiên cứu, chưa phải công cụ lâm sàng được thẩm định. Hồ sơ được xử lý cục bộ trên máy chủ demo và không lưu trữ.</footer>
 </main>
 </body></html>

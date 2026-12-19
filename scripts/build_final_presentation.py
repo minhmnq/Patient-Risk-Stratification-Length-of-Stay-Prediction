@@ -161,78 +161,127 @@ def build_final_report_html(m: dict[str, Any]) -> str:
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Báo cáo Tổng hợp Đồ án — Patient Risk Stratification & Length-of-Stay Prediction</title>
 <style>
-:root{{--ink:#13263d;--muted:#52657a;--line:#dbe3ec;--brand:#155dca;--teal:#0f766e;--bg:#f4f7fb;--paper:#ffffff;--accent:#eef4fc}}
+:root{{
+  --bg:#F6F5F1;--paper:#FFFFFF;--subtle:#FAF9F6;--ink:#141618;--muted:#52575C;
+  --line:#E3E1DA;--line-strong:#C4C1B8;--accent:#0E4D45;--accent-tint:#EDF3F1;
+  --alert:#9E2A2B;--amber:#7C4A03;--rail:#151718;--rail-ink:#F2F1EC;--rail-muted:#9EA3A8;--rail-line:#292D30;
+  --font-serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;
+  --font-sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:'JetBrains Mono','Cascadia Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}}
 *{{box-sizing:border-box}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'Segoe UI',Arial,sans-serif}}
-.layout{{display:grid;grid-template-columns:255px 1fr;min-height:100vh}}
-.toc{{position:sticky;top:0;height:100vh;overflow:auto;background:#102238;color:#dbe7f5;padding:24px 18px}}
-.toc h2{{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:#8bb4e8;margin:0 0 12px}}
-.toc a{{display:block;color:#d2e0f0;text-decoration:none;padding:7px 9px;border-radius:6px;font-size:13.5px;margin-bottom:2px}}
-.toc a:hover{{background:#1e3857;color:#fff}}
-.print-btn{{width:100%;margin-top:16px;padding:10px 12px;border-radius:7px;border:1px solid #3c6ea8;background:#1d5bb8;color:#fff;font:inherit;font-weight:600;cursor:pointer}}
-.print-btn:hover{{background:#164998}}
-.content{{padding:32px clamp(20px,4vw,56px) 56px;max-width:1180px}}
-.hero{{background:linear-gradient(135deg,#0f2744,#184e9e);color:#fff;border-radius:14px;padding:30px 34px;margin-bottom:26px}}
-.hero .eyebrow{{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#a9ccf7;font-weight:700}}
-.hero h1{{margin:8px 0 10px;font-size:29px;line-height:1.25}}
-.hero p{{margin:0;color:#dceafa;max-width:850px}}
-.kpi-strip{{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 28px}}
-.kpi{{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;box-shadow:0 2px 10px #10223808}}
-.kpi .val{{font-size:25px;font-weight:700;color:var(--brand);line-height:1.2}}
-.kpi .lbl{{font-size:12.5px;color:var(--muted);margin-top:4px}}
-section{{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px 28px;margin-bottom:22px;box-shadow:0 2px 10px #10223806}}
-h2{{margin:0 0 12px;font-size:21px;color:#102a49;border-bottom:2px solid var(--accent);padding-bottom:7px}}
-h3{{margin:20px 0 10px;font-size:16.5px;color:#1c3d63}}
-h4{{margin:0 0 6px;font-size:15px;color:#163557}}
-.callout{{background:#eef6f4;border-left:4px solid var(--teal);padding:12px 15px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}}
-.warn{{background:#fff7ed;border-left:4px solid #d97706;padding:12px 15px;border-radius:0 8px 8px 0;margin:14px 0;font-size:14px}}
-.tbl-wrap{{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:12px 0}}
-table{{width:100%;border-collapse:collapse;font-size:13px}}
-th,td{{padding:7px 10px;border-bottom:1px solid #e6edf4;text-align:left;white-space:nowrap}}
-th{{background:#edf3fa;font-weight:600;color:#1b3554}}
+html{{-webkit-text-size-adjust:100%;scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 var(--font-sans)}}
+.layout{{display:grid;grid-template-columns:260px 1fr;min-height:100vh}}
+.toc{{position:sticky;top:0;height:100vh;overflow:auto;background:var(--rail);color:var(--rail-ink);padding:28px 18px 22px;border-right:1px solid var(--rail-line);display:flex;flex-direction:column}}
+.toc h2{{font:600 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--rail-muted);margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--rail-line);border-top:0}}
+.toc a{{display:block;color:#C9CCCF;text-decoration:none;padding:8px 10px;border-radius:4px;font-size:13px;margin-bottom:2px}}
+.toc a:hover,.toc a:focus-visible{{background:#202426;color:#fff}}
+.print-btn{{width:100%;margin-top:auto;padding:11px 12px;border-radius:4px;border:1px solid #3C5954;background:var(--accent);color:#fff;font:600 13.5px/1.2 var(--font-sans);cursor:pointer;min-height:44px}}
+.print-btn:hover{{background:#093630}}
+.mobile-bar{{display:none}}
+.content{{padding:38px clamp(20px,4vw,60px) 64px;max-width:1180px;min-width:0}}
+.hero{{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:4px;padding:30px 34px;margin-bottom:22px}}
+.hero .eyebrow{{font:600 11px/1.3 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}}
+.hero h1{{font:600 clamp(26px,3vw,35px)/1.2 var(--font-serif);letter-spacing:-.015em;margin:10px 0 12px;color:var(--ink)}}
+.hero p{{margin:0;color:var(--muted);max-width:860px;font-size:15px}}
+.kpi-strip{{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 26px}}
+.kpi{{background:var(--paper);padding:18px 20px}}
+.kpi .val{{font:600 28px/1.15 var(--font-serif);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}}
+.kpi .lbl{{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}}
+section{{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:26px 30px;margin-bottom:20px}}
+h2{{margin:0 0 14px;font:600 21px/1.3 var(--font-serif);color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:10px;letter-spacing:-.01em}}
+h3{{margin:22px 0 10px;font:600 12.5px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}}
+h4{{margin:0 0 6px;font:600 15px/1.35 var(--font-serif);color:var(--ink)}}
+.callout{{background:var(--subtle);border-left:3px solid var(--accent);padding:12px 16px;margin:14px 0;font-size:14px}}
+.warn{{background:#FAF6EE;border-left:3px solid var(--amber);padding:12px 16px;margin:14px 0;font-size:14px}}
+.tbl-wrap{{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);margin:14px 0}}
+table{{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}}
+th,td{{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}}
+th{{background:var(--subtle);font:600 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}
 tr:last-child td{{border-bottom:0}}
-.fig-grid{{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}}
-figure{{margin:14px 0;border:1px solid var(--line);border-radius:9px;padding:10px;background:#fcfdff;break-inside:avoid}}
-figure img{{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:5px}}
-figcaption{{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}}
+.fig-grid{{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}}
+figure{{margin:14px 0;border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--subtle);break-inside:avoid}}
+figure img{{max-width:100%;height:auto;display:block;margin:0 auto}}
+figcaption{{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}}
 .case-grid{{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}}
-.case-card{{border:1px solid var(--line);border-radius:9px;padding:14px 16px;background:#fafcff;break-inside:avoid}}
-.case-card .meta{{margin:0 0 8px;font-size:13.5px;color:var(--muted)}}
-code{{background:#edf2f7;padding:2px 5px;border-radius:4px;font-size:12.5px}}
-ul{{margin:8px 0 12px;padding-left:22px}}
-li{{margin:5px 0}}
-@media(max-width:960px){{.layout{{grid-template-columns:1fr}}.toc{{position:static;height:auto}}.kpi-strip{{grid-template-columns:repeat(2,1fr)}}.fig-grid{{grid-template-columns:1fr}}}}
+.case-card{{border:1px solid var(--line);border-left:3px solid var(--ink);padding:14px 16px;background:var(--subtle);break-inside:avoid}}
+.case-card .meta{{margin:0 0 8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}}
+code{{font-family:var(--font-mono);background:var(--subtle);border:1px solid var(--line);padding:1px 5px;border-radius:3px;font-size:12px}}
+ul{{margin:8px 0 12px;padding-left:20px}}
+li{{margin:6px 0}}
+@media(max-width:960px){{
+  .layout{{grid-template-columns:1fr}}
+  .toc{{display:none}}
+  .mobile-bar{{display:block;position:sticky;top:0;z-index:30;background:var(--rail);color:var(--rail-ink);border-bottom:1px solid var(--rail-line);padding:10px 16px}}
+  .mobile-bar-head{{display:flex;justify-content:space-between;align-items:center;gap:10px}}
+  .mobile-bar summary{{cursor:pointer;font:600 13px/1.2 var(--font-mono);letter-spacing:.04em;list-style:none;padding:6px 0}}
+  .mobile-bar summary::-webkit-details-marker{{display:none}}
+  .mobile-toc-links{{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px 0 4px;border-top:1px solid var(--rail-line);margin-top:8px}}
+  .mobile-toc-links a{{color:#D0D4D8;text-decoration:none;font-size:12.5px;padding:7px 8px;border-radius:3px}}
+  .mobile-print{{padding:7px 11px;border-radius:3px;border:1px solid #3C5954;background:var(--accent);color:#fff;font:600 12px/1 var(--font-mono);cursor:pointer}}
+  .content{{padding:20px 14px 48px}}
+  .hero{{padding:22px 18px}}
+  section{{padding:20px 16px}}
+  .kpi-strip{{grid-template-columns:repeat(2,1fr)}}
+  .fig-grid{{grid-template-columns:1fr}}
+}}
+@media(max-width:480px){{
+  .kpi-strip{{grid-template-columns:1fr}}
+  .mobile-toc-links{{grid-template-columns:1fr}}
+}}
 @media print{{
   @page{{size:A4 portrait;margin:12mm}}
-  body{{background:#fff;font-size:11.5pt}}
-  .toc,.print-btn{{display:none!important}}
+  body{{background:#fff;font-size:11pt}}
+  .toc,.mobile-bar,.print-btn{{display:none!important}}
   .layout{{display:block}}
   .content{{padding:0;max-width:100%}}
-  section,.hero,.kpi{{box-shadow:none;break-inside:avoid-page}}
+  section,.hero,.kpi{{break-inside:avoid-page}}
   .kpi-strip{{grid-template-columns:repeat(4,1fr)}}
   .tbl-wrap{{overflow:visible}}
-  table{{font-size:9.5pt}}
+  table{{font-size:9pt}}
   th,td{{white-space:normal;padding:4px 6px}}
 }}
 </style>
 </head>
 <body>
+<div class="mobile-bar">
+  <div class="mobile-bar-head">
+    <details id="m-toc">
+      <summary>☰ MỤC LỤC BÁO CÁO (10 CHƯƠNG)</summary>
+      <div class="mobile-toc-links" onclick="document.getElementById('m-toc').open=false">
+        <a href="#s1">1. Tóm tắt Điều hành</a>
+        <a href="#s2">2. Dữ liệu & Chống Rò rỉ</a>
+        <a href="#s3">3. Phân cụm & Ablation</a>
+        <a href="#s4">4. Luật Chẩn đoán</a>
+        <a href="#s5">5. So sánh Mô hình</a>
+        <a href="#s6">6. Tối ưu Đa GPU</a>
+        <a href="#s7">7. Hiệu chỉnh & DCA</a>
+        <a href="#s8">8. Công bằng Phân nhóm</a>
+        <a href="#s9">9. Conformal & SHAP</a>
+        <a href="#s10">10. Web Demo & CI</a>
+      </div>
+    </details>
+    <button class="mobile-print" type="button" onclick="window.print()">IN PDF</button>
+  </div>
+</div>
 <div class="layout">
   <aside class="toc">
     <h2>Mục lục Báo cáo</h2>
-    <a href="#s1">1. Tóm tắt Điều hành</a>
-    <a href="#s2">2. Dữ liệu & Chống Rò rỉ</a>
-    <a href="#s3">3. Phân cụm & Ablation 5.4</a>
-    <a href="#s4">4. Luật Chẩn đoán & Jaccard</a>
-    <a href="#s5">5. So sánh Mô hình 5-Fold</a>
-    <a href="#s6">6. Tối ưu Hóa Đa GPU</a>
-    <a href="#s7">7. Hiệu chỉnh & Decision Curve</a>
-    <a href="#s8">8. Công bằng Phân nhóm</a>
-    <a href="#s9">9. Conformal LOS & TreeSHAP</a>
-    <a href="#s10">10. Web Demo, CI & Giới hạn</a>
+    <a href="#s1">01 · Tóm tắt Điều hành</a>
+    <a href="#s2">02 · Dữ liệu & Chống Rò rỉ</a>
+    <a href="#s3">03 · Phân cụm & Ablation 5.4</a>
+    <a href="#s4">04 · Luật Chẩn đoán & Jaccard</a>
+    <a href="#s5">05 · So sánh Mô hình 5-Fold</a>
+    <a href="#s6">06 · Tối ưu Hóa Đa GPU</a>
+    <a href="#s7">07 · Hiệu chỉnh & Decision Curve</a>
+    <a href="#s8">08 · Công bằng Phân nhóm</a>
+    <a href="#s9">09 · Conformal LOS & TreeSHAP</a>
+    <a href="#s10">10 · Web Demo, CI & Giới hạn</a>
     <button class="print-btn" onclick="window.print()">In / Lưu thành PDF (A4)</button>
   </aside>
   <main class="content">
@@ -398,10 +447,10 @@ def build_defense_slides_html(m: dict[str, Any]) -> str:
             <span>Chống rò rỉ theo bệnh nhân</span>
             <span>Tối ưu Đa GPU (RTX 5080 + T4)</span>
             <span>Platt Calibration &amp; DCA</span>
-            <span>Conformal 80% LOS &amp; TreeSHAP</span>
+            <span>Mondrian Conformal 80% LOS &amp; TreeSHAP</span>
             <span>Web Demo Tương tác</span>
           </div>
-          <div class="slide-foot">Nhấn phím mũi tên ← / → hoặc nút điều hướng phía dưới · Hỗ trợ In / Xuất PDF trực tiếp</div>
+          <div class="slide-foot">Phím ← / → trên máy tính · Vuốt trái/phải trên điện thoại · Hỗ trợ In / Xuất PDF 12 trang</div>
         </section>""",
 
         # Slide 2
@@ -654,66 +703,94 @@ def build_defense_slides_html(m: dict[str, Any]) -> str:
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Slide Bảo vệ Đồ án — Patient Risk Stratification &amp; LOS Prediction</title>
 <style>
-:root{{--ink:#13263d;--muted:#52657a;--brand:#155dca;--teal:#0f766e;--line:#dbe4ee;--bg:#0b1726;--paper:#ffffff}}
+:root{{
+  --ink:#141618;--muted:#52575C;--accent:#0E4D45;--accent-tint:#EDF3F1;
+  --line:#E3E1DA;--bg:#151718;--paper:#FAF9F6;--card:#FFFFFF;
+  --font-serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;
+  --font-sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:'JetBrains Mono','Cascadia Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}}
 *{{box-sizing:border-box}}
-html,body{{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 'Segoe UI',Arial,sans-serif;overflow:hidden}}
-.deck-shell{{display:flex;flex-direction:column;height:100vh}}
-.progress-bar{{height:4px;background:#1d3554;width:100%}}
-.progress-fill{{height:100%;background:#3b82f6;transition:width .25s ease}}
+html,body{{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.52 var(--font-sans);overflow:hidden;-webkit-text-size-adjust:100%}}
+.deck-shell{{display:flex;flex-direction:column;height:100vh;height:100dvh}}
+.progress-bar{{height:3px;background:#292D30;width:100%;flex-shrink:0}}
+.progress-fill{{height:100%;background:#8CC5BC;transition:width .2s ease}}
+@media(prefers-reduced-motion:reduce){{.progress-fill{{transition:none}}}}
 .stage{{flex:1;display:grid;place-items:center;padding:18px 24px;overflow:hidden}}
-.slide{{display:none;width:min(1220px,96vw);height:min(686px,84vh);background:var(--paper);border-radius:16px;padding:34px 44px;box-shadow:0 20px 55px #00000055;overflow:auto;flex-direction:column;justify-content:center}}
+.slide{{display:none;width:min(1240px,96vw);height:min(698px,85vh);background:var(--paper);border:1px solid #2E3235;border-top:4px solid var(--ink);border-radius:4px;padding:34px 46px;overflow-y:auto;flex-direction:column;justify-content:center}}
 .slide.active{{display:flex}}
-.title-slide{{background:linear-gradient(135deg,#0d223c,#174992);color:#fff}}
-.badge{{display:inline-block;width:fit-content;background:#ffffff1e;border:1px solid #ffffff38;color:#d8e9ff;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;letter-spacing:.4px;margin-bottom:16px}}
-.title-slide h1{{font-size:40px;line-height:1.2;margin:0 0 14px;letter-spacing:-.5px}}
-.title-slide h2{{font-size:30px;margin:0 0 18px;color:#fff;border:0}}
-.subtitle{{font-size:18px;color:#d6e7fb;margin:0 0 24px}}
-.pill-row{{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px}}
-.pill-row span{{background:#ffffff1c;border:1px solid #ffffff33;padding:7px 13px;border-radius:8px;font-size:13.5px;color:#eef5ff;font-weight:600}}
-.slide-foot{{margin-top:auto;font-size:13px;color:#b2ceef}}
-.kicker{{font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:var(--brand);font-weight:700;margin-bottom:4px}}
-.slide h2{{font-size:25px;margin:0 0 16px;color:#0f2540;border-bottom:2px solid #e7eff8;padding-bottom:8px}}
-.slide h3{{font-size:16px;margin:0 0 8px;color:#163d69}}
-.cols-2{{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}}
-.card{{background:#f7faff;border:1px solid var(--line);border-radius:11px;padding:18px 20px}}
+.title-slide{{background:#181B1D;color:#F4F3EF;border-top:4px solid #8CC5BC}}
+.badge{{display:inline-block;width:fit-content;border:1px solid #3B4246;background:#212528;color:#B8C9C6;padding:5px 12px;border-radius:3px;font:600 11.5px/1.2 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;margin-bottom:18px}}
+.title-slide h1{{font:600 clamp(30px,3.6vw,44px)/1.18 var(--font-serif);margin:0 0 14px;letter-spacing:-.015em;color:#FFFFFF}}
+.title-slide h2{{font:600 clamp(24px,2.6vw,32px)/1.25 var(--font-serif);margin:0 0 18px;color:#FFFFFF;border-bottom:1px solid #2E3337;padding-bottom:12px}}
+.subtitle{{font-size:17px;color:#B8BDC2;margin:0 0 28px;max-width:780px}}
+.pill-row{{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}}
+.pill-row span{{background:#212528;border:1px solid #363C40;padding:7px 12px;border-radius:3px;font:500 12.5px/1.2 var(--font-mono);color:#E6E8EA}}
+.slide-foot{{margin-top:auto;padding-top:14px;border-top:1px solid #2A2E32;font:400 12px/1.4 var(--font-mono);color:#93999F}}
+.kicker{{font:600 11px/1.2 var(--font-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}}
+.slide h2{{font:600 clamp(21px,2.2vw,26px)/1.25 var(--font-serif);margin:0 0 16px;color:var(--ink);border-bottom:2px solid var(--ink);padding-bottom:9px;letter-spacing:-.01em}}
+.slide h3{{font:600 13px/1.35 var(--font-mono);text-transform:uppercase;letter-spacing:.05em;margin:0 0 8px;color:var(--accent)}}
+.cols-2{{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}}
+.card{{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:18px 20px}}
 .card.compact{{padding:13px 16px;margin-bottom:12px}}
-.card ul{{margin:6px 0 0;padding-left:19px}}
-.card li{{margin:5px 0;font-size:14px}}
-.dark-cards .dcard{{background:#ffffff14;border:1px solid #ffffff2b;border-radius:12px;padding:18px 20px}}
-.dark-cards h3{{color:#b8d7ff}}
-.dark-cards li{{color:#ebf3ff;margin:8px 0;font-size:14.5px}}
-.kpi-row{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}}
-.stat{{background:#f4f8fd;border:1px solid var(--line);border-radius:10px;padding:11px 14px;text-align:center}}
-.stat.accent{{background:#eef6f4;border-color:#bfe3da}}
-.stat strong{{display:block;font-size:21px;color:var(--brand)}}
-.stat.accent strong{{color:var(--teal)}}
-.stat span{{font-size:12px;color:var(--muted)}}
-.img-row figure{{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fcfdff}}
-figure img{{max-width:100%;max-height:330px;width:auto;display:block;margin:0 auto;border-radius:5px}}
-figcaption{{font-size:12px;color:var(--muted);text-align:center;margin-top:6px}}
-.slide-tbl{{width:100%;border-collapse:collapse;font-size:13px;border:1px solid var(--line);border-radius:8px;overflow:hidden}}
+.card ul{{margin:6px 0 0;padding-left:18px}}
+.card li{{margin:5px 0;font-size:13.8px}}
+.dark-cards .dcard{{background:#202427;border:1px solid #343A3E;border-radius:4px;padding:18px 20px}}
+.dark-cards h3{{color:#8CC5BC}}
+.dark-cards ul{{margin:8px 0 0;padding-left:18px}}
+.dark-cards li{{color:#E4E6E8;margin:7px 0;font-size:14px}}
+.kpi-row{{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:16px}}
+.stat{{background:var(--card);padding:11px 14px}}
+.stat.accent{{background:var(--accent-tint)}}
+.stat strong{{display:block;font:600 21px/1.2 var(--font-serif);color:var(--ink);font-variant-numeric:tabular-nums}}
+.stat.accent strong{{color:var(--accent)}}
+.stat span{{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}}
+.img-row figure,figure{{margin:0;border:1px solid var(--line);border-radius:4px;padding:8px;background:var(--card)}}
+figure img{{max-width:100%;max-height:325px;width:auto;display:block;margin:0 auto}}
+figcaption{{font-size:11.5px;color:var(--muted);text-align:center;margin-top:6px}}
+.tbl-scroll{{overflow-x:auto;-webkit-overflow-scrolling:touch}}
+.slide-tbl{{width:100%;border-collapse:collapse;font-size:12.8px;border:1px solid var(--line);background:var(--card);font-variant-numeric:tabular-nums}}
 .slide-tbl.mini{{font-size:12px}}
-.slide-tbl th,.slide-tbl td{{padding:7px 9px;border-bottom:1px solid #e5edf5;text-align:left}}
-.slide-tbl th{{background:#ebf2fa;font-weight:700;color:#143052}}
-.slide-tbl tr.hi td{{background:#e8f3ff}}
-.callout-sm{{background:#eef6f4;border-left:4px solid var(--teal);padding:10px 14px;border-radius:0 8px 8px 0;font-size:13.5px;margin-top:12px}}
+.slide-tbl th,.slide-tbl td{{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}}
+.slide-tbl th{{background:var(--paper);font:600 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}
+.slide-tbl tr.hi td{{background:var(--accent-tint)}}
+.callout-sm{{background:var(--card);border-left:3px solid var(--accent);padding:10px 14px;font-size:13.2px;margin-top:12px}}
 .note{{font-size:12.5px;color:var(--muted);margin-top:10px}}
-code{{background:#e9eff6;padding:1px 5px;border-radius:4px;font-size:12px}}
-.title-slide code{{background:#ffffff24;color:#fff}}
-.controls{{display:flex;justify-content:space-between;align-items:center;padding:10px 24px;background:#112238;color:#dbe7f5;border-top:1px solid #1f3959}}
-.ctrl-group{{display:flex;align-items:center;gap:10px}}
-.controls button,.controls select{{font:inherit;font-size:13.5px;padding:7px 14px;border-radius:7px;border:1px solid #2e5078;background:#1a3556;color:#fff;cursor:pointer}}
-.controls button:hover{{background:#244976}}
-.controls .pdf-btn{{background:#155dca;border-color:#3a7ae0;font-weight:600}}
+code{{font-family:var(--font-mono);background:#ECEAE3;padding:1px 5px;border-radius:3px;font-size:11.8px}}
+.title-slide code{{background:#2A2F33;color:#F2F1EC}}
+.controls{{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:#151718;color:#E6E7E8;border-top:1px solid #292D30;flex-shrink:0}}
+.ctrl-group{{display:flex;align-items:center;gap:8px}}
+.controls button,.controls select{{font:500 13px/1.2 var(--font-sans);padding:8px 13px;border-radius:4px;border:1px solid #383E42;background:#202427;color:#F2F1EC;cursor:pointer;min-height:40px}}
+.controls button:hover{{background:#2A2F33}}
+.controls .pdf-btn{{background:var(--accent);border-color:#3C5954;font-weight:600}}
+#counter{{font:500 12px/1 var(--font-mono);color:#A3A8AD;font-variant-numeric:tabular-nums;min-width:48px;text-align:center}}
+
+/* Mobile Portrait & Touch Ergonomics for Defense Deck */
+@media(max-width:860px){{
+  .stage{{display:block;padding:10px 10px;overflow-y:auto;-webkit-overflow-scrolling:touch}}
+  .slide{{width:100%;height:auto;min-height:calc(100dvh - 88px);padding:20px 16px 26px;justify-content:flex-start;overflow:visible}}
+  .cols-2{{grid-template-columns:1fr;gap:14px}}
+  .kpi-row{{grid-template-columns:1fr 1fr}}
+  figure img{{max-height:240px}}
+  .slide-tbl{{display:block;overflow-x:auto;white-space:nowrap}}
+  .controls{{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}}
+  .controls button{{padding:8px 10px;font-size:12.5px}}
+  #jump-select{{max-width:135px}}
+  .pdf-label-long{{display:none}}
+}}
+@media(max-width:420px){{
+  .kpi-row{{grid-template-columns:1fr}}
+  #jump-select{{max-width:105px}}
+}}
 @media print{{
   @page{{size:A4 landscape;margin:8mm}}
   html,body{{height:auto;overflow:visible;background:#fff}}
   .controls,.progress-bar{{display:none!important}}
   .stage{{display:block;padding:0;overflow:visible}}
-  .slide{{display:flex!important;width:100%;height:190mm;box-shadow:none;border:1px solid #d5dfe9;border-radius:0;page-break-after:always;break-after:page;overflow:hidden}}
+  .slide{{display:flex!important;width:100%;height:190mm;border:1px solid #C8C5BC;border-top:3px solid #141618;border-radius:0;page-break-after:always;break-after:page;overflow:hidden}}
   .slide:last-child{{page-break-after:auto}}
 }}
 </style>
@@ -721,28 +798,29 @@ code{{background:#e9eff6;padding:1px 5px;border-radius:4px;font-size:12px}}
 <body>
 <div class="deck-shell">
   <div class="progress-bar"><div class="progress-fill" id="pfill"></div></div>
-  <div class="stage">{slides_html}</div>
+  <div class="stage" id="stage">{slides_html}</div>
   <div class="controls">
     <div class="ctrl-group">
-      <button id="prev-btn" type="button">← Trang trước</button>
-      <button id="next-btn" type="button">Trang sau →</button>
+      <button id="prev-btn" type="button" aria-label="Trang trước">← Trước</button>
       <span id="counter">1 / {total}</span>
+      <button id="next-btn" type="button" aria-label="Trang sau">Sau →</button>
     </div>
     <div class="ctrl-group">
       <select id="jump-select" aria-label="Chuyển tới slide"></select>
-      <button class="pdf-btn" type="button" onclick="window.print()">In / Xuất PDF (12 trang)</button>
+      <button class="pdf-btn" type="button" onclick="window.print()">PDF<span class="pdf-label-long"> (12 trang)</span></button>
     </div>
   </div>
 </div>
 <script>
 const slides=[...document.querySelectorAll('.slide')];
+const stage=document.getElementById('stage');
 const sel=document.getElementById('jump-select');
 const counter=document.getElementById('counter');
 const pfill=document.getElementById('pfill');
 let idx=0;
 slides.forEach((s,i)=>{{
   const title=(s.querySelector('h1,h2')?.textContent||'Slide '+(i+1)).replace(/\\s+/g,' ').trim();
-  const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+title.slice(0,48);
+  const opt=document.createElement('option');opt.value=String(i);opt.textContent=String(i+1).padStart(2,'0')+' · '+title.slice(0,44);
   sel.appendChild(opt);
 }});
 function show(n){{
@@ -751,6 +829,7 @@ function show(n){{
   counter.textContent=(idx+1)+' / '+slides.length;
   sel.value=String(idx);
   pfill.style.width=(((idx+1)/slides.length)*100)+'%';
+  stage.scrollTop=0;
 }}
 document.getElementById('prev-btn').addEventListener('click',()=>show(idx-1));
 document.getElementById('next-btn').addEventListener('click',()=>show(idx+1));
@@ -761,6 +840,20 @@ document.addEventListener('keydown',e=>{{
   else if(e.key==='Home')show(0);
   else if(e.key==='End')show(slides.length-1);
 }});
+/* Touch swipe navigation (ignores horizontal table scrolling) */
+let touchX=null,touchY=null,ignoreSwipe=false;
+stage.addEventListener('touchstart',e=>{{
+  if(e.touches.length!==1)return;
+  ignoreSwipe=Boolean(e.target.closest('table,.slide-tbl,select,button'));
+  touchX=e.touches[0].clientX;touchY=e.touches[0].clientY;
+}},{{passive:true}});
+stage.addEventListener('touchend',e=>{{
+  if(ignoreSwipe||touchX===null||!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-touchX;
+  const dy=e.changedTouches[0].clientY-touchY;
+  touchX=null;touchY=null;
+  if(Math.abs(dx)>54&&Math.abs(dx)>Math.abs(dy)*1.4)show(dx<0?idx+1:idx-1);
+}},{{passive:true}});
 show(0);
 </script>
 </body>

@@ -92,11 +92,17 @@ function formRecord(form){
 function startResult(target){target.replaceChildren(el('div','Đang chạy mô hình…','busy'));}
 function errorResult(target,error){target.replaceChildren(el('h2','Chưa thực hiện được'),el('div',error.message,'error'));}
 
+function scrollResultIntoView(target){
+  if(!window.matchMedia('(max-width: 1140px)').matches)return;
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(()=>target.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'}));
+}
+
 async function submit(form,target,action){
   if(!metadata){errorResult(target,new Error('Mô hình chưa sẵn sàng. Kiểm tra cửa sổ chạy ứng dụng.'));return;}
   const button=form.querySelector('button[type=submit]');const label=button.textContent;
   button.disabled=true;button.textContent='Đang xử lý…';startResult(target);
-  try{await action();}catch(error){errorResult(target,error);}finally{button.disabled=false;button.textContent=label;}
+  try{await action();scrollResultIntoView(target);}catch(error){errorResult(target,error);scrollResultIntoView(target);}finally{button.disabled=false;button.textContent=label;}
 }
 
 function download(content,name){
@@ -272,6 +278,7 @@ document.querySelectorAll('.nav-button').forEach(button=>button.addEventListener
   const page=button.dataset.page;document.querySelectorAll('.page').forEach(panel=>panel.hidden=panel.id!=='page-'+page);
   document.querySelectorAll('.nav-button').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button));});
   document.getElementById('page-title').textContent=titles[page][0];document.getElementById('page-description').textContent=titles[page][1];
+  if(window.matchMedia('(max-width: 820px)').matches)window.scrollTo({top:0,behavior:'auto'});
 }));
 
 document.getElementById('los-form').addEventListener('submit',event=>{
@@ -323,8 +330,8 @@ async function initialize(){
     metadata.drugs.forEach(name=>drugField(document.querySelector(['insulin','metformin'].includes(name)?'.main-drug-fields':'.other-drug-fields'),name));
     ['los-form','cluster-form'].forEach(id=>populate(document.getElementById(id),'los',0));populate(document.getElementById('readmission-form'),'readmission',0);
     document.querySelectorAll('.sample-button').forEach(button=>button.addEventListener('click',()=>{const form=document.getElementById(button.dataset.form);populate(form,button.dataset.task,Number(form.dataset.sampleIndex||0)+1);}));
-    if(metadata.reports?.final)document.getElementById('link-final-report').hidden=false;
-    if(metadata.reports?.slides)document.getElementById('link-slides').hidden=false;
+    if(metadata.reports?.final){document.getElementById('link-final-report').hidden=false;const mf=document.getElementById('m-link-final');if(mf)mf.hidden=false;}
+    if(metadata.reports?.slides){document.getElementById('link-slides').hidden=false;const ms=document.getElementById('m-link-slides');if(ms)ms.hidden=false;}
     document.getElementById('connection').textContent='Mô hình đã nạp · sẵn sàng';
   }catch(error){
     const target=document.getElementById('startup-error');target.hidden=false;
