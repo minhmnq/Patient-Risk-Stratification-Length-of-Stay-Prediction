@@ -25,6 +25,7 @@
       <button data-page="cluster" class="nav-button" aria-pressed="false"><span class="nav-full">Nhóm bệnh án tương đồng</span><span class="nav-short">Nhóm ca</span></button>
       <button data-page="batch" class="nav-button" aria-pressed="false"><span class="nav-full">Chạy hàng loạt (CSV)</span><span class="nav-short">Tệp CSV</span></button>
       <button data-page="rules" class="nav-button" aria-pressed="false"><span class="nav-full">Bệnh thường đi kèm</span><span class="nav-short">Bệnh kèm</span></button>
+      <button data-page="overview" class="nav-button" aria-pressed="false"><span class="nav-full">Số liệu &amp; Biểu đồ</span><span class="nav-short">Biểu đồ</span></button>
     </div>
   </nav>
 </header>
@@ -61,6 +62,7 @@
         </div>
       </div>
     </div>
+    <div class="context-section" id="los-context"></div>
   </section>
 
   <section class="page" id="page-readmission" hidden>
@@ -91,10 +93,11 @@
       <div class="sheet result-sheet" id="readmission-result" aria-live="polite" tabindex="-1">
         <div class="placeholder-note">
           <h2>Kết quả đánh giá nguy cơ tái nhập viện</h2>
-          <p>Bấm nút đánh giá để xem tỷ lệ tái nhập viện dự kiến trong 30 ngày, gợi ý mức ưu tiên theo dõi sau xuất viện và các yếu tố chính tạo nên kết quả đó.</p>
+          <p>Bấm nút đánh giá để xem tỷ lệ tái nhập viện dự kiến trong 30 ngày, biểu đồ đường cong chọn ngưỡng chăm sóc sau xuất viện và các yếu tố chính tạo nên kết quả đó.</p>
         </div>
       </div>
     </div>
+    <div class="context-section" id="readmission-context"></div>
   </section>
 
   <section class="page" id="page-cluster" hidden>
@@ -111,10 +114,11 @@
       <div class="sheet result-sheet" id="cluster-result" aria-live="polite" tabindex="-1">
         <div class="placeholder-note">
           <h2>Nhóm bệnh án có hoàn cảnh tiếp nhận giống nhất</h2>
-          <p>Bấm nút tìm nhóm để xem hồ sơ này gần với nhóm bệnh nhân nào nhất (nhập viện cấp cứu hay nhập viện theo lịch hẹn) và tỷ lệ tái nhập viện lịch sử của nhóm đó.</p>
+          <p>Bấm nút tìm nhóm để xem biểu đồ mức độ giống với từng nhóm bệnh nhân (vào viện cấp cứu hay nhập viện theo lịch hẹn) và tỷ lệ tái nhập viện lịch sử của nhóm đó.</p>
         </div>
       </div>
     </div>
+    <div class="context-section" id="cluster-context"></div>
   </section>
 
   <section class="page" id="page-batch" hidden>
@@ -146,8 +150,8 @@
       </form>
       <div class="sheet result-sheet wide-result" id="batch-result" aria-live="polite" tabindex="-1">
         <div class="placeholder-note">
-          <h2>Bảng kết quả theo từng dòng hồ sơ</h2>
-          <p>Sau khi tải tệp lên và bấm xử lý, bạn có thể xem nhanh kết quả ngay tại đây và tải toàn bộ bảng dự báo về máy dưới dạng CSV.</p>
+          <h2>Biểu đồ tổng hợp &amp; bảng kết quả theo dòng</h2>
+          <p>Sau khi tải tệp lên và bấm xử lý, hệ thống sẽ tự vẽ biểu đồ phân bố của cả danh sách, bảng thống kê tóm tắt và cho phép tải toàn bộ dự báo về máy.</p>
         </div>
       </div>
     </div>
@@ -186,6 +190,11 @@
         </div>
       </div>
     </div>
+    <div class="context-section" id="rules-context"></div>
+  </section>
+
+  <section class="page" id="page-overview" hidden>
+    <div id="overview-content"></div>
   </section>
 
   <footer class="site-footer">

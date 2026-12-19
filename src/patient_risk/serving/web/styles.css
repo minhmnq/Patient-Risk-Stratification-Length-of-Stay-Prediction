@@ -648,6 +648,143 @@ tr:last-child td { border-bottom: 0; }
   margin-bottom: 6px;
 }
 
+/* Contextual Evidence Sections, SVG Charts & Stat Strips */
+.context-section {
+  margin-top: 28px;
+  display: grid;
+  gap: 20px;
+}
+.context-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+.overview-stack {
+  display: grid;
+  gap: 22px;
+}
+.stat-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.stat-tile {
+  background: var(--surface);
+  padding: 16px 18px;
+}
+.stat-tile strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+.stat-tile span {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+/* Crisp Editorial Bar Charts & SVG Curves */
+.chart-box {
+  margin: 12px 0 6px;
+}
+.hbar-list {
+  display: grid;
+  gap: 11px;
+  margin: 10px 0 6px;
+}
+.hbar-row {
+  display: grid;
+  gap: 5px;
+}
+.hbar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.hbar-label {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+.hbar-row.is-active .hbar-label {
+  color: var(--primary);
+  font-weight: 650;
+}
+.hbar-val {
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.hbar-row.is-active .hbar-val {
+  color: var(--primary);
+}
+.hbar-track {
+  height: 8px;
+  background: var(--subtle);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.hbar-fill {
+  height: 100%;
+  background: #94A3B8;
+  border-radius: 4px;
+}
+.hbar-row.is-active .hbar-fill {
+  background: var(--primary);
+}
+.hbar-fill.tone-teal { background: var(--primary); }
+.hbar-fill.tone-amber { background: #D97706; }
+.hbar-fill.tone-red { background: #DC2626; }
+
+.svg-chart-wrap {
+  width: 100%;
+  margin: 12px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px 12px 8px;
+  background: #FCFCFA;
+}
+.svg-chart-wrap svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-swatch {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+tr.row-highlight td {
+  background: var(--primary-soft);
+  font-weight: 600;
+}
+
 .site-footer {
   font-size: 13px;
   color: var(--muted);
@@ -660,6 +797,7 @@ tr:last-child td { border-bottom: 0; }
 /* Tablet & Mobile Responsive Layout */
 @media (max-width: 960px) {
   .workspace { grid-template-columns: 1fr; gap: 20px; }
+  .context-grid-2 { grid-template-columns: 1fr; }
   .result-sheet { position: static; }
 }
 
@@ -682,14 +820,14 @@ tr:last-child td { border-bottom: 0; }
   }
   .tab-nav-inner {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 2px;
-    overflow: visible;
+    overflow-x: auto;
   }
   .nav-button {
     border-bottom: 0;
     border-radius: 6px;
-    padding: 8px 2px;
+    padding: 8px 1px;
     min-height: 46px;
     text-align: center;
     display: flex;
@@ -699,8 +837,8 @@ tr:last-child td { border-bottom: 0; }
   .nav-full { display: none; }
   .nav-short {
     display: block;
-    font-size: 12px;
-    line-height: 1.2;
+    font-size: 11.5px;
+    line-height: 1.15;
   }
   .nav-button.active {
     background: var(--primary-soft);
@@ -712,6 +850,8 @@ tr:last-child td { border-bottom: 0; }
   }
   .sheet { padding: 18px 16px; }
   .figure-num { font-size: 38px; }
+  .context-grid-2 { grid-template-columns: 1fr; }
+  .stat-grid-4 { grid-template-columns: repeat(2, 1fr); }
 }
 
 /* Single-Column Inputs on All Phones (iPhone 390-430px & Android) */
@@ -725,4 +865,9 @@ tr:last-child td { border-bottom: 0; }
     flex-direction: column;
     gap: 2px;
   }
+}
+
+@media (max-width: 390px) {
+  .stat-grid-4 { grid-template-columns: 1fr; }
+  .nav-short { font-size: 10.5px; }
 }

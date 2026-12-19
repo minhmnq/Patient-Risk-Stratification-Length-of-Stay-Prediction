@@ -66,6 +66,93 @@ class DemoService:
                          for task, name in [("los", "admission.csv"), ("readmission", "discharge.csv")]}
         pack_path = root / "reports" / "extensions" / "colab_ultra" / "serving_calibration_pack.json"
         self.calibration_pack = read_json(pack_path) if pack_path.is_file() else {}
+        self.reference_stats = self._build_reference_stats()
+
+    def _build_reference_stats(self) -> dict | None:
+        root = getattr(self, "root", None)
+        if root is None:
+            return None
+        deliv = root / "reports" / "delivery" / self.base_run
+        ext = root / "reports" / "extensions" / "colab_ultra"
+        stats: dict = {}
+        try:
+            cf_path = deliv / "cohort_flow.csv"
+            if cf_path.is_file():
+                stats["cohort_flow"] = json_clean(pd.read_csv(cf_path).to_dict("records"))
+
+            if hasattr(self, "profiles") and isinstance(self.profiles, pd.DataFrame):
+                dev_prof = self.profiles[self.profiles.split == "development"].sort_values("cluster")
+                cols = [c for c in [
+                    "cluster", "encounters", "patients", "eligible_readmission_encounters",
+                    "early_events", "early_rate", "age_mode", "gender_mode",
+                    "admission_type_id_mode", "admission_source_id_mode",
+                    "number_outpatient_mean", "number_emergency_mean", "number_inpatient_mean",
+                ] if c in dev_prof.columns]
+                stats["cluster_profiles"] = json_clean(dev_prof[cols].to_dict("records"))
+
+            cv_path = ext / "cv_summary_all.csv"
+            if cv_path.is_file():
+                cv_df = pd.read_csv(cv_path)
+                readm_keep = [
+                    "dummy_prior", "rf_balanced_base", "catboost_cpu_deployed",
+                    "lgbm_full", "catboost_gpu_d7_1200", "tabicl_topics_e8_prior_adj",
+                    "tabicl_full_e8_prior_adj", "nested_ensemble",
+                ]
+                rm = cv_df[(cv_df.task == "readmission") & (cv_df.model.isin(readm_keep))][
+                    ["model", "macro_f1_mean", "macro_f1_std", "early_ap_mean", "early_recall_oof", "early_precision_oof"]
+                ].sort_values("macro_f1_mean", ascending=False)
+                stats["readmission_models"] = json_clean(rm.to_dict("records"))
+
+                lm = cv_df[cv_df.task == "los"][["model", "mae_mean", "mae_std", "rmse_mean"]].copy()
+                hgb_summary = root / "reports" / "extensions" / "los" / self.los_extension / "cv_summary.csv"
+                if hgb_summary.is_file():
+                    hdf = pd.read_csv(hgb_summary)
+                    hrow = hdf[hdf.model == "hgb_absolute_15"]
+                    if not hrow.empty:
+                        lm = pd.concat([lm, pd.DataFrame([{
+                            "model": "hgb_extension_489de08c27f3",
+                            "mae_mean": round(float(hrow.iloc[0]["mae_mean"]), 4),
+                            "mae_std": round(float(hrow.iloc[0]["mae_std"]), 4),
+                            "rmse_mean": round(float(hrow.iloc[0]["rmse_mean"]), 4),
+                        }])], ignore_index=True)
+                lm = lm.sort_values("mae_mean")
+                stats["los_models"] = json_clean(lm.to_dict("records"))
+
+            mond_path = ext / "los_mondrian_conformal.csv"
+            if mond_path.is_file():
+                mdf = pd.read_csv(mond_path)
+                act = mdf[(mdf.model == "catboost_cpu_deployed") & (mdf.method == "mondrian_conformal_80") & (mdf.slice_type == "actual_los")]
+                tot = float(act["n"].sum()) if not act.empty else 1.0
+                stats["los_distribution"] = [
+                    {"group": str(r["slice"]), "n": int(r["n"]), "share": round(float(r["n"]) / tot, 4)}
+                    for _, r in act.iterrows()
+                ]
+                m_cmp = mdf[
+                    (mdf.slice == "elevated_gt4_1")
+                    & (mdf.model.isin(["hgb_extension_489de08c27f3", "catboost_cpu_deployed", "lgbm_full", "tabicl_full_e8"]))
+                ][["model", "method", "n", "empirical_coverage", "mean_width_days"]]
+                stats["mondrian_elevated"] = json_clean(m_cmp.to_dict("records"))
+
+            fair_path = ext / "subgroup_fairness_calibration.csv"
+            if fair_path.is_file():
+                fdf = pd.read_csv(fair_path)
+                sub_f = fdf[fdf.model == "nested_ensemble_cb_tabicl"][
+                    ["subgroup_feature", "subgroup", "encounters", "patients", "early_prevalence", "early_ap", "calibrated_ece"]
+                ]
+                stats["subgroups"] = json_clean(sub_f.to_dict("records"))
+
+            shap_path = ext / "shap_global_top20.csv"
+            if shap_path.is_file():
+                sdf = pd.read_csv(shap_path).head(10)
+                stats["shap_top10"] = json_clean(sdf.to_dict("records"))
+
+            assoc_path = ext / "association_apriori_jaccard.json"
+            if assoc_path.is_file():
+                ad = read_json(assoc_path)
+                stats["jaccard_pairs"] = ad.get("top10_jaccard_diagnosis_pairs", [])[:8]
+        except Exception:
+            return stats or None
+        return stats or None
 
     def _readmission_cal_entry(self):
         pack = getattr(self, "calibration_pack", None) or {}
@@ -251,7 +338,8 @@ class DemoService:
             "examples": self.examples, "mapping": self.mapping, "drugs": DRUGS,
             "admission_features": ADMISSION, "discharge_features": DISCHARGE_RAW,
             "max_batch_rows": MAX_ROWS, "models": self.model_metadata,
-            "calibration": calibration, "reports": reports}
+            "calibration": calibration, "reports": reports,
+            "reference_stats": getattr(self, "reference_stats", None)}
 
     def predict(self, task, records, model="extension"):
         if task not in {"los", "readmission"}:
