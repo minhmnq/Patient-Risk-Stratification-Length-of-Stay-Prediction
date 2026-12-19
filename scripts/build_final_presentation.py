@@ -49,6 +49,7 @@ def load_metrics_bundle() -> dict[str, Any]:
     cal_df = pd.read_csv(EXT / "calibration_and_topk.csv")
     ens_df = pd.read_csv(EXT / "ensemble_oof_summary.csv")
     cqr_df = pd.read_csv(EXT / "los_quantile_conformal.csv")
+    mond_df = pd.read_csv(EXT / "los_mondrian_conformal.csv")
     dca_df = pd.read_csv(EXT / "decision_curve_analysis.csv")
     fair_df = pd.read_csv(EXT / "subgroup_fairness_calibration.csv")
     bench = json.loads((EXT / "gpu_perf_benchmark.json").read_text(encoding="utf-8"))
@@ -62,6 +63,7 @@ def load_metrics_bundle() -> dict[str, Any]:
         "cal_df": cal_df,
         "ens_df": ens_df,
         "cqr_df": cqr_df,
+        "mond_df": mond_df,
         "dca_df": dca_df,
         "fair_df": fair_df,
         "bench": bench,
@@ -115,6 +117,10 @@ def build_final_report_html(m: dict[str, Any]) -> str:
         "workload", "variant", "context_rows", "eval_rows", "median_seconds", "throughput_rows_per_sec", "peak_vram_mib", "speedup_vs_baseline", "early_ap"
     ]]
 
+    mond_focus = m["mond_df"][
+        m["mond_df"]["slice_type"].isin(["overall", "pred_stratum"])
+        & m["mond_df"]["model"].isin(["hgb_extension_489de08c27f3", "catboost_cpu_deployed", "lgbm_full", "tabicl_full_e8"])
+    ]
     ab_summary = m["ab_df"].groupby("variant", as_index=False)[["macro_f1", "early_ap"]].mean()
     jacc_df = pd.DataFrame(m["assoc"]["top10_jaccard_diagnosis_pairs"][:6])
 
@@ -330,8 +336,11 @@ li{{margin:5px 0}}
     </section>
 
     <section id="s9">
-      <h2>9. Khoảng Dự báo Conformal 80% LOS & Giải thích Mô hình TreeSHAP</h2>
-      <p>Conformalized Quantile Regression (CQR) lồng theo 5 fold tạo khoảng dự báo độ tin cậy 80% cho từng bệnh nhân mà không giả định phân phối chuẩn:</p>
+      <h2>9. Khoảng Dự báo Conformal / Mondrian Conformal 80% LOS & Giải thích Mô hình TreeSHAP</h2>
+      <p>Conformal toàn cục đạt độ phủ chung ~80% nhưng bị thiếu độ phủ ở tầng dự báo nguy cơ nằm viện dài (<code>elevated_gt4_1: predicted_days &gt; 4.1</code>, chỉ đạt <code>63.01%</code> trên HGB và <code>67.39%</code> trên CatBoost CPU). <strong>Mondrian Conformal</strong> tách ngưỡng dư số theo 3 tầng dự báo (<code>&lt;3.3</code>, <code>3.3–4.1</code>, <code>&gt;4.1</code> ngày) trong từng fold, nâng độ phủ nhóm ca nặng lên sát <strong>79.72%–80.06%</strong> và thu hẹp khoảng dự báo ở nhóm nhẹ:</p>
+      <h3>So sánh Global Conformal vs Mondrian Conformal 80% theo Tầng Dự báo</h3>
+      {df_to_html_table(mond_focus, 4)}
+      <h3>Chi tiết Conformalized Quantile Regression (CQR) theo Độ dài Nằm viện Thực tế</h3>
       {df_to_html_table(m["cqr_df"], 4)}
       <div class="fig-grid">
         {fig_block(figs["cqr"], "Khoảng dự báo Conformal 80% LOS trên mẫu bệnh nhân validation")}
@@ -581,9 +590,9 @@ def build_defense_slides_html(m: dict[str, Any]) -> str:
         # Slide 10
         f"""<section class="slide">
           <div class="kicker">09 · Bất định Dự báo &amp; Giải thích Mô hình</div>
-          <h2>Conformal 80% LOS &amp; CatBoost TreeSHAP Toàn cục / Cá thể</h2>
+          <h2>Mondrian Conformal 80% LOS &amp; CatBoost TreeSHAP</h2>
           <div class="cols-2 img-row">
-            <figure><img src="{figs['cqr']}" alt="Conformal LOS"><figcaption>Conformal 80% LOS: độ phủ toàn tập 80.02% (TabICLv2) / 83.00% (CatBoost MultiQ), rộng trung bình ~7.3 ngày; nhóm 8–14d chỉ phủ 33–36%</figcaption></figure>
+            <figure><img src="{figs['cqr']}" alt="Conformal LOS"><figcaption>Mondrian Conformal theo tầng dự báo kéo độ phủ nhóm ca nặng (<code>&gt;4.1d</code>) từ <strong>63.0–67.4% → 79.7–80.0%</strong> và thu hẹp khoảng nhóm nhẹ (<code>&lt;3.3d</code> xuống 6.79d)</figcaption></figure>
             <figure><img src="{figs['shap']}" alt="TreeSHAP"><figcaption>TreeSHAP Top-20: <code>number_inpatient</code> (0.1845) và <code>discharge_disposition_id</code> (0.1138) dẫn đầu; minh họa 3 ca TP 38070768, FP 48138906, FN 24446016</figcaption></figure>
           </div>
         </section>""",
@@ -605,7 +614,7 @@ def build_defense_slides_html(m: dict[str, Any]) -> str:
             <div class="card">
               <h3>Tái lập, Đóng gói &amp; CI/CD</h3>
               <ul>
-                <li><strong>GitHub Actions (<code>.github/workflows/ci.yml</code>):</strong> Chạy tự động toàn bộ bộ test <code>pytest</code>, xác minh SHA-256 &amp; liên kết bàn giao (<code>verify_delivery.py</code>) và kiểm tra <code>Notebook 09</code>.</li>
+                <li><strong>Web Worker JS Parity (<code>1e-10</code>):</strong> Đồng bộ tuyệt đối Python <code>DemoService</code> và <code>engine.mjs</code> trên 347 request đối chiếu; khóa tự động bằng Node.js + Python trên GitHub Actions CI.</li>
                 <li><strong>Bộ Notebook 01–09 chạy sẵn:</strong> Tự chứa bảng và hình ảnh, không yêu cầu GPU hay dữ liệu gốc để xem.</li>
                 <li><strong>Bảo toàn 100% lõi gốc:</strong> Mọi checksum <code>fd45891cfdd2</code> không thay đổi.</li>
               </ul>

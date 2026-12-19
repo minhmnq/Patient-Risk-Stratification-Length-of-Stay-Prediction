@@ -1241,6 +1241,7 @@ def build_summary_report(out_dir: Path, data: dict[str, Any], all_oofs: dict[str
         ("## 2. Hiệu chỉnh xác suất & Recall@Top-K% (<30)", "calibration_and_topk.csv"),
         ("## 3. Tổ hợp đa mô hình (Nested 5-Fold Ensemble)", "ensemble_oof_summary.csv"),
         ("## 4. Khoảng dự báo 80% Conformal Quantile cho LOS", "los_quantile_conformal.csv"),
+        ("## 4B. Mondrian Conformal 80% theo tầng dự báo LOS", "los_mondrian_conformal.csv"),
         ("## 5. Ablation nhãn cụm trong fold (Đặc tả Mục 5.4)", "cluster_feature_ablation.csv"),
         ("## 6. Top 20 đặc trưng TreeSHAP lớp <30", "shap_global_top20.csv"),
     ]:

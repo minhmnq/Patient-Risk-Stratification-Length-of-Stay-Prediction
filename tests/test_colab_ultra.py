@@ -88,6 +88,34 @@ def test_conformal_los_residuals_target_coverage_and_bounds():
     assert 0.76 <= res["oof_empirical_coverage"] <= 0.88
     assert res["residual_q10"] < 0.0 < res["residual_q90"]
     assert 0.0 < res["oof_mean_width_days"] <= 13.0
+    assert len(res["strata"]) == 3
+
+
+def test_mondrian_conformal_restores_high_stratum_coverage_under_heteroscedasticity():
+    rng = np.random.default_rng(99)
+    n = 4500
+    folds = np.arange(n) % 5
+    # Three predicted strata (<3.3, 3.3..4.1, >4.1) with sharply increasing right-skew noise in >4.1
+    preds = np.concatenate([
+        rng.uniform(2.5, 3.25, size=n // 3),
+        rng.uniform(3.35, 4.05, size=n // 3),
+        rng.uniform(4.2, 5.5, size=n // 3),
+    ])
+    scale = np.where(preds < 3.3, 0.7, np.where(preds <= 4.1, 1.4, 3.6))
+    y_los = np.clip(preds + rng.normal(0.0, scale, size=n), 1.0, 14.0)
+
+    pack, audit = compute_conformal_los_residuals(y_los, preds, folds, alpha=0.20, return_audit=True)
+    df = pd.DataFrame(audit)
+    glob_high = float(df[(df.method == "global_conformal_80") & (df.slice == "elevated_gt4_1")]["empirical_coverage"].iloc[0])
+    mond_high = float(df[(df.method == "mondrian_conformal_80") & (df.slice == "elevated_gt4_1")]["empirical_coverage"].iloc[0])
+    glob_low_w = float(df[(df.method == "global_conformal_80") & (df.slice == "short_lt3_3")]["mean_width_days"].iloc[0])
+    mond_low_w = float(df[(df.method == "mondrian_conformal_80") & (df.slice == "short_lt3_3")]["mean_width_days"].iloc[0])
+
+    # Global conformal severely under-covers elevated stratum, while Mondrian restores ~80% and narrows low stratum
+    assert glob_high < 0.65
+    assert 0.77 <= mond_high <= 0.85
+    assert mond_low_w < glob_low_w
+    assert pack["method"] == "mondrian_pred_strata_80"
 
 
 def test_fpgrowth_apriori_exact_itemset_parity():

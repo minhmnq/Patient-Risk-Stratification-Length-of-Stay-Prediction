@@ -135,30 +135,229 @@ def load_gpu_oofs(oof_root: Path, data: dict[str, Any]) -> dict[str, dict[str, d
     return loaded
 
 
-def compute_conformal_los_residuals(y_los: np.ndarray, preds: np.ndarray, folds: np.ndarray, alpha: float = 0.20) -> dict[str, Any]:
-    """Nested split conformal symmetric & asymmetric 80% residuals for point LOS predictors."""
-    lo_arr = np.zeros_like(preds)
-    hi_arr = np.zeros_like(preds)
-    q_lo_list, q_hi_list = [], []
+MONDRIAN_CUTOFFS = (3.3, 4.1)
+
+
+def _mondrian_stratum_index(preds: np.ndarray, cutoffs: tuple[float, float] = MONDRIAN_CUTOFFS) -> np.ndarray:
+    c0, c1 = cutoffs
+    return np.where(preds < c0, 0, np.where(preds <= c1, 1, 2))
+
+
+def compute_conformal_los_residuals(
+    y_los: np.ndarray,
+    preds: np.ndarray,
+    folds: np.ndarray,
+    alpha: float = 0.20,
+    cutoffs: tuple[float, float] = MONDRIAN_CUTOFFS,
+    return_audit: bool = False,
+) -> Any:
+    """Nested 5-fold Global vs Mondrian (prediction-stratum conditional) 80% conformal LOS residuals."""
+    stratum_defs = [
+        ("short_lt3_3", None, cutoffs[0]),
+        ("standard_3_3_to_4_1", cutoffs[0], cutoffs[1]),
+        ("elevated_gt4_1", cutoffs[1], None),
+    ]
+    s_idx = _mondrian_stratum_index(preds, cutoffs)
+
+    # 1. Global nested conformal baseline
+    lo_glob = np.zeros_like(preds)
+    hi_glob = np.zeros_like(preds)
     for f in range(5):
         tr = folds != f
         va = folds == f
         res_tr = y_los[tr] - preds[tr]
         ql = float(np.quantile(res_tr, alpha / 2.0))
         qh = float(np.quantile(res_tr, 1.0 - alpha / 2.0))
-        q_lo_list.append(ql)
-        q_hi_list.append(qh)
-        lo_arr[va] = np.clip(preds[va] + ql, 1.0, 14.0)
-        hi_arr[va] = np.clip(preds[va] + qh, 1.0, 14.0)
+        lo_glob[va] = np.clip(preds[va] + ql, 1.0, 14.0)
+        hi_glob[va] = np.clip(preds[va] + qh, 1.0, 14.0)
+
+    # 2. Mondrian nested conformal conditioned on predicted-LOS stratum
+    lo_mond = np.zeros_like(preds)
+    hi_mond = np.zeros_like(preds)
+    for f in range(5):
+        tr = folds != f
+        va = folds == f
+        res_tr_all = y_los[tr] - preds[tr]
+        ql_fallback = float(np.quantile(res_tr_all, alpha / 2.0))
+        qh_fallback = float(np.quantile(res_tr_all, 1.0 - alpha / 2.0))
+        for g in range(3):
+            tr_g = tr & (s_idx == g)
+            va_g = va & (s_idx == g)
+            if not va_g.any():
+                continue
+            if int(tr_g.sum()) >= 50:
+                res_g = y_los[tr_g] - preds[tr_g]
+                ql_g = float(np.quantile(res_g, alpha / 2.0))
+                qh_g = float(np.quantile(res_g, 1.0 - alpha / 2.0))
+            else:
+                ql_g, qh_g = ql_fallback, qh_fallback
+            lo_mond[va_g] = np.clip(preds[va_g] + ql_g, 1.0, 14.0)
+            hi_mond[va_g] = np.clip(preds[va_g] + qh_g, 1.0, 14.0)
+
     full_res = y_los - preds
-    return {
+    glob_q10 = round(float(np.quantile(full_res, alpha / 2.0)), 4)
+    glob_q90 = round(float(np.quantile(full_res, 1.0 - alpha / 2.0)), 4)
+
+    strata_meta: list[dict[str, Any]] = []
+    audit_rows: list[dict[str, Any]] = []
+
+    for method_name, lo_arr, hi_arr in [
+        ("global_conformal_80", lo_glob, hi_glob),
+        ("mondrian_conformal_80", lo_mond, hi_mond),
+    ]:
+        cov_all = (y_los >= lo_arr) & (y_los <= hi_arr)
+        audit_rows.append({
+            "method": method_name,
+            "slice_type": "overall",
+            "slice": "ALL",
+            "n": int(len(y_los)),
+            "empirical_coverage": round(float(cov_all.mean()), 4),
+            "mean_width_days": round(float((hi_arr - lo_arr).mean()), 4),
+        })
+        for g, (sname, _, _) in enumerate(stratum_defs):
+            m = s_idx == g
+            if m.any():
+                audit_rows.append({
+                    "method": method_name,
+                    "slice_type": "pred_stratum",
+                    "slice": sname,
+                    "n": int(m.sum()),
+                    "empirical_coverage": round(float(cov_all[m].mean()), 4),
+                    "mean_width_days": round(float((hi_arr[m] - lo_arr[m]).mean()), 4),
+                })
+        for grp_lbl, g_lo, g_hi in [("1-3", 1, 3), ("4-7", 4, 7), ("8-14", 8, 14)]:
+            m = (y_los >= g_lo) & (y_los <= g_hi)
+            audit_rows.append({
+                "method": method_name,
+                "slice_type": "actual_los",
+                "slice": grp_lbl,
+                "n": int(m.sum()),
+                "empirical_coverage": round(float(cov_all[m].mean()), 4),
+                "mean_width_days": round(float((hi_arr[m] - lo_arr[m]).mean()), 4),
+            })
+
+    cov_mond = (y_los >= lo_mond) & (y_los <= hi_mond)
+    for g, (sname, min_p, max_p) in enumerate(stratum_defs):
+        m = s_idx == g
+        if int(m.sum()) >= 50:
+            res_g = y_los[m] - preds[m]
+            q10_g = round(float(np.quantile(res_g, alpha / 2.0)), 4)
+            q90_g = round(float(np.quantile(res_g, 1.0 - alpha / 2.0)), 4)
+            oof_cov_g = round(float(cov_mond[m].mean()), 4)
+            oof_w_g = round(float((hi_mond[m] - lo_mond[m]).mean()), 4)
+        else:
+            q10_g, q90_g = glob_q10, glob_q90
+            oof_cov_g = round(float(cov_mond.mean()), 4)
+            oof_w_g = round(float((hi_mond - lo_mond).mean()), 4)
+        strata_meta.append({
+            "name": sname,
+            "min_pred": min_p,
+            "max_pred": max_p,
+            "n_oof": int(m.sum()),
+            "residual_q10": q10_g,
+            "residual_q90": q90_g,
+            "oof_empirical_coverage": oof_cov_g,
+            "oof_mean_width_days": oof_w_g,
+        })
+
+    pack_entry = {
+        "method": "mondrian_pred_strata_80",
         "alpha": alpha,
         "target_coverage": 1.0 - alpha,
-        "residual_q10": round(float(np.quantile(full_res, alpha / 2.0)), 4),
-        "residual_q90": round(float(np.quantile(full_res, 1.0 - alpha / 2.0)), 4),
-        "oof_empirical_coverage": round(float(((y_los >= lo_arr) & (y_los <= hi_arr)).mean()), 4),
-        "oof_mean_width_days": round(float((hi_arr - lo_arr).mean()), 4),
+        "cutoffs": list(cutoffs),
+        "residual_q10": glob_q10,
+        "residual_q90": glob_q90,
+        "oof_empirical_coverage": round(float(cov_mond.mean()), 4),
+        "oof_mean_width_days": round(float((hi_mond - lo_mond).mean()), 4),
+        "global_oof_empirical_coverage": round(float(((y_los >= lo_glob) & (y_los <= hi_glob)).mean()), 4),
+        "global_oof_mean_width_days": round(float((hi_glob - lo_glob).mean()), 4),
+        "strata": strata_meta,
     }
+    return (pack_entry, audit_rows) if return_audit else pack_entry
+
+
+def compute_mondrian_cqr_rows(
+    model_name: str,
+    y_los: np.ndarray,
+    oof: dict[str, np.ndarray],
+    folds: np.ndarray,
+    alpha: float = 0.20,
+    cutoffs: tuple[float, float] = MONDRIAN_CUTOFFS,
+) -> list[dict[str, Any]]:
+    """Compare Global CQR vs Mondrian CQR (conditioned on predicted q50 strata) for quantile LOS models."""
+    q10 = np.asarray(oof["q10"], dtype=np.float64)
+    q50 = np.asarray(oof["q50"], dtype=np.float64)
+    q90 = np.asarray(oof["q90"], dtype=np.float64)
+    s_idx = _mondrian_stratum_index(q50, cutoffs)
+    stratum_names = ["short_lt3_3", "standard_3_3_to_4_1", "elevated_gt4_1"]
+
+    lo_glob, hi_glob = np.zeros_like(q10), np.zeros_like(q90)
+    lo_mond, hi_mond = np.zeros_like(q10), np.zeros_like(q90)
+
+    for f in range(5):
+        tr = folds != f
+        va = folds == f
+        scores_tr = np.maximum(q10[tr] - y_los[tr], y_los[tr] - q90[tr])
+        n_tr = len(scores_tr)
+        lvl = min(1.0, np.ceil((1.0 - alpha) * (n_tr + 1)) / n_tr)
+        qhat_glob = float(np.quantile(scores_tr, lvl, method="higher"))
+        lo_glob[va] = np.clip(q10[va] - qhat_glob, 1.0, 14.0)
+        hi_glob[va] = np.clip(q90[va] + qhat_glob, 1.0, 14.0)
+
+        for g in range(3):
+            tr_g = tr & (s_idx == g)
+            va_g = va & (s_idx == g)
+            if not va_g.any():
+                continue
+            if int(tr_g.sum()) >= 50:
+                sc_g = np.maximum(q10[tr_g] - y_los[tr_g], y_los[tr_g] - q90[tr_g])
+                ng = len(sc_g)
+                lv_g = min(1.0, np.ceil((1.0 - alpha) * (ng + 1)) / ng)
+                qhat_g = float(np.quantile(sc_g, lv_g, method="higher"))
+            else:
+                qhat_g = qhat_glob
+            lo_mond[va_g] = np.clip(q10[va_g] - qhat_g, 1.0, 14.0)
+            hi_mond[va_g] = np.clip(q90[va_g] + qhat_g, 1.0, 14.0)
+
+    rows: list[dict[str, Any]] = []
+    for method_name, lo_arr, hi_arr in [
+        ("global_cqr_80", lo_glob, hi_glob),
+        ("mondrian_cqr_80", lo_mond, hi_mond),
+    ]:
+        cov = (y_los >= lo_arr) & (y_los <= hi_arr)
+        rows.append({
+            "model": model_name,
+            "method": method_name,
+            "slice_type": "overall",
+            "slice": "ALL",
+            "n": int(len(y_los)),
+            "empirical_coverage": round(float(cov.mean()), 4),
+            "mean_width_days": round(float((hi_arr - lo_arr).mean()), 4),
+        })
+        for g, sname in enumerate(stratum_names):
+            m = s_idx == g
+            if m.any():
+                rows.append({
+                    "model": model_name,
+                    "method": method_name,
+                    "slice_type": "pred_stratum",
+                    "slice": sname,
+                    "n": int(m.sum()),
+                    "empirical_coverage": round(float(cov[m].mean()), 4),
+                    "mean_width_days": round(float((hi_arr[m] - lo_arr[m]).mean()), 4),
+                })
+        for grp_lbl, g_lo, g_hi in [("1-3", 1, 3), ("4-7", 4, 7), ("8-14", 8, 14)]:
+            m = (y_los >= g_lo) & (y_los <= g_hi)
+            rows.append({
+                "model": model_name,
+                "method": method_name,
+                "slice_type": "actual_los",
+                "slice": grp_lbl,
+                "n": int(m.sum()),
+                "empirical_coverage": round(float(cov[m].mean()), 4),
+                "mean_width_days": round(float((hi_arr[m] - lo_arr[m]).mean()), 4),
+            })
+    return rows
 
 
 def run_equity_and_dca(root: Path, oof_dir: Path, out_dir: Path, base_run: str = "fd45891cfdd2", deployed_exp: str = "452996191a04") -> dict[str, Any]:
@@ -336,14 +535,23 @@ def run_equity_and_dca(root: Path, oof_dir: Path, out_dir: Path, base_run: str =
     fair_df = pd.DataFrame(fairness_rows)
     fair_df.to_csv(out_dir / "subgroup_fairness_calibration.csv", index=False)
 
-    # 3. Conformal 80% LOS residual bounds for serving models
+    # 3. Global & Mondrian Conformal 80% LOS residual bounds for serving & quantile models
     y_los = data["los"]["y"]
     folds_los = data["los"]["folds"]
+    mondrian_rows: list[dict[str, Any]] = []
     for m_los in ["dummy_median", "hgb_extension_489de08c27f3", "catboost_cpu_deployed", "lgbm_full"]:
         if m_los in oofs["los"]:
-            serving_pack["los_conformal_80"][m_los] = compute_conformal_los_residuals(
-                y_los, oofs["los"][m_los]["prediction"], folds_los, alpha=0.20
+            pack_entry, audit_rows = compute_conformal_los_residuals(
+                y_los, oofs["los"][m_los]["prediction"], folds_los, alpha=0.20, return_audit=True
             )
+            serving_pack["los_conformal_80"][m_los] = pack_entry
+            for r in audit_rows:
+                mondrian_rows.append({"model": m_los, **r})
+    for m_q in ["catboost_gpu_multiq", "tabicl_full_e8"]:
+        if m_q in oofs["los"] and {"q10", "q50", "q90"}.issubset(oofs["los"][m_q].keys()):
+            mondrian_rows.extend(compute_mondrian_cqr_rows(m_q, y_los, oofs["los"][m_q], folds_los, alpha=0.20))
+    if mondrian_rows:
+        pd.DataFrame(mondrian_rows).to_csv(out_dir / "los_mondrian_conformal.csv", index=False)
     write_json(out_dir / "serving_calibration_pack.json", serving_pack)
 
     # 4. Plot Decision Curve Analysis

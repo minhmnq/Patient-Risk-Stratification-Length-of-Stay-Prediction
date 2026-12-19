@@ -105,12 +105,18 @@ def build_notebook() -> nbformat.NotebookNode:
             "display(Image(filename=str(EXT / 'subgroup_fairness.png')))"
         ),
         nbformat.v4.new_markdown_cell(
-            "## 6. Khoảng Dự báo Conformal 80% cho Số ngày Nằm viện (LOS)\n\n"
-            "Conformalized Quantile Regression (CQR) lồng theo 5 fold bảo đảm độ phủ thực nghiệm ~80% toàn tập, đồng thời định lượng rõ vùng bất định lớn ở nhóm nằm viện dài `8–14 ngày` (chỉ có 8 biến nhập viện ban đầu)."
+            "## 6. Khoảng Dự báo Conformal & Mondrian Conformal 80% cho Số ngày Nằm viện (LOS)\n\n"
+            "Conformal toàn cục (Global Conformal / CQR) đạt độ phủ chung ~80% nhưng bị **thiếu độ phủ nghiêm trọng ở tầng dự báo nguy cơ cao `elevated_gt4_1` (`predicted_days > 4.1`)** "
+            "(chỉ đạt `63.01%` trên `hgb_extension_489de08c27f3` và `67.39%` trên `catboost_cpu_deployed`). "
+            "**Mondrian Conformal** tách ngưỡng dư số theo 3 tầng dự báo (`<3.3`, `3.3–4.1`, `>4.1` ngày) hoàn toàn trong từng fold huấn luyện, "
+            "kéo độ phủ tầng ca nặng lên sát **`79.72%–80.06%`** đồng thời thu hẹp khoảng dự báo ở nhóm nhẹ (`<3.3` ngày)."
         ),
         nbformat.v4.new_code_cell(
             "cqr_df = pd.read_csv(EXT / 'los_quantile_conformal.csv')\n"
             "display(cqr_df)\n"
+            "mond_df = pd.read_csv(EXT / 'los_mondrian_conformal.csv')\n"
+            "print('=== Global vs Mondrian Conformal 80% across Predicted-LOS Strata ===')\n"
+            "display(mond_df[mond_df['slice_type'].isin(['overall', 'pred_stratum']) & mond_df['model'].isin(['hgb_extension_489de08c27f3', 'catboost_cpu_deployed', 'lgbm_full', 'tabicl_full_e8'])])\n"
             "display(Image(filename=str(EXT / 'los_prediction_intervals.png')))"
         ),
         nbformat.v4.new_markdown_cell(

@@ -2050,36 +2050,192 @@
   },
   "los_conformal_80": {
     "dummy_median": {
+      "method": "mondrian_pred_strata_80",
       "alpha": 0.2,
       "target_coverage": 0.8,
+      "cutoffs": [
+        3.3,
+        4.1
+      ],
       "residual_q10": -3.0,
       "residual_q90": 5.0,
       "oof_empirical_coverage": 0.9221,
-      "oof_mean_width_days": 8.0
+      "oof_mean_width_days": 8.0,
+      "global_oof_empirical_coverage": 0.9221,
+      "global_oof_mean_width_days": 8.0,
+      "strata": [
+        {
+          "name": "short_lt3_3",
+          "min_pred": null,
+          "max_pred": 3.3,
+          "n_oof": 0,
+          "residual_q10": -3.0,
+          "residual_q90": 5.0,
+          "oof_empirical_coverage": 0.9221,
+          "oof_mean_width_days": 8.0
+        },
+        {
+          "name": "standard_3_3_to_4_1",
+          "min_pred": 3.3,
+          "max_pred": 4.1,
+          "n_oof": 81613,
+          "residual_q10": -3.0,
+          "residual_q90": 5.0,
+          "oof_empirical_coverage": 0.9221,
+          "oof_mean_width_days": 8.0
+        },
+        {
+          "name": "elevated_gt4_1",
+          "min_pred": 4.1,
+          "max_pred": null,
+          "n_oof": 0,
+          "residual_q10": -3.0,
+          "residual_q90": 5.0,
+          "oof_empirical_coverage": 0.9221,
+          "oof_mean_width_days": 8.0
+        }
+      ]
     },
     "hgb_extension_489de08c27f3": {
+      "method": "mondrian_pred_strata_80",
       "alpha": 0.2,
       "target_coverage": 0.8,
+      "cutoffs": [
+        3.3,
+        4.1
+      ],
       "residual_q10": -2.0005,
       "residual_q90": 5.0,
-      "oof_empirical_coverage": 0.8233,
-      "oof_mean_width_days": 6.9967
+      "oof_empirical_coverage": 0.8431,
+      "oof_mean_width_days": 7.5893,
+      "global_oof_empirical_coverage": 0.8233,
+      "global_oof_mean_width_days": 6.9967,
+      "strata": [
+        {
+          "name": "short_lt3_3",
+          "min_pred": null,
+          "max_pred": 3.3,
+          "n_oof": 30537,
+          "residual_q10": -2.0005,
+          "residual_q90": 4.9995,
+          "oof_empirical_coverage": 0.9018,
+          "oof_mean_width_days": 6.9901
+        },
+        {
+          "name": "standard_3_3_to_4_1",
+          "min_pred": 3.3,
+          "max_pred": 4.1,
+          "n_oof": 49927,
+          "residual_q10": -2.9353,
+          "residual_q90": 5.0,
+          "oof_empirical_coverage": 0.8083,
+          "oof_mean_width_days": 7.9069
+        },
+        {
+          "name": "elevated_gt4_1",
+          "min_pred": 4.1,
+          "max_pred": null,
+          "n_oof": 1149,
+          "residual_q10": -2.2253,
+          "residual_q90": 7.6371,
+          "oof_empirical_coverage": 0.7972,
+          "oof_mean_width_days": 9.7176
+        }
+      ]
     },
     "catboost_cpu_deployed": {
+      "method": "mondrian_pred_strata_80",
       "alpha": 0.2,
       "target_coverage": 0.8,
+      "cutoffs": [
+        3.3,
+        4.1
+      ],
       "residual_q10": -2.1832,
       "residual_q90": 4.9994,
-      "oof_empirical_coverage": 0.7997,
-      "oof_mean_width_days": 7.1227
+      "oof_empirical_coverage": 0.7999,
+      "oof_mean_width_days": 7.4499,
+      "global_oof_empirical_coverage": 0.7997,
+      "global_oof_mean_width_days": 7.1227,
+      "strata": [
+        {
+          "name": "short_lt3_3",
+          "min_pred": null,
+          "max_pred": 3.3,
+          "n_oof": 26978,
+          "residual_q10": -2.0003,
+          "residual_q90": 4.825,
+          "oof_empirical_coverage": 0.7996,
+          "oof_mean_width_days": 6.7859
+        },
+        {
+          "name": "standard_3_3_to_4_1",
+          "min_pred": 3.3,
+          "max_pred": 4.1,
+          "n_oof": 44562,
+          "residual_q10": -2.5616,
+          "residual_q90": 5.0001,
+          "oof_empirical_coverage": 0.8001,
+          "oof_mean_width_days": 7.5429
+        },
+        {
+          "name": "elevated_gt4_1",
+          "min_pred": 4.1,
+          "max_pred": null,
+          "n_oof": 10073,
+          "residual_q10": -3.1306,
+          "residual_q90": 5.6974,
+          "oof_empirical_coverage": 0.7999,
+          "oof_mean_width_days": 8.8172
+        }
+      ]
     },
     "lgbm_full": {
+      "method": "mondrian_pred_strata_80",
       "alpha": 0.2,
       "target_coverage": 0.8,
+      "cutoffs": [
+        3.3,
+        4.1
+      ],
       "residual_q10": -2.1201,
       "residual_q90": 4.9999,
-      "oof_empirical_coverage": 0.8001,
-      "oof_mean_width_days": 7.0672
+      "oof_empirical_coverage": 0.8007,
+      "oof_mean_width_days": 7.421,
+      "global_oof_empirical_coverage": 0.8001,
+      "global_oof_mean_width_days": 7.0672,
+      "strata": [
+        {
+          "name": "short_lt3_3",
+          "min_pred": null,
+          "max_pred": 3.3,
+          "n_oof": 29722,
+          "residual_q10": -2.0,
+          "residual_q90": 4.9253,
+          "oof_empirical_coverage": 0.8017,
+          "oof_mean_width_days": 6.8682
+        },
+        {
+          "name": "standard_3_3_to_4_1",
+          "min_pred": 3.3,
+          "max_pred": 4.1,
+          "n_oof": 41869,
+          "residual_q10": -2.5256,
+          "residual_q90": 5.0001,
+          "oof_empirical_coverage": 0.8003,
+          "oof_mean_width_days": 7.5138
+        },
+        {
+          "name": "elevated_gt4_1",
+          "min_pred": 4.1,
+          "max_pred": null,
+          "n_oof": 10022,
+          "residual_q10": -3.1593,
+          "residual_q90": 5.5155,
+          "oof_empirical_coverage": 0.7994,
+          "oof_mean_width_days": 8.6728
+        }
+      ]
     }
   }
 }

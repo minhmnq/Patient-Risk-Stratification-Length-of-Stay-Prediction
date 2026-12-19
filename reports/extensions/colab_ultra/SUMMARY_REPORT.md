@@ -84,6 +84,51 @@
 | tabicl_full_e8 | conformal_cqr_80 | 4-7 | 29976 | 1.5086 | 0.9968 | 7.4593 |
 | tabicl_full_e8 | conformal_cqr_80 | 8-14 | 12221 | 6.1541 | 0.3604 | 7.6640 |
 
+## 4B. Mondrian Conformal 80% theo tầng dự báo LOS (<3.3, 3.3–4.1, >4.1 ngày)
+
+| model | method | slice_type | slice | n | empirical_coverage | mean_width_days |
+| --- | --- | --- | --- | --- | --- | --- |
+| hgb_extension_489de08c27f3 | global_conformal_80 | overall | ALL | 81613 | 0.8233 | 6.9967 |
+| hgb_extension_489de08c27f3 | global_conformal_80 | pred_stratum | short_lt3_3 | 30537 | 0.9018 | 6.9905 |
+| hgb_extension_489de08c27f3 | global_conformal_80 | pred_stratum | standard_3_3_to_4_1 | 49927 | 0.7797 | 7.0005 |
+| hgb_extension_489de08c27f3 | global_conformal_80 | pred_stratum | elevated_gt4_1 | 1149 | 0.6301 | 7.0005 |
+| hgb_extension_489de08c27f3 | mondrian_conformal_80 | overall | ALL | 81613 | 0.8431 | 7.5893 |
+| hgb_extension_489de08c27f3 | mondrian_conformal_80 | pred_stratum | short_lt3_3 | 30537 | 0.9018 | 6.9901 |
+| hgb_extension_489de08c27f3 | mondrian_conformal_80 | pred_stratum | standard_3_3_to_4_1 | 49927 | 0.8083 | 7.9069 |
+| hgb_extension_489de08c27f3 | mondrian_conformal_80 | pred_stratum | elevated_gt4_1 | 1149 | 0.7972 | 9.7176 |
+| catboost_cpu_deployed | global_conformal_80 | overall | ALL | 81613 | 0.7997 | 7.1227 |
+| catboost_cpu_deployed | global_conformal_80 | pred_stratum | short_lt3_3 | 26978 | 0.8874 | 7.0038 |
+| catboost_cpu_deployed | global_conformal_80 | pred_stratum | standard_3_3_to_4_1 | 44562 | 0.7751 | 7.1815 |
+| catboost_cpu_deployed | global_conformal_80 | pred_stratum | elevated_gt4_1 | 10073 | 0.6739 | 7.1809 |
+| catboost_cpu_deployed | mondrian_conformal_80 | overall | ALL | 81613 | 0.7999 | 7.4499 |
+| catboost_cpu_deployed | mondrian_conformal_80 | pred_stratum | short_lt3_3 | 26978 | 0.7996 | 6.7859 |
+| catboost_cpu_deployed | mondrian_conformal_80 | pred_stratum | standard_3_3_to_4_1 | 44562 | 0.8001 | 7.5429 |
+| catboost_cpu_deployed | mondrian_conformal_80 | pred_stratum | elevated_gt4_1 | 10073 | 0.7999 | 8.8172 |
+| lgbm_full | global_conformal_80 | overall | ALL | 81613 | 0.8001 | 7.0672 |
+| lgbm_full | global_conformal_80 | pred_stratum | short_lt3_3 | 29722 | 0.8853 | 6.9747 |
+| lgbm_full | global_conformal_80 | pred_stratum | standard_3_3_to_4_1 | 41869 | 0.7761 | 7.1202 |
+| lgbm_full | global_conformal_80 | pred_stratum | elevated_gt4_1 | 10022 | 0.6476 | 7.1200 |
+| lgbm_full | mondrian_conformal_80 | overall | ALL | 81613 | 0.8007 | 7.4210 |
+| lgbm_full | mondrian_conformal_80 | pred_stratum | short_lt3_3 | 29722 | 0.8017 | 6.8682 |
+| lgbm_full | mondrian_conformal_80 | pred_stratum | standard_3_3_to_4_1 | 41869 | 0.8003 | 7.5138 |
+| lgbm_full | mondrian_conformal_80 | pred_stratum | elevated_gt4_1 | 10022 | 0.7994 | 8.6728 |
+| catboost_gpu_multiq | global_cqr_80 | overall | ALL | 81613 | 0.8300 | 7.2746 |
+| catboost_gpu_multiq | global_cqr_80 | pred_stratum | short_lt3_3 | 30144 | 0.8806 | 6.6562 |
+| catboost_gpu_multiq | global_cqr_80 | pred_stratum | standard_3_3_to_4_1 | 42156 | 0.8054 | 7.4706 |
+| catboost_gpu_multiq | global_cqr_80 | pred_stratum | elevated_gt4_1 | 9313 | 0.7771 | 8.3891 |
+| catboost_gpu_multiq | mondrian_cqr_80 | overall | ALL | 81613 | 0.8326 | 7.2959 |
+| catboost_gpu_multiq | mondrian_cqr_80 | pred_stratum | short_lt3_3 | 30144 | 0.8806 | 6.6562 |
+| catboost_gpu_multiq | mondrian_cqr_80 | pred_stratum | standard_3_3_to_4_1 | 42156 | 0.8054 | 7.4706 |
+| catboost_gpu_multiq | mondrian_cqr_80 | pred_stratum | elevated_gt4_1 | 9313 | 0.8006 | 8.5758 |
+| tabicl_full_e8 | global_cqr_80 | overall | ALL | 81613 | 0.8002 | 7.3983 |
+| tabicl_full_e8 | global_cqr_80 | pred_stratum | short_lt3_3 | 23396 | 0.8340 | 6.5675 |
+| tabicl_full_e8 | global_cqr_80 | pred_stratum | standard_3_3_to_4_1 | 41929 | 0.7772 | 7.5111 |
+| tabicl_full_e8 | global_cqr_80 | pred_stratum | elevated_gt4_1 | 16288 | 0.8107 | 8.3015 |
+| tabicl_full_e8 | mondrian_cqr_80 | overall | ALL | 81613 | 0.8004 | 7.4259 |
+| tabicl_full_e8 | mondrian_cqr_80 | pred_stratum | short_lt3_3 | 23396 | 0.8002 | 6.5211 |
+| tabicl_full_e8 | mondrian_cqr_80 | pred_stratum | standard_3_3_to_4_1 | 41929 | 0.8005 | 7.7149 |
+| tabicl_full_e8 | mondrian_cqr_80 | pred_stratum | elevated_gt4_1 | 16288 | 0.8002 | 7.9820 |
+
 ## 5. Ablation nhãn cụm trong fold (Đặc tả Mục 5.4)
 
 | fold | variant | macro_f1 | early_ap | early_prevalence |
