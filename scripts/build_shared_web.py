@@ -120,10 +120,14 @@ def build(root: Path, checkout: Path, experiment_id=None):
     html = (assets / "index.html").read_text(encoding="utf-8")
     html = html.replace('<script src="/app.js" defer></script>',
         '<script>window.PATIENT_RISK_SHARED=true;</script><script src="/app.js" defer></script>')
+    html = html.replace('href="/final-report"', 'href="/final-report.html"')
+    html = html.replace('href="/slides"', 'href="/slides.html"')
     html = html.replace('href="/report"', 'href="/report.html"')
     html = html.replace("Đang kết nối mô hình…", "Đang tải ứng dụng…")
     html = html.replace("Kết quả được tính từ mô hình Python đã lưu.",
                         "Kết quả được tính từ mô hình đã học, ngay trong trình duyệt của bạn.")
+    html = html.replace("Hồ sơ được xử lý cục bộ trên máy chủ demo và không lưu trữ.",
+        "Hồ sơ và CSV được xử lý ngay trong trình duyệt, không gửi lên máy chủ và không lưu lại.")
     html = html.replace("Hồ sơ được xử lý trên máy chủ chạy demo và không được lưu thành hồ sơ.",
         "Hồ sơ và CSV được xử lý ngay trong trình duyệt, không gửi lên máy chủ và không lưu lại.")
     (public / "index.html").write_text(html, encoding="utf-8")
@@ -159,6 +163,12 @@ def build(root: Path, checkout: Path, experiment_id=None):
             '<p>Các bảng test phía dưới thuộc lượt nghiên cứu ban đầu. Các mô hình mới chưa có kiểm chứng test độc lập mới; điểm lớp chưa phải xác suất lâm sàng đã hiệu chỉnh.</p></section>')
         report = report.replace('<body>', '<body>'+banner, 1)
     (public / "report.html").write_text(report, encoding="utf-8")
+    final_report_src = root / "reports/FINAL_REPORT.html"
+    if final_report_src.is_file():
+        shutil.copyfile(final_report_src, public / "final-report.html")
+    slides_src = root / "reports/DEFENSE_SLIDES.html"
+    if slides_src.is_file():
+        shutil.copyfile(slides_src, public / "slides.html")
     (checkout / "build.mjs").write_text(
         "import {cpSync,mkdirSync} from 'node:fs';\n"
         "mkdirSync('dist',{recursive:true});cpSync('public','dist',{recursive:true});\n", encoding="utf-8")

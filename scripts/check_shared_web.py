@@ -26,7 +26,7 @@ def compare(actual, expected, path="result"):
                 assert len(a) == len(b)
                 for left, right in zip(a, b):
                     for column in right:
-                        if column.startswith("score_") or column == "predicted_days":
+                        if column.startswith(("score_", "calibrated_", "interval_")) or column == "predicted_days":
                             assert abs(float(left[column])-float(right[column])) < 1e-10
                         else:
                             assert left[column] == right[column], (column, left[column], right[column])

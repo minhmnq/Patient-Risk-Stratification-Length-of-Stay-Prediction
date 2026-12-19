@@ -132,27 +132,175 @@ export function parseCSV(text) {
     return Object.fromEntries(header.map((key,i)=>[key,values[i]]));});
 }
 
+const FEATURE_LABELS = {
+  number_inpatient: 'Lượt nội trú năm trước',
+  discharge_disposition_id: 'Hình thức xuất viện',
+  time_in_hospital: 'Số ngày nằm viện đợt này',
+  number_emergency: 'Lượt cấp cứu năm trước',
+  number_outpatient: 'Lượt ngoại trú năm trước',
+  number_diagnoses: 'Tổng số chẩn đoán',
+  num_medications: 'Số thuốc trong đợt',
+  num_lab_procedures: 'Số xét nghiệm',
+  num_procedures: 'Số thủ thuật',
+  age: 'Nhóm tuổi',
+  diag_1_group: 'Nhóm bệnh chẩn đoán chính',
+  diag_2_group: 'Nhóm bệnh chẩn đoán 2',
+  diag_3_group: 'Nhóm bệnh chẩn đoán 3',
+  medical_specialty: 'Chuyên khoa tiếp nhận',
+  insulin: 'Điều trị Insulin',
+  diabetesMed: 'Dùng thuốc đái tháo đường',
+  change: 'Thay đổi thuốc đái tháo đường',
+  A1Cresult: 'Kết quả HbA1c',
+  max_glu_serum: 'Glucose huyết thanh',
+  admission_type_id: 'Loại nhập viện',
+  admission_source_id: 'Nguồn tiếp nhận',
+  metformin: 'Điều trị Metformin'
+};
+
+const REF_ITEMS = [
+  ['number_inpatient', 0],
+  ['discharge_disposition_id', '1'],
+  ['time_in_hospital', 4],
+  ['number_emergency', 0],
+  ['number_outpatient', 0],
+  ['number_diagnoses', 7],
+  ['num_medications', 15],
+  ['num_lab_procedures', 43],
+  ['num_procedures', 1],
+  ['age', 6],
+  ['diag_1_group', 'Circulatory'],
+  ['diag_2_group', 'Circulatory'],
+  ['diag_3_group', 'Diabetes'],
+  ['medical_specialty', 'Missing'],
+  ['insulin', 'No'],
+  ['diabetesMed', 'Yes'],
+  ['change', 'No'],
+  ['A1Cresult', 'None'],
+  ['max_glu_serum', 'None'],
+  ['admission_type_id', '1'],
+  ['admission_source_id', '7']
+];
+
+function plattTransform(rawScore, platt) {
+  const z = clip(Number(platt.coef) * Number(rawScore) + Number(platt.intercept), -40, 40);
+  return 1 / (1 + Math.exp(-z));
+}
+
+function assignRiskTier(prob, cutoffs) {
+  if (prob >= Number(cutoffs.top_5pct_prob)) return 'Top 5% — Nguy cơ rất cao';
+  if (prob >= Number(cutoffs.top_10pct_prob)) return 'Top 10% — Nguy cơ cao';
+  if (prob >= Number(cutoffs.top_20pct_prob)) return 'Top 20% — Trung bình cao';
+  return 'Cơ bản (80% còn lại)';
+}
+
+function selectLosBounds(conf, predVal) {
+  const strata = conf.strata || [];
+  for (const s of strata) {
+    const minP = s.min_pred;
+    const maxP = s.max_pred;
+    if (minP === null && maxP !== null && predVal < Number(maxP)) {
+      return [Number(s.residual_q10), Number(s.residual_q90), Number(s.oof_empirical_coverage)];
+    }
+    if (minP !== null && maxP !== null && predVal >= Number(minP) && predVal <= Number(maxP)) {
+      return [Number(s.residual_q10), Number(s.residual_q90), Number(s.oof_empirical_coverage)];
+    }
+    if (minP !== null && maxP === null && predVal > Number(minP)) {
+      return [Number(s.residual_q10), Number(s.residual_q90), Number(s.oof_empirical_coverage)];
+    }
+  }
+  return [Number(conf.residual_q10), Number(conf.residual_q90), Number(conf.oof_empirical_coverage)];
+}
+
+function localReadmissionExplanation(clean, modelSpec, buffer, calEntry) {
+  const classes = modelSpec.classes || [];
+  const earlyIdx = classes.indexOf('<30');
+  if (earlyIdx < 0) return null;
+  const featureSet = new Set(modelSpec.features || []);
+  const candidateItems = REF_ITEMS.filter(([col]) => featureSet.has(col));
+  if (!candidateItems.length) return null;
+  const baseScores = infer(clean, modelSpec, buffer);
+  const baseScore = baseScores[earlyIdx];
+  const baseProb = calEntry ? plattTransform(baseScore, calEntry.platt) : baseScore;
+  const methodLabel = calEntry
+    ? 'Độ nhạy cục bộ trên xác suất hiệu chỉnh (so với hồ sơ tham chiếu)'
+    : 'Độ nhạy cục bộ trên điểm thô <30';
+  const deltas = [];
+  candidateItems.forEach(([col, ref], orderIdx) => {
+    const cur = clean[col];
+    const curNorm = (missing(cur) || String(cur) === 'Missing')
+      ? 'Missing'
+      : (col === 'age' || typeof ref === 'number' ? Number(cur) : String(cur));
+    if (String(curNorm) === String(ref)) return;
+    const mod = {...clean, [col]: ref === 'Missing' ? null : ref};
+    const pScore = infer(mod, modelSpec, buffer)[earlyIdx];
+    const pRef = calEntry ? plattTransform(pScore, calEntry.platt) : pScore;
+    deltas.push([orderIdx, col, baseProb - pRef]);
+  });
+  if (!deltas.length) return {method: methodLabel, unit: 'prob_delta', factors: []};
+  deltas.sort((a, b) => (Math.abs(b[2]) - Math.abs(a[2])) || (a[0] - b[0]));
+  const factors = [];
+  for (const [, col, imp] of deltas) {
+    if (Math.abs(imp) < 1e-6) continue;
+    const rawVal = clean[col];
+    let dispVal;
+    if (missing(rawVal)) dispVal = 'Missing';
+    else if (col === 'age') { const a = Number(rawVal) * 10; dispVal = `[${a}-${a + 10})`; }
+    else dispVal = String(rawVal);
+    factors.push({
+      feature: col,
+      label: FEATURE_LABELS[col] || col,
+      value: dispVal,
+      impact: imp,
+      direction: imp > 0 ? 'increase' : 'decrease'
+    });
+    if (factors.length === 6) break;
+  }
+  return {method: methodLabel, unit: 'prob_delta', factors};
+}
+
 function predict(spec, buffers, task, records, choice='extension') {
   if(!['los','readmission'].includes(task))fail('Chọn chức năng los hoặc readmission.');
   if(!Array.isArray(records)||!records.length||records.length>1000)fail('Cần từ 1 đến 1000 hồ sơ.');
   if(task==='los'&&!['initial','extension'].includes(choice))fail('Mô hình LOS không hợp lệ.');
   const key=task==='los'?'los_'+choice:'readmission';
   const columns=['encounter_id','patient_nbr'].filter(key=>records.some(row=>recordObject(row)&&own(row,key)));
+  const calMeta=spec.metadata?.calibration||null;
+  const losConf=task==='los'?(calMeta?.los?.[choice]||null):null;
+  const readmCal=task==='readmission'?(calMeta?.readmission||null):null;
+  let firstClean=null;
   const predictions=records.map((record,index)=>{
     const clean=validate(record,task,spec);
+    if(index===0)firstClean=clean;
     const output={input_row:index+1,...Object.fromEntries(columns.map(key=>[key,missing(record[key])?'':String(record[key])]))};
     const value=infer(clean,spec.models[key],buffers[key]);
-    if(task==='los')output.predicted_days=value;
-    else {
+    if(task==='los') {
+      output.predicted_days=value;
+      if(losConf) {
+        const [q10,q90,cov]=selectLosBounds(losConf,value);
+        output.interval_low_80=clip(value+q10,1,14);
+        output.interval_high_80=clip(value+q90,1,14);
+        output.interval_coverage_oof=cov;
+      }
+    } else {
       const best=value.indexOf(Math.max(...value));
       output.predicted_readmission=spec.models[key].classes[best];
       for(const [label,name] of [['<30','score_lt30'],['>30','score_gt30'],['NO','score_no']]) {
         output[name]=value[spec.models[key].classes.indexOf(label)];
       }
+      if(readmCal) {
+        const calP=plattTransform(output.score_lt30,readmCal.platt);
+        output.calibrated_prob_lt30=calP;
+        output.risk_tier=assignRiskTier(calP,readmCal.tier_cutoffs);
+      }
     }
     return output;
   });
-  return {task,model:spec.metadata.models[key],rows:predictions.length,predictions,csv:toCSV(predictions)};
+  const payload={task,model:spec.metadata.models[key],rows:predictions.length,predictions,csv:toCSV(predictions)};
+  if(task==='readmission'&&records.length===1&&firstClean) {
+    const expl=localReadmissionExplanation(firstClean,spec.models[key],buffers[key],readmCal);
+    if(expl!==null)payload.local_explanation=expl;
+  }
+  return payload;
 }
 
 function cluster(spec,record) {

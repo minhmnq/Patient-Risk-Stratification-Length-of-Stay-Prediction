@@ -104,8 +104,22 @@ class DemoService:
             return "Top 20% — Trung bình cao"
         return "Cơ bản (80% còn lại)"
 
+    @staticmethod
+    def _select_los_bounds(conf: dict, pred_val: float) -> tuple[float, float, float]:
+        strata = conf.get("strata") or []
+        for s in strata:
+            max_p = s.get("max_pred")
+            min_p = s.get("min_pred")
+            if min_p is None and max_p is not None and pred_val < float(max_p):
+                return float(s["residual_q10"]), float(s["residual_q90"]), float(s["oof_empirical_coverage"])
+            if min_p is not None and max_p is not None and float(min_p) <= pred_val <= float(max_p):
+                return float(s["residual_q10"]), float(s["residual_q90"]), float(s["oof_empirical_coverage"])
+            if min_p is not None and max_p is None and pred_val > float(min_p):
+                return float(s["residual_q10"]), float(s["residual_q90"]), float(s["oof_empirical_coverage"])
+        return float(conf["residual_q10"]), float(conf["residual_q90"]), float(conf["oof_empirical_coverage"])
+
     def _local_readmission_explanation(self, fitted, features: pd.DataFrame, cal_entry: dict | None) -> dict | None:
-        """Fast single-patient feature impact for <30 readmission (TreeSHAP for CatBoost, perturbation delta for sklearn)."""
+        """Fast single-patient feature impact for <30 readmission (1e-10 parity between Python and JS Web Worker)."""
         if len(features) != 1:
             return None
         feature_labels = {
@@ -132,113 +146,87 @@ class DemoService:
             "admission_source_id": "Nguồn tiếp nhận",
             "metformin": "Điều trị Metformin",
         }
+        ref_items = [
+            ("number_inpatient", 0),
+            ("discharge_disposition_id", "1"),
+            ("time_in_hospital", 4),
+            ("number_emergency", 0),
+            ("number_outpatient", 0),
+            ("number_diagnoses", 7),
+            ("num_medications", 15),
+            ("num_lab_procedures", 43),
+            ("num_procedures", 1),
+            ("age", 6),
+            ("diag_1_group", "Circulatory"),
+            ("diag_2_group", "Circulatory"),
+            ("diag_3_group", "Diabetes"),
+            ("medical_specialty", "Missing"),
+            ("insulin", "No"),
+            ("diabetesMed", "Yes"),
+            ("change", "No"),
+            ("A1Cresult", "None"),
+            ("max_glu_serum", "None"),
+            ("admission_type_id", "1"),
+            ("admission_source_id", "7"),
+        ]
         try:
             classes = list(fitted.classes_)
             if "<30" not in classes:
                 return None
             early_idx = classes.index("<30")
-            est = fitted.named_steps.get("model") if hasattr(fitted, "named_steps") else None
-            prep = fitted.named_steps.get("preprocess") if hasattr(fitted, "named_steps") else None
-
-            # Native exact TreeSHAP if CatBoost model is active
-            if est is not None and prep is not None and type(est).__name__.startswith("CatBoost"):
-                from catboost import Pool
-                X_t = prep.transform(features)
-                feat_names = list(prep.get_feature_names_out())
-                shap_vals = est.get_feature_importance(Pool(X_t), type="ShapValues")[0, early_idx, :-1]
-                grouped: dict[str, float] = {}
-                for fname, val in zip(feat_names, shap_vals):
-                    raw = fname.split("__", 1)[-1]
-                    matched = raw if raw in features.columns else next(
-                        (c for c in sorted(features.columns, key=len, reverse=True) if raw.startswith(c + "_")),
-                        raw,
-                    )
-                    grouped[matched] = grouped.get(matched, 0.0) + float(val)
-                items = sorted(grouped.items(), key=lambda kv: abs(kv[1]), reverse=True)[:6]
-                factors = []
-                for col, imp in items:
-                    if abs(imp) < 1e-4:
-                        continue
-                    raw_val = features.iloc[0][col] if col in features.columns else ""
-                    if col == "age" and pd.notna(raw_val):
-                        a = int(raw_val) * 10
-                        raw_val = f"[{a}-{a+10})"
-                    factors.append({
-                        "feature": col,
-                        "label": feature_labels.get(col, col),
-                        "value": str(json_clean(raw_val)),
-                        "impact": round(float(imp), 4),
-                        "direction": "increase" if imp > 0 else "decrease",
-                    })
-                return {"method": "CatBoost TreeSHAP (log-odds lớp <30)", "unit": "log-odds", "factors": factors}
-
-            # Vectorized single-pass reference perturbation delta for sklearn Pipeline (e.g., RandomForest)
-            ref_values = {
-                "number_inpatient": 0,
-                "discharge_disposition_id": "1",
-                "time_in_hospital": 4,
-                "number_emergency": 0,
-                "number_outpatient": 0,
-                "number_diagnoses": 7,
-                "num_medications": 15,
-                "num_lab_procedures": 43,
-                "num_procedures": 1,
-                "age": 6,
-                "diag_1_group": "Circulatory",
-                "diag_2_group": "Circulatory",
-                "diag_3_group": "Diabetes",
-                "medical_specialty": "Missing",
-                "insulin": "No",
-                "diabetesMed": "Yes",
-                "change": "No",
-                "A1Cresult": "None",
-                "max_glu_serum": "None",
-                "admission_type_id": "1",
-                "admission_source_id": "7",
-            }
-            candidate_cols = [c for c in ref_values if c in features.columns]
-            if not candidate_cols:
+            candidate_items = [(col, ref) for col, ref in ref_items if col in features.columns]
+            if not candidate_items:
                 return None
             base_score = float(fitted.predict_proba(features)[0, early_idx])
             base_prob = float(self._platt_transform(np.array([base_score]), cal_entry["platt"])[0]) if cal_entry else base_score
             rows = []
-            active_cols = []
-            for col in candidate_cols:
+            active_cols: list[tuple[int, str]] = []
+            for order_idx, (col, ref) in enumerate(candidate_items):
                 cur = features.iloc[0][col]
-                ref = ref_values[col]
-                if pd.notna(cur) and str(cur) == str(ref):
+                cur_norm = "Missing" if (pd.isna(cur) or str(cur) == "Missing") else (int(cur) if col == "age" or isinstance(ref, int) else str(cur))
+                if str(cur_norm) == str(ref):
                     continue
                 mod = features.iloc[0].copy()
-                mod[col] = ref
+                mod[col] = np.nan if ref == "Missing" else ref
                 rows.append(mod)
-                active_cols.append(col)
+                active_cols.append((order_idx, col))
+            method_label = (
+                "Độ nhạy cục bộ trên xác suất hiệu chỉnh (so với hồ sơ tham chiếu)"
+                if cal_entry
+                else "Độ nhạy cục bộ trên điểm thô <30"
+            )
             if not rows:
-                return {"method": "Phân tích độ nhạy cục bộ (so với hồ sơ tham chiếu)", "unit": "prob_delta", "factors": []}
+                return {"method": method_label, "unit": "prob_delta", "factors": []}
             pert_df = pd.DataFrame(rows, columns=features.columns)
             pert_scores = fitted.predict_proba(pert_df)[:, early_idx]
             pert_probs = self._platt_transform(pert_scores, cal_entry["platt"]) if cal_entry else pert_scores
-            deltas = [(col, float(base_prob - p_ref)) for col, p_ref in zip(active_cols, pert_probs)]
-            deltas.sort(key=lambda kv: abs(kv[1]), reverse=True)
+            deltas = [
+                (order_idx, col, float(base_prob - float(p_ref)))
+                for (order_idx, col), p_ref in zip(active_cols, pert_probs)
+            ]
+            deltas.sort(key=lambda item: (-abs(item[2]), item[0]))
             factors = []
-            for col, imp in deltas[:6]:
-                if abs(imp) < 1e-4:
+            for _, col, imp in deltas:
+                if abs(imp) < 1e-6:
                     continue
                 raw_val = features.iloc[0][col]
-                if col == "age" and pd.notna(raw_val):
+                if pd.isna(raw_val):
+                    disp_val = "Missing"
+                elif col == "age":
                     a = int(raw_val) * 10
-                    raw_val = f"[{a}-{a+10})"
+                    disp_val = f"[{a}-{a+10})"
+                else:
+                    disp_val = str(json_clean(raw_val))
                 factors.append({
                     "feature": col,
                     "label": feature_labels.get(col, col),
-                    "value": str(json_clean(raw_val)),
-                    "impact": round(float(imp), 4),
+                    "value": disp_val,
+                    "impact": float(imp),
                     "direction": "increase" if imp > 0 else "decrease",
                 })
-            return {
-                "method": "Độ nhạy cục bộ trên xác suất hiệu chỉnh (so với hồ sơ tham chiếu)" if cal_entry else "Độ nhạy cục bộ trên điểm thô <30",
-                "unit": "prob_delta",
-                "factors": factors,
-            }
+                if len(factors) == 6:
+                    break
+            return {"method": method_label, "unit": "prob_delta", "factors": factors}
         except Exception:
             return None
 
@@ -291,9 +279,15 @@ class DemoService:
                 output["predicted_days"] = values
                 conf = self._los_conformal_entry(key)
                 if conf is not None:
-                    output["interval_low_80"] = np.round(np.clip(values + float(conf["residual_q10"]), 1.0, 14.0), 2)
-                    output["interval_high_80"] = np.round(np.clip(values + float(conf["residual_q90"]), 1.0, 14.0), 2)
-                    output["interval_coverage_oof"] = float(conf["oof_empirical_coverage"])
+                    lows, highs, covs = [], [], []
+                    for v in values:
+                        q10, q90, cov = self._select_los_bounds(conf, float(v))
+                        lows.append(float(np.clip(float(v) + q10, 1.0, 14.0)))
+                        highs.append(float(np.clip(float(v) + q90, 1.0, 14.0)))
+                        covs.append(cov)
+                    output["interval_low_80"] = lows
+                    output["interval_high_80"] = highs
+                    output["interval_coverage_oof"] = covs
             else:
                 scores = fitted.predict_proba(features)
                 if not np.isfinite(scores).all() or not np.allclose(scores.sum(axis=1), 1):
@@ -304,7 +298,7 @@ class DemoService:
                 cal_entry = self._readmission_cal_entry()
                 if cal_entry is not None:
                     cal_probs = self._platt_transform(output["score_lt30"].to_numpy(), cal_entry["platt"])
-                    output["calibrated_prob_lt30"] = np.round(cal_probs, 6)
+                    output["calibrated_prob_lt30"] = cal_probs
                     output["risk_tier"] = [self._assign_risk_tier(float(p), cal_entry["tier_cutoffs"]) for p in cal_probs]
                 if len(records) == 1:
                     local_explanation = self._local_readmission_explanation(fitted, features, cal_entry)

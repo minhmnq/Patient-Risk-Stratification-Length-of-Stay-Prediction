@@ -126,7 +126,7 @@ function renderLos(target,result){
   if(p.interval_low_80!==undefined&&p.interval_high_80!==undefined){
     const box=el('div',undefined,'conformal-box');
     const head=el('div',undefined,'conformal-head');
-    head.append(el('strong','Khoảng dự báo Conformal 80%'),el('span',format(p.interval_low_80,1)+' – '+format(p.interval_high_80,1)+' ngày','conformal-range'));
+    head.append(el('strong','Khoảng dự báo Conformal Mondrian 80%'),el('span',format(p.interval_low_80,1)+' – '+format(p.interval_high_80,1)+' ngày','conformal-range'));
     box.appendChild(head);
     const bar=el('div',undefined,'range-bar');
     const pctPos=v=>Math.max(0,Math.min(100,((Number(v)-1)/13)*100));
@@ -137,7 +137,7 @@ function renderLos(target,result){
     bar.append(band,dot);box.appendChild(bar);
     const ticks=el('div',undefined,'range-ticks');ticks.append(el('span','1 ngày'),el('span','7 ngày'),el('span','14 ngày'));box.appendChild(ticks);
     const cov=p.interval_coverage_oof!==undefined?percent(p.interval_coverage_oof):'~80%';
-    box.appendChild(el('small','Khoảng dự báo ước lượng bằng Conformal residuals trên 5-fold development OOF (độ phủ thực nghiệm: '+cov+'). Chú ý: bệnh nhân nằm viện rất dài (8–14 ngày) vẫn khó dự báo sớm tại thời điểm nhập viện.'));
+    box.appendChild(el('small','Khoảng dự báo ước lượng bằng Mondrian Conformal theo tầng dự báo trên 5-fold development OOF (độ phủ thực nghiệm tầng này: '+cov+'). Chú ý: các ca biến chứng phát sinh sau nhập viện vẫn khó dự báo sớm chỉ từ 8 biến ban đầu.'));
     target.appendChild(box);
   }
   target.appendChild(el('p','Dự báo dùng tám biến nhập viện. Số ngày được giữ trong phạm vi 1–14 của bộ dữ liệu.','result-note'));
