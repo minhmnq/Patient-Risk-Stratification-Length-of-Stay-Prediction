@@ -165,65 +165,63 @@ def build_final_report_html(m: dict[str, Any]) -> str:
 <title>Báo cáo Tổng hợp Đồ án — Patient Risk Stratification & Length-of-Stay Prediction</title>
 <style>
 :root{{
-  --bg:#F6F5F1;--paper:#FFFFFF;--subtle:#FAF9F6;--ink:#141618;--muted:#52575C;
-  --line:#E3E1DA;--line-strong:#C4C1B8;--accent:#0E4D45;--accent-tint:#EDF3F1;
-  --alert:#9E2A2B;--amber:#7C4A03;--rail:#151718;--rail-ink:#F2F1EC;--rail-muted:#9EA3A8;--rail-line:#292D30;
-  --font-serif:'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;
-  --font-sans:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
-  --font-mono:'JetBrains Mono','Cascadia Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  --bg:#F8F8F6;--paper:#FFFFFF;--subtle:#F3F3EF;--ink:#18181B;--ink-soft:#3F3F46;--muted:#63636B;
+  --line:#E4E4DF;--accent:#1B4D44;--accent-tint:#EEF4F2;--amber:#854D0E;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif;
+  --font-mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
 }}
 *{{box-sizing:border-box}}
 html{{-webkit-text-size-adjust:100%;scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){{html{{scroll-behavior:auto}}}}
-body{{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 var(--font-sans)}}
-.layout{{display:grid;grid-template-columns:260px 1fr;min-height:100vh}}
-.toc{{position:sticky;top:0;height:100vh;overflow:auto;background:var(--rail);color:var(--rail-ink);padding:28px 18px 22px;border-right:1px solid var(--rail-line);display:flex;flex-direction:column}}
-.toc h2{{font:600 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.12em;color:var(--rail-muted);margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--rail-line);border-top:0}}
-.toc a{{display:block;color:#C9CCCF;text-decoration:none;padding:8px 10px;border-radius:4px;font-size:13px;margin-bottom:2px}}
-.toc a:hover,.toc a:focus-visible{{background:#202426;color:#fff}}
-.print-btn{{width:100%;margin-top:auto;padding:11px 12px;border-radius:4px;border:1px solid #3C5954;background:var(--accent);color:#fff;font:600 13.5px/1.2 var(--font-sans);cursor:pointer;min-height:44px}}
-.print-btn:hover{{background:#093630}}
+body{{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.62 var(--font);-webkit-font-smoothing:antialiased}}
+.layout{{display:grid;grid-template-columns:248px 1fr;max-width:1360px;margin:0 auto;min-height:100vh}}
+.toc{{position:sticky;top:0;height:100vh;overflow:auto;background:var(--bg);padding:32px 18px 24px 24px;border-right:1px solid var(--line);display:flex;flex-direction:column}}
+.toc h2{{font-size:13px;font-weight:650;color:var(--ink);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line)}}
+.toc a{{display:block;color:var(--ink-soft);text-decoration:none;padding:7px 10px;border-radius:6px;font-size:13.5px;margin-bottom:2px}}
+.toc a:hover,.toc a:focus-visible{{background:var(--paper);color:var(--accent)}}
+.print-btn{{width:100%;margin-top:auto;padding:11px 12px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;font:600 13.5px/1.2 var(--font);cursor:pointer;min-height:44px}}
+.print-btn:hover{{background:#133831}}
 .mobile-bar{{display:none}}
-.content{{padding:38px clamp(20px,4vw,60px) 64px;max-width:1180px;min-width:0}}
-.hero{{background:var(--paper);border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:4px;padding:30px 34px;margin-bottom:22px}}
-.hero .eyebrow{{font:600 11px/1.3 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}}
-.hero h1{{font:600 clamp(26px,3vw,35px)/1.2 var(--font-serif);letter-spacing:-.015em;margin:10px 0 12px;color:var(--ink)}}
+.content{{padding:32px clamp(20px,4vw,52px) 64px;max-width:1060px;min-width:0}}
+.hero{{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:28px 32px;margin-bottom:20px}}
+.hero .eyebrow{{font-size:13px;font-weight:600;color:var(--accent)}}
+.hero h1{{font-size:clamp(24px,2.8vw,32px);font-weight:700;line-height:1.25;letter-spacing:-.018em;margin:8px 0 10px;color:var(--ink)}}
 .hero p{{margin:0;color:var(--muted);max-width:860px;font-size:15px}}
-.kpi-strip{{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 26px}}
+.kpi-strip{{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 24px}}
 .kpi{{background:var(--paper);padding:18px 20px}}
-.kpi .val{{font:600 28px/1.15 var(--font-serif);color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}}
-.kpi .lbl{{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}}
-section{{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:26px 30px;margin-bottom:20px}}
-h2{{margin:0 0 14px;font:600 21px/1.3 var(--font-serif);color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:10px;letter-spacing:-.01em}}
-h3{{margin:22px 0 10px;font:600 12.5px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}}
-h4{{margin:0 0 6px;font:600 15px/1.35 var(--font-serif);color:var(--ink)}}
-.callout{{background:var(--subtle);border-left:3px solid var(--accent);padding:12px 16px;margin:14px 0;font-size:14px}}
-.warn{{background:#FAF6EE;border-left:3px solid var(--amber);padding:12px 16px;margin:14px 0;font-size:14px}}
-.tbl-wrap{{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);margin:14px 0}}
-table{{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}}
-th,td{{padding:8px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}}
-th{{background:var(--subtle);font:600 11px/1.3 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}
+.kpi .val{{font-size:26px;font-weight:700;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.015em}}
+.kpi .lbl{{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.45}}
+section{{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:26px 30px;margin-bottom:20px}}
+h2{{margin:0 0 14px;font-size:20px;font-weight:650;line-height:1.32;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:10px;letter-spacing:-.01em}}
+h3{{margin:22px 0 10px;font-size:15.5px;font-weight:650;color:var(--ink)}}
+h4{{margin:0 0 6px;font-size:15px;font-weight:650;color:var(--ink)}}
+.callout{{background:var(--accent-tint);border-left:3px solid var(--accent);border-radius:0 6px 6px 0;padding:12px 16px;margin:14px 0;font-size:14.5px}}
+.warn{{background:#FEFCE8;border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:12px 16px;margin:14px 0;font-size:14.5px}}
+.tbl-wrap{{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:6px;margin:14px 0}}
+table{{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}}
+th,td{{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}}
+th{{background:var(--subtle);font-weight:600;color:var(--ink-soft)}}
 tr:last-child td{{border-bottom:0}}
 .fig-grid{{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}}
-figure{{margin:14px 0;border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--subtle);break-inside:avoid}}
-figure img{{max-width:100%;height:auto;display:block;margin:0 auto}}
-figcaption{{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}}
+figure{{margin:14px 0;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--subtle);break-inside:avoid}}
+figure img{{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px}}
+figcaption{{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}}
 .case-grid{{display:grid;grid-template-columns:1fr;gap:14px;margin-top:12px}}
-.case-card{{border:1px solid var(--line);border-left:3px solid var(--ink);padding:14px 16px;background:var(--subtle);break-inside:avoid}}
-.case-card .meta{{margin:0 0 8px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}}
-code{{font-family:var(--font-mono);background:var(--subtle);border:1px solid var(--line);padding:1px 5px;border-radius:3px;font-size:12px}}
+.case-card{{border:1px solid var(--line);border-radius:6px;padding:14px 16px;background:var(--subtle);break-inside:avoid}}
+.case-card .meta{{margin:0 0 8px;font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}}
+code{{font-family:var(--font-mono);background:var(--subtle);padding:1px 5px;border-radius:4px;font-size:12.5px}}
 ul{{margin:8px 0 12px;padding-left:20px}}
 li{{margin:6px 0}}
 @media(max-width:960px){{
   .layout{{grid-template-columns:1fr}}
   .toc{{display:none}}
-  .mobile-bar{{display:block;position:sticky;top:0;z-index:30;background:var(--rail);color:var(--rail-ink);border-bottom:1px solid var(--rail-line);padding:10px 16px}}
+  .mobile-bar{{display:block;position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);padding:10px 16px}}
   .mobile-bar-head{{display:flex;justify-content:space-between;align-items:center;gap:10px}}
-  .mobile-bar summary{{cursor:pointer;font:600 13px/1.2 var(--font-mono);letter-spacing:.04em;list-style:none;padding:6px 0}}
+  .mobile-bar summary{{cursor:pointer;font-size:14px;font-weight:600;color:var(--ink);list-style:none;padding:6px 0}}
   .mobile-bar summary::-webkit-details-marker{{display:none}}
-  .mobile-toc-links{{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px 0 4px;border-top:1px solid var(--rail-line);margin-top:8px}}
-  .mobile-toc-links a{{color:#D0D4D8;text-decoration:none;font-size:12.5px;padding:7px 8px;border-radius:3px}}
-  .mobile-print{{padding:7px 11px;border-radius:3px;border:1px solid #3C5954;background:var(--accent);color:#fff;font:600 12px/1 var(--font-mono);cursor:pointer}}
+  .mobile-toc-links{{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px 0 4px;border-top:1px solid var(--line);margin-top:8px}}
+  .mobile-toc-links a{{color:var(--ink-soft);text-decoration:none;font-size:13px;padding:7px 8px;border-radius:5px}}
+  .mobile-print{{padding:7px 12px;border-radius:5px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:13px;font-weight:600;cursor:pointer}}
   .content{{padding:20px 14px 48px}}
   .hero{{padding:22px 18px}}
   section{{padding:20px 16px}}
@@ -238,7 +236,7 @@ li{{margin:6px 0}}
   @page{{size:A4 portrait;margin:12mm}}
   body{{background:#fff;font-size:11pt}}
   .toc,.mobile-bar,.print-btn{{display:none!important}}
-  .layout{{display:block}}
+  .layout{{display:block;max-width:100%}}
   .content{{padding:0;max-width:100%}}
   section,.hero,.kpi{{break-inside:avoid-page}}
   .kpi-strip{{grid-template-columns:repeat(4,1fr)}}
@@ -252,36 +250,36 @@ li{{margin:6px 0}}
 <div class="mobile-bar">
   <div class="mobile-bar-head">
     <details id="m-toc">
-      <summary>☰ MỤC LỤC BÁO CÁO (10 CHƯƠNG)</summary>
+      <summary>Mục lục báo cáo (10 phần) ▾</summary>
       <div class="mobile-toc-links" onclick="document.getElementById('m-toc').open=false">
-        <a href="#s1">1. Tóm tắt Điều hành</a>
-        <a href="#s2">2. Dữ liệu & Chống Rò rỉ</a>
-        <a href="#s3">3. Phân cụm & Ablation</a>
-        <a href="#s4">4. Luật Chẩn đoán</a>
-        <a href="#s5">5. So sánh Mô hình</a>
-        <a href="#s6">6. Tối ưu Đa GPU</a>
-        <a href="#s7">7. Hiệu chỉnh & DCA</a>
-        <a href="#s8">8. Công bằng Phân nhóm</a>
-        <a href="#s9">9. Conformal & SHAP</a>
-        <a href="#s10">10. Web Demo & CI</a>
+        <a href="#s1">1. Tóm tắt tổng quan</a>
+        <a href="#s2">2. Dữ liệu & chống rò rỉ</a>
+        <a href="#s3">3. Phân cụm hồ sơ</a>
+        <a href="#s4">4. Luật bệnh đi kèm</a>
+        <a href="#s5">5. So sánh các mô hình</a>
+        <a href="#s6">6. Tối ưu phần cứng GPU</a>
+        <a href="#s7">7. Hiệu chỉnh & ngưỡng chăm sóc</a>
+        <a href="#s8">8. Công bằng giữa các nhóm</a>
+        <a href="#s9">9. Khoảng dự báo & giải thích</a>
+        <a href="#s10">10. Ứng dụng web & giới hạn</a>
       </div>
     </details>
-    <button class="mobile-print" type="button" onclick="window.print()">IN PDF</button>
+    <button class="mobile-print" type="button" onclick="window.print()">In / Xuất PDF</button>
   </div>
 </div>
 <div class="layout">
   <aside class="toc">
-    <h2>Mục lục Báo cáo</h2>
-    <a href="#s1">01 · Tóm tắt Điều hành</a>
-    <a href="#s2">02 · Dữ liệu & Chống Rò rỉ</a>
-    <a href="#s3">03 · Phân cụm & Ablation 5.4</a>
-    <a href="#s4">04 · Luật Chẩn đoán & Jaccard</a>
-    <a href="#s5">05 · So sánh Mô hình 5-Fold</a>
-    <a href="#s6">06 · Tối ưu Hóa Đa GPU</a>
-    <a href="#s7">07 · Hiệu chỉnh & Decision Curve</a>
-    <a href="#s8">08 · Công bằng Phân nhóm</a>
-    <a href="#s9">09 · Conformal LOS & TreeSHAP</a>
-    <a href="#s10">10 · Web Demo, CI & Giới hạn</a>
+    <h2>Mục lục báo cáo</h2>
+    <a href="#s1">1. Tóm tắt tổng quan</a>
+    <a href="#s2">2. Dữ liệu & chống rò rỉ</a>
+    <a href="#s3">3. Phân cụm hồ sơ nhập viện</a>
+    <a href="#s4">4. Luật chẩn đoán đi kèm</a>
+    <a href="#s5">5. So sánh các mô hình 5-fold</a>
+    <a href="#s6">6. Tối ưu hóa đa GPU</a>
+    <a href="#s7">7. Hiệu chỉnh & ngưỡng can thiệp</a>
+    <a href="#s8">8. Công bằng theo nhóm bệnh nhân</a>
+    <a href="#s9">9. Khoảng dự báo LOS & TreeSHAP</a>
+    <a href="#s10">10. Web demo, CI & giới hạn</a>
     <button class="print-btn" onclick="window.print()">In / Lưu thành PDF (A4)</button>
   </aside>
   <main class="content">
