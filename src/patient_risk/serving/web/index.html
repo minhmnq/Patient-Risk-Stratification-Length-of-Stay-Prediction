@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Dự báo thời gian nằm viện &amp; nguy cơ tái nhập viện</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231b4d44'/%3E%3Cpath stroke='white' stroke-width='3' d='M6 18v-8m6 8V5m6 13v-5'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
 </head>
 <body>
@@ -13,6 +14,10 @@
       <div class="site-subtitle">Công cụ minh họa nghiên cứu trên 101.766 bệnh án nội trú đái tháo đường · <span id="connection" role="status">Đang kết nối mô hình…</span></div>
     </div>
     <div class="doc-links">
+      <button type="button" id="open-lab" aria-controls="model-lab" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m5 7H3"/></svg>
+        Model Lab
+      </button>
       <a class="doc-link" id="link-final-report" href="/final-report" target="_blank" rel="noopener" hidden>Báo cáo tổng hợp</a>
       <a class="doc-link" id="link-slides" href="/slides" target="_blank" rel="noopener" hidden>Slide trình bày</a>
       <a class="doc-link" href="/report" target="_blank" rel="noopener">Số liệu gốc</a>
@@ -30,7 +35,7 @@
   </nav>
 </header>
 
-<main class="container">
+<main class="container" id="application">
   <div class="page-intro">
     <h1 id="page-title">Ước tính số ngày nằm viện ngay khi tiếp nhận</h1>
     <p id="page-description">Dựa trên 8 thông tin hành chính và tiền sử khám chữa bệnh sẵn có lúc người bệnh mới làm thủ tục nhập viện.</p>
@@ -200,5 +205,21 @@
   <footer class="site-footer">
     Công cụ minh họa kết quả nghiên cứu khoa học trên bộ dữ liệu công khai UCI (130 bệnh viện Hoa Kỳ, giai đoạn 1999–2008). Vui lòng chỉ nhập thông tin giả định khi dùng thử; các ước tính thống kê không thay thế thăm khám và chỉ định của bác sĩ. Hồ sơ được xử lý cục bộ trên máy chủ demo và không lưu trữ.
   </footer>
+</main>
+<main class="container" id="model-lab" aria-label="Model Lab" hidden>
+  <aside class="lab-sidebar">
+    <div class="lab-brand">
+      <div class="site-title">Model Lab</div>
+      <button type="button" id="close-lab" class="doc-link">← Quay lại ứng dụng</button>
+    </div>
+    <nav id="lab-nav" aria-label="Các mục Model Lab"></nav>
+  </aside>
+  <section class="lab-view" aria-labelledby="lab-title">
+    <div class="page-intro">
+      <h1 id="lab-title" tabindex="-1"></h1>
+      <p id="lab-description"></p>
+    </div>
+    <div id="lab-content" class="overview-stack"></div>
+  </section>
 </main>
 </body></html>

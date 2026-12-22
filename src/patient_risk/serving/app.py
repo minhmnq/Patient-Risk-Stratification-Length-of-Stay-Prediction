@@ -18,6 +18,7 @@ from threadpoolctl import threadpool_limits
 
 from patient_risk.data import ADMISSION, DRUGS, diagnosis_group
 from patient_risk.io import digest, read_json
+from patient_risk.serving.explorer import explorer_stats
 from patient_risk.serving.predict import DISCHARGE_RAW, model_location, validate_input
 
 MAX_ROWS = 1000
@@ -74,7 +75,7 @@ class DemoService:
             return None
         deliv = root / "reports" / "delivery" / self.base_run
         ext = root / "reports" / "extensions" / "colab_ultra"
-        stats: dict = {}
+        stats: dict = {"explorer": explorer_stats(root, self.base_run)}
         try:
             cf_path = deliv / "cohort_flow.csv"
             if cf_path.is_file():
@@ -445,10 +446,10 @@ class DemoHTTPServer(ThreadingHTTPServer):
     daemon_threads = True
 
 
-def make_handler(service):
+def make_handler(service, lab_models=None, base_handler=BaseHTTPRequestHandler):
     assets = Path(__file__).with_name("web")
 
-    class Handler(BaseHTTPRequestHandler):
+    class Handler(base_handler):
         def log_message(self, format, *args):
             # Route/status only; never log patient form contents.
             print(f"{self.address_string()} {format % args}", flush=True)
@@ -467,6 +468,8 @@ def make_handler(service):
                             "application/json; charset=utf-8")
 
         def do_GET(self):
+            if service is None:
+                return super().do_GET()
             parsed = urlsplit(self.path)
             if parsed.path in {"/", "/index.html", "/styles.css", "/app.js"}:
                 name = "index.html" if parsed.path == "/" else parsed.path.lstrip("/")
@@ -476,7 +479,10 @@ def make_handler(service):
             if parsed.path == "/api/health":
                 return self.send_json(200, {"ready": True, "base_run": service.base_run, "models_loaded": list(service.models)})
             if parsed.path == "/api/metadata":
-                return self.send_json(200, service.metadata())
+                metadata = service.metadata()
+                if lab_models is not None:
+                    metadata["lab_live"] = True
+                return self.send_json(200, metadata)
             if parsed.path == "/api/template":
                 task = parse_qs(parsed.query).get("task", ["los"])[0]
                 if task not in service.examples:
@@ -518,7 +524,14 @@ def make_handler(service):
                 if not isinstance(body, dict):
                     raise ValueError("Yêu cầu phải là một đối tượng JSON.")
                 route = urlsplit(self.path).path
-                if route == "/api/predict":
+                if route == "/api/lab/case" and lab_models is not None:
+                    result = lab_models.case(body.get("index"))
+                elif route == "/api/lab" and lab_models is not None:
+                    result = lab_models.run(body.get("task"), body.get("records"),
+                                            body.get("explain") is True, body.get("view"))
+                elif service is None:
+                    return self.send_json(404, {"error": "Chức năng không tồn tại."})
+                elif route == "/api/predict":
                     result = service.predict(body.get("task"), [body.get("record")], body.get("model", "extension"))
                 elif route == "/api/batch":
                     result = service.batch(body.get("task"), body.get("csv"), body.get("model", "extension"))
@@ -552,7 +565,13 @@ def main():
     if args.experiment:
         from patient_risk.serving.promoted import apply_promoted_models
         apply_promoted_models(service, root, args.experiment)
-    server = DemoHTTPServer(("127.0.0.1", args.port), make_handler(service))
+    lab_models = None
+    if args.experiment and not args.public_origin_file and (root / "artifacts/model_lab/WEIGHTS_INDEX.json").is_file():
+        from patient_risk.serving.lab import LabModels
+        candidate = LabModels(root)
+        if candidate.matches_web(service.model_metadata):
+            lab_models = candidate
+    server = DemoHTTPServer(("127.0.0.1", args.port), make_handler(service, lab_models))
     server.public_origin_file = args.public_origin_file.resolve() if args.public_origin_file else None
     print(f"Patient Risk demo ready: http://127.0.0.1:{server.server_port}", flush=True)
     print("Keep this window open. Press Ctrl+C to stop. No model retraining is performed.", flush=True)
