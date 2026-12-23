@@ -22,15 +22,6 @@ class LabModels:
         self.index = read_json(root / "artifacts/model_lab/WEIGHTS_INDEX.json")
         self.cache = {}
         self.lock = threading.Lock()
-        self.records = None
-
-    def case(self, index):
-        if self.records is None:
-            self.records = read_json(self.root / "artifacts/model_lab/private/trace_records.json")
-        if type(index) is not int or not 0 <= index < len(self.records):
-            raise ValueError("Lượt khám không hợp lệ.")
-        record = self.records[index]
-        return {field: record[field] for field in DISCHARGE_RAW}
 
     def matches_web(self, models):
         site = self.index["site/metadata"]

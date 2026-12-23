@@ -864,23 +864,7 @@ tr.row-highlight td {
 #model-lab .page-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; max-width: none; }
 #lab-title { margin: 0; }
 #lab-description { flex-basis: 100%; margin: 0; }
-#lab-description:empty, .trace-bar:empty { display: none; }
-.trace-bar { margin-left: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.trace-bar[aria-busy=true] { opacity: .6; }
-.trace-bar strong { font-size: 13px; color: var(--primary); margin-right: 5px; }
-.trace-bar .lab-switch button { padding-inline: 10px; }
-.trace-bar .lab-switch button[aria-pressed=true] { color: white; background: var(--primary); }
-.trace-bar .sample-button:only-child { background: var(--primary-soft); color: var(--primary); }
-@media (max-width: 1160px) {
-  .trace-bar:not(:has(:only-child)) { width: 100%; }
-  .trace-bar .lab-switch { flex: 1; }
-}
-@media (max-width: 620px) {
-  .trace-bar { margin-left: 0; }
-  .trace-bar strong { margin-right: auto; }
-  .trace-bar .lab-switch { order: 1; flex-basis: 100%; }
-  .trace-bar .lab-switch button { padding-inline: 3px; }
-}
+#lab-description:empty { display: none; }
 #lab-content .stat-tile strong { color: var(--primary); font-size: 27px; }
 #lab-content .context-grid-2 { align-items: stretch; }
 #lab-content .hbar-list { gap: 16px; }
@@ -1069,7 +1053,6 @@ tr.row-highlight td {
 .wide-evidence { grid-column: 1 / -1; }
 .wide-evidence > .lab-switch { max-width: 620px; margin: 0 auto 8px; }
 .cluster-description > small { margin: 0 0 4px; }
-.cluster-tags b { color: var(--teal); font-size: 11px; }
 .mini-evidence .lab-plot { max-width: 650px; }
 .flow-titles { display: grid; grid-template-columns: 20% 60% 20%; text-align: center; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
 .flow-titles small { margin: 0; font-size: 11px; }
@@ -1304,7 +1287,6 @@ button.rule-cols[aria-pressed="true"] { box-shadow: inset 3px 0 var(--teal); }
 .duel-score { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; font-size: 12px; width: 100%; color: var(--ink-soft); }
 .duel-score > span { flex: 1; height: 6px; border-radius: 4px; background: linear-gradient(to right, var(--teal) var(--score), var(--border) var(--score)); }
 .case-miss + .duel-score > span { background: linear-gradient(to right, var(--amber) var(--score), var(--border) var(--score)); }
-.follow-case { margin-top: 8px; }
 .duel-card .case-model { grid-column: 1 / -1; }
 .case-model { font-weight: 600; overflow-wrap: anywhere; }
 .case-model b { display: inline-block; font-size: 10px; color: white; background: var(--primary); padding: 2px 6px; border-radius: 5px; margin-left: 6px; }

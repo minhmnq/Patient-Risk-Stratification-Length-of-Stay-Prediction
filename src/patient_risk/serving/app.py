@@ -524,9 +524,7 @@ def make_handler(service, lab_models=None, base_handler=BaseHTTPRequestHandler):
                 if not isinstance(body, dict):
                     raise ValueError("Yêu cầu phải là một đối tượng JSON.")
                 route = urlsplit(self.path).path
-                if route == "/api/lab/case" and lab_models is not None:
-                    result = lab_models.case(body.get("index"))
-                elif route == "/api/lab" and lab_models is not None:
+                if route == "/api/lab" and lab_models is not None:
                     result = lab_models.run(body.get("task"), body.get("records"),
                                             body.get("explain") is True, body.get("view"))
                 elif service is None:

@@ -7,7 +7,7 @@ import pytest
 
 from patient_risk.io import read_json
 from patient_risk.serving.lab import LabModels
-from patient_risk.serving.predict import ADMISSION, DISCHARGE_RAW, validate_input
+from patient_risk.serving.predict import validate_input
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,30 +39,24 @@ def test_lab_matches_published_models(models):
     assert not models.matches_web({**published, "readmission": {}})
 
 
-def test_paired_development_cases(models):
-    lab = ROOT / "artifacts/model_lab"
-    if not (lab / "private/trace_records.json").is_file():
-        pytest.skip("Run build_lab_evaluation.py to prepare paired cases")
-    report = read_json(lab / "cases_fd45891cfdd2.json")
-    pairs = report["pairs"]
-    assert pairs
-    for invalid in (-1, len(pairs), True, None):
-        with pytest.raises(ValueError):
-            models.case(invalid)
-    for index, pair in enumerate(pairs):
-        record = models.case(index)
-        assert set(record) == set(DISCHARGE_RAW)
-        assert int(record["time_in_hospital"]) == report["los"]["cases"][pair["los"]]["actual"]
-        for task, position in pair.items():
-            case = report[task]["cases"][position]
-            assert case["trace"] == index
-            assert case["age"] == record["age"]
-            assert case["admission"] == int(record["admission_type_id"])
-            if task == "readmission":
-                assert len(case["scores"]) == len(case["predictions"])
-                assert all(0 <= score <= 1 for score in case["scores"])
-    frame = pd.DataFrame(models.records)
-    assert list(validate_input(frame[ADMISSION], "los")) == list(ADMISSION)
+def test_development_cases():
+    path = ROOT / "artifacts/model_lab/cases_fd45891cfdd2.json"
+    if not path.is_file():
+        pytest.skip("Run build_lab_evaluation.py to prepare OOF examples")
+    report = read_json(path)
+    for task in ("readmission", "los"):
+        data = report[task]
+        assert data["web"] in data["models"]
+        for indices in data["pools"].values():
+            for index in indices:
+                case = data["cases"][index]
+                assert not {"encounter_id", "patient_nbr"}.intersection(case)
+                assert len(case["predictions"]) == len(data["models"])
+                if task == "readmission":
+                    assert len(case["scores"]) == len(case["predictions"])
+                    assert all(0 <= score <= 1 for score in case["scores"])
+                else:
+                    assert 1 <= case["actual"] <= 14
 
 
 @pytest.mark.parametrize("task,filename", [("los", "admission.csv"), ("readmission", "discharge.csv")])

@@ -1675,10 +1675,10 @@ function shortAdmission(value) {
     .replace('Trung tâm chấn thương', 'Chấn thương');
 }
 
-function clusterCards(panel, rows, total, highlight, selected) {
+function clusterCards(panel, rows, total, highlight) {
   const cards = el('div', undefined, 'cluster-cards');
   const description = el('div', undefined, 'cluster-description');
-  let pinned = rows.find(r => r.cluster === selected) || rows[0];
+  let pinned = rows[0];
   const markers = [];
   const fields = ['gender', 'admission_type_id', 'age', 'admission_source_id', 'race'];
   function modeLabel(row, field) {
@@ -1717,7 +1717,6 @@ function clusterCards(panel, rows, total, highlight, selected) {
       tag.title = modeLabel(row, field);
       tags.appendChild(tag);
     }
-    if (row.cluster === selected) tags.appendChild(el('b', 'Ca đang theo dấu'));
     card.appendChild(tags);
     const pin = () => { choose(row.cluster); highlight(row.cluster, true); };
     const preview = () => show(row);
@@ -1748,7 +1747,7 @@ function labSwitch(entries, selected, choose) {
   return group;
 }
 
-function clusterFlow(content, flows, usesGender, selectCluster, traced) {
+function clusterFlow(content, flows, usesGender, selectCluster) {
   const admissionCounts = new Map();
   for (const [, code, , n] of flows) admissionCounts.set(code, (admissionCounts.get(code) || 0) + n);
   const main = [...admissionCounts.keys()].sort((a, b) => admissionCounts.get(b) - admissionCounts.get(a)).slice(0, 3);
@@ -1854,11 +1853,10 @@ function clusterFlow(content, flows, usesGender, selectCluster, traced) {
     const d = `M${x},${a} C${l},${a} ${l},${b} ${m},${b} S${r},${c} ${z},${c}
       v${h} C${r},${c+h} ${r},${b+h} ${m},${b+h} S${l},${a+h} ${x},${a+h} Z`;
     const path = svgEl('path', { d, class: 'flow-link', fill: colors[row.values[0]] || 'var(--amber)' });
-    row.item = bind(path, row.values.map(name).join(' → '), [row], row.values[2], true);
+    bind(path, row.values.map(name).join(' → '), [row], row.values[2], true);
     svg.appendChild(path);
   }
   content.append(titles, board, footer);
-  if (traced) pinned = grouped.get(category(traced.gender, traced.admission_type_id, traced.cluster).join('/'))?.item;
   show(pinned);
   return id => { pinned = clusters.get(id); show(pinned); };
 }
@@ -1891,7 +1889,7 @@ function clusterRates(content, rows) {
     format(sum('eligible_encounters'), 0) + ' lượt đủ điều kiện'));
 }
 
-function clusterEvidence(panel, score, current, state, mainK, reset, selectCluster, traced) {
+function clusterEvidence(panel, score, current, state, mainK, reset, selectCluster) {
   const content = el('div', undefined, 'mini-evidence');
   let active, selectFlow;
   function highlight(id, pin) {
@@ -1907,7 +1905,7 @@ function clusterEvidence(panel, score, current, state, mainK, reset, selectClust
     content.replaceChildren();
     selectFlow = null;
     if (state.view === 'flow') {
-      if (score.profile?.flows?.length) selectFlow = clusterFlow(content, score.profile.flows, current.fields.includes('gender'), selectCluster, traced);
+      if (score.profile?.flows?.length) selectFlow = clusterFlow(content, score.profile.flows, current.fields.includes('gender'), selectCluster);
       else content.appendChild(el('p', 'Chưa có bảng đếm dòng chảy cho cấu hình này.', 'helper'));
     } else if (state.view === 'nmi' && Object.keys(score.nmi || {}).length) {
       const fields = { gender: 'Giới tính', race: 'Chủng tộc', admission_type_id: 'Hình thức vào viện', admission_source_id: 'Nguồn tiếp nhận' };
@@ -1972,9 +1970,7 @@ function renderClusteringLab(target) {
       : current.fallback ? 'Không K nào đạt cả hai tiêu chí · Chọn dự phòng K = ' + current.selected + ' theo Silhouette.'
       : score.k === current.selected ? 'Silhouette cao nhất trong các K có ' + criteria
       : (meetsClusterCriteria(score, config) ? 'Đạt' : 'Không đạt đủ') + ' hai tiêu chí · K được chọn = ' + current.selected;
-    document.getElementById('lab-description').textContent = trace && variant.value === 'log1p' && score.k === mainK
-      ? traceTitle() + ' → Cụm ' + trace.cluster + ' · ' + humanFeatureValue('age', trace.admission.age) + ' · ' + shortAdmission(trace.admission.admission_type_id)
-      : 'K = ' + score.k + ' · ' + conclusion;
+    document.getElementById('lab-description').textContent = 'K = ' + score.k + ' · ' + conclusion;
     const legend = labLegend(ablation ? [['Đầy đủ · log1p', 'var(--blue)'], ['Bỏ biến', 'var(--teal)']]
       : [['Silhouette', 'var(--amber)'], ['ARI', 'var(--teal)']]);
     legend.appendChild(el('span', 'Ngưỡng ARI ' + formatFixed(threshold, 2), 'dash-key'));
@@ -1985,17 +1981,14 @@ function renderClusteringLab(target) {
         ['Cụm nhỏ nhất', percent(score.min_cluster_fraction, 2)], ['Mẫu đánh giá', format(evaluation, 0)]]));
     const comparison = variant.value === 'log1p' ? 'Gốc' : 'log1p';
     if (paired || ablation) main.appendChild(el('small', paired ? 'Nét đứt · ' + comparison : 'Chỉ đo K = ' + score.k));
-    const deployed = variant.value === 'log1p' && score.k === mainK;
-    const tracked = trace && deployed ? { ...trace.admission, cluster: trace.cluster } : null;
     const panel = labSheet('Hồ sơ cụm', 'Phát triển · ' + countLabel(total) + ' lượt');
-    if (trace && !deployed) panel.appendChild(caseButton('Về cụm của ca · log1p K = ' + mainK, () => changeVariant('log1p', mainK)));
     const evidence = labSheet();
     evidence.classList.add('wide-evidence');
     let choose;
     const highlight = clusterEvidence(evidence, score, current, state, mainK, () => changeVariant('log1p', mainK),
-      id => choose?.(id), tracked);
+      id => choose?.(id));
     if (rows?.length === score.k && rows.reduce((n, r) => n + r.encounters, 0) === total) {
-      choose = clusterCards(panel, rows, total, highlight, tracked?.cluster);
+      choose = clusterCards(panel, rows, total, highlight);
     } else {
       panel.appendChild(el('p', 'Chưa có hồ sơ đã xác minh cho K này.', 'helper'));
     }
@@ -2003,7 +1996,7 @@ function renderClusteringLab(target) {
       'K-Medoids · Khoảng cách Gower · ' + current.fields.length + ' thuộc tính lúc nhập viện. Log1p biến đổi số lần ngoại trú, cấp cứu và nội trú. Gốc giữ nguyên số đếm.',
       'Silhouette đo độ tách biệt. ARI đo độ ổn định giữa các cặp của ' + (current.seeds || config.seeds).length + ' seed (' + (current.seeds || config.seeds).join(', ') + ') trên cùng mẫu phát triển. Độ lệch chuẩn Silhouette của K đang xem là ' + formatFixed(score.silhouette_std, 4) + '.',
       'Chọn Silhouette cao nhất trong các K có ' + criteria + '. Nếu không có K đạt, chọn theo Silhouette. Các biến thể bỏ biến chỉ đo ở K đã chọn của log1p.',
-      'Dòng chảy dùng lượt phát triển. Khác gồm các hình thức ngoài ba nhóm đông nhất, hoặc giới tính chưa xác định. Theo dấu dùng cấu hình web log1p và chỉ dùng biến nhập viện.',
+      'Dòng chảy dùng lượt phát triển. Khác gồm các hình thức ngoài ba nhóm đông nhất, hoặc giới tính chưa xác định.',
       'Tái nhập <30 ngày tính trên các lượt đủ điều kiện sau khi loại ' + (labData.excluded_discharges?.length || '') +
         ' mã ra viện do tử vong hoặc chăm sóc cuối đời. KTC 95% lấy từ báo cáo bootstrap.',
       'Thẻ cụm hiển thị số lượt, tỷ trọng, các giá trị phổ biến nhất và số lần sử dụng dịch vụ trung bình. Một bệnh nhân có thể thuộc nhiều cụm qua các lượt khác nhau. Nhãn bắt đầu từ 0 và không xếp hạng rủi ro.',
@@ -2487,12 +2480,11 @@ function caseButton(text, action, cls = 'secondary sample-button') {
   return button;
 }
 
-function caseProfile(sample, cls, admission) {
+function caseProfile(sample, cls) {
   const card = el('div', undefined, 'case-profile');
   const facts = el('div');
-  const prior = ['number_inpatient', 'number_emergency', 'number_outpatient'];
   const history = ['nội trú', 'cấp cứu', 'ngoại trú'].map((label, i) =>
-    (admission?.[prior[i]] ?? (sample.history[i] === 2 ? '2+' : sample.history[i])) + ' ' + label);
+    (sample.history[i] === 2 ? '2+' : sample.history[i]) + ' ' + label);
   facts.append(el('strong', humanFeatureValue('age', sample.age) + ' · ' + shortAdmission(sample.admission)),
     el('small', '12 tháng trước · ' + history.join(' · ')));
   const answer = el('div', undefined, 'case-answer');
@@ -2635,15 +2627,13 @@ function renderEvaluationLab(target) {
   const controls = labControls('lab-evaluation');
   const grid = el('div', undefined, 'lab-dashboard demo-grid');
   target.append(controls, grid);
-  const tasks = labTasks;
   function start(task) {
     const data = report[task], cls = task === 'readmission';
-    if (trace) scenarios.task = task;
-    let focus = data.web, pool = trace ? 'trace' : cls ? 'split' : 'long', cursor = 0;
+    let focus = data.web, pool = cls ? 'split' : 'long', cursor = 0;
     const state = { step: Math.floor(data.curve?.length / 2) || 0 };
     const filters = cls ? [['split', 'Bất đồng'], ['miss', 'Web bỏ sót <30'], ['correct', 'Cùng đúng']]
       : [['close', 'Đoán sát nhất'], ['far', 'Sai xa nhất'], ['long', '8–14 ngày'], ['split', 'Lệch nhau nhất']];
-    const taskSwitch = labSwitch(tasks, task, start);
+    const taskSwitch = labSwitch(labTasks, task, start);
     grid.classList.toggle('los-mode', !cls);
     const keyFor = key => key === 'close' || key === 'far' ? key + ':' + focus : key;
     function choose(key) {
@@ -2664,39 +2654,24 @@ function renderEvaluationLab(target) {
       draw();
     }
     function draw() {
-      const pinned = pool === 'trace';
       const indices = data.pools[pool];
-      const sample = pinned ? traceSample(task) : data.cases[indices[cursor]];
+      const sample = data.cases[indices[cursor]];
       const [mode, i, j] = pool.split(':');
       const label = filters.find(([key]) => key === mode)?.[1];
-      const title = pinned ? traceTitle() + ' · Đang theo dấu' : label ? label + (i ? ' · ' + demoNames[i] : '')
+      const title = label ? label + (i ? ' · ' + demoNames[i] : '')
         : mode === 'edge' ? 'Sát ngưỡng ' + percent(Number(i), 0)
         : demoNames[mode] + ' · ' + data.labels[i] + ' → ' + data.labels[j];
       const filterSwitch = labSwitch(filters, keyFor(mode) === pool ? mode : '', choose);
       controls.replaceChildren(taskSwitch, filterSwitch);
       const head = el('div', undefined, 'case-head');
       const pager = el('div', undefined, 'case-pager');
-      if (pinned) {
-        pager.appendChild(caseButton('Xem SHAP →', () => showLabSection('shap')));
-      } else {
-        const previous = caseButton('←', () => move(-1));
-        previous.setAttribute('aria-label', 'Ca trước');
-        pager.append(previous, el('span', (cursor + 1) + ' / ' + indices.length), caseButton('Đổi ca →', () => move(1)));
-      }
+      const previous = caseButton('←', () => move(-1));
+      previous.setAttribute('aria-label', 'Ca trước');
+      pager.append(previous, el('span', (cursor + 1) + ' / ' + indices.length), caseButton('Đổi ca →', () => move(1)));
       head.append(el('h2', title), pager);
       const main = labSheet();
       main.classList.add('case-stage');
-      const profile = caseProfile(sample, cls, pinned ? trace.admission : null);
-      if (!pinned && metadata.lab_live && report.pairs) {
-        if (sample.trace != null) {
-          const button = caseButton(trace ? 'Ghim ca này →' : 'Theo dấu lượt khám →', () => startTrace(sample.trace, 'clusters'));
-          button.classList.add('follow-case');
-          profile.firstChild.appendChild(button);
-        } else {
-          profile.firstChild.appendChild(el('small', 'Chỉ có OOF nằm viện'));
-        }
-      }
-      main.append(head, profile);
+      main.append(head, caseProfile(sample, cls));
       if (cls) {
         const correct = sample.predictions.filter(p => p === sample.actual).length;
         main.append(el('h2', 'So tài · ' + correct + '/' + data.models.length + ' mô hình đúng'),
@@ -2717,92 +2692,19 @@ function renderEvaluationLab(target) {
     target.replaceChildren(controls, grid, labDetails('Cách đọc kết quả',
       cls ? 'Chọn thẻ để đổi ma trận. Hàng là thực tế, cột là dự đoán. Viền đậm đánh dấu ca này. NO là chưa ghi nhận tái nhập viện trong dữ liệu. Điểm trên thẻ là điểm thô của lớp được dự đoán, chưa hiệu chỉnh.'
         : 'Chọn mô hình để lọc ca sát nhất hoặc sai xa nhất. Màu xanh lá đánh dấu sai số nhỏ nhất trên ca này.',
-      'Theo dấu nối hai bài toán theo cùng lượt khám. Các bước SHAP và Thử nghiệm chạy lại mô hình web trên hồ sơ đó, nên có thể khác OOF.',
       'Mỗi ca là một lượt trong tập phát triển, dự đoán khi lượt đó ở ngoài fold huấn luyện. Các ca được chọn theo tình huống, không đại diện cho tỷ lệ toàn tập.',
       cls ? 'Dự đoán ba lớp giữ nguyên khi kéo ngưỡng. Cảnh báo trên ca dùng điểm OOF CatBoost và hệ số Platt cố định của web. Các tỷ lệ toàn tập lấy từ báo cáo Platt hiệu chỉnh theo từng fold.'
         : 'Dummy lấy trung vị LOS của các fold còn lại. Chênh lệch = dự báo trừ thực tế. Lệch nhau nhất xét khoảng cách giữa dự báo cao nhất và thấp nhất.'));
   }
-  start(trace ? scenarios.task : 'readmission');
+  start('readmission');
 }
 
 const labTasks = [['readmission', 'Tái nhập viện'], ['los', 'Thời gian nằm viện']];
-const demoScenarios = { task: 'readmission' };
-let scenarios = demoScenarios;
-
-const traceSteps = [['clusters', 'Phân cụm'], ['evaluation', 'Đánh giá'], ['shap', 'SHAP'], ['playground', 'Thử nghiệm']];
-const traceBar = el('div', undefined, 'trace-bar');
-document.getElementById('lab-title').after(traceBar);
-let trace = null;
-let traceRequest = 0;
-
-function traceSample(task) {
-  const report = studyData().explorer.evaluation;
-  return report[task].cases[report.pairs[trace.index][task]];
-}
-
-function traceTitle() {
-  return 'Ca ' + (trace.index + 1);
-}
-
-async function startTrace(index, section) {
-  const token = ++traceRequest;
-  traceBar.setAttribute('aria-busy', 'true');
-  try {
-    const record = await httpApi('/api/lab/case', { index });
-    const admission = Object.fromEntries(metadata.admission_features.map(k => [k, record[k]]));
-    const { cluster } = await api('/api/cluster', { record: admission });
-    if (token !== traceRequest) return;
-    trace = { index, cluster, admission };
-    scenarios = { task: section === 'clusters' ? 'los' : scenarios.task };
-    for (const [task] of labTasks) {
-      const original = task === 'los' ? admission : record;
-      scenarios[task] = { original, base: { ...original }, current: { ...original }, axis: 'number_inpatient' };
-    }
-    showLabSection(section);
-  } catch (error) {
-    if (token === traceRequest) {
-      traceBar.querySelector('.error')?.remove();
-      traceBar.appendChild(el('small', error.message, 'error'));
-    }
-  } finally {
-    if (token === traceRequest) traceBar.removeAttribute('aria-busy');
-  }
-}
-
-function renderTrace(section) {
-  ++traceRequest;
-  traceBar.removeAttribute('aria-busy');
-  traceBar.replaceChildren();
-  const report = studyData().explorer?.evaluation;
-  if (!metadata.lab_live || !report?.pairs?.length) return;
-  if (!trace) {
-    if (['overview', 'clusters'].includes(section)) {
-      const first = report.readmission.cases[report.readmission.pools.split[0]].trace;
-      traceBar.appendChild(caseButton('Theo dấu một lượt khám →', () => startTrace(first ?? 0, 'clusters')));
-    }
-    return;
-  }
-  const next = traceSteps.some(([key]) => key === section) ? section : 'clusters';
-  const name = el('strong', traceTitle() + ' · OOF');
-  name.title = 'Lượt khám ẩn danh trên tập phát triển';
-  const nav = labSwitch(traceSteps, section, showLabSection);
-  const change = caseButton('Đổi ca', () => startTrace((trace.index + 1) % report.pairs.length, next));
-  const stop = caseButton('×', () => {
-    trace = null;
-    scenarios = demoScenarios;
-    showLabSection(section);
-  });
-  stop.setAttribute('aria-label', 'Dừng theo dấu');
-  stop.title = 'Dừng theo dấu';
-  traceBar.append(name, nav, change, stop);
-}
+const scenarios = { task: 'readmission' };
 
 function scenarioLabel(state) {
-  if (!state.original) return 'Mẫu giả lập ' + (state.index + 1) + ' · Không có nhãn thực tế';
-  const modified = Object.keys(state.original).some(k => state.current[k] !== state.original[k]);
-  return modified ? 'Giả lập từ ' + traceTitle() + ' · Không có nhãn thực tế' : traceTitle() + ' · Hồ sơ gốc · Web dự đoán lại';
+  return 'Mẫu giả lập ' + (state.index + 1) + ' · Không có nhãn thực tế';
 }
-
 
 function scenario(task) {
   if (!scenarios[task]) scenarios[task] = newScenario(task, 0);
@@ -3073,8 +2975,7 @@ function renderPlayground(target) {
     'Decision Tree chỉ hiển thị đường từ gốc đến lá. Với biến phân loại, “Có” là khớp giá trị sau mã hóa. Rê lên dòng để xem ngưỡng gốc.',
     'Mỗi ô RF mang màu của lớp có điểm cao nhất trong một cây. Rừng chọn lớp có xác suất trung bình cao nhất, chưa hiệu chỉnh. Với hồi quy, trục ngày tự thu phóng theo các cây.',
     'Tiền sử là số lần trong 12 tháng trước. Vạch đen đánh dấu mốc. NO là chưa ghi nhận tái nhập viện trong dữ liệu.',
-    'Điểm thô chưa hiệu chỉnh. Xác suất Platt chỉ dành cho tái nhập dưới 30 ngày. Nhãn cụm không xếp hạng rủi ro.',
-    'Hồ sơ gốc được dự đoán lại bằng mô hình web. Mọi thay đổi tạo kịch bản giả lập, không có nhãn thực tế.'));
+    'Điểm thô chưa hiệu chỉnh. Xác suất Platt chỉ dành cho tái nhập dưới 30 ngày. Nhãn cụm không xếp hạng rủi ro.'));
   let version = 0, timer;
   const modes = {}, sizes = {};
   function draw(task) {
@@ -3109,11 +3010,8 @@ function renderPlayground(target) {
     const sliders = {};
     const status = el('small');
     const tasks = labSwitch(labTasks, task, draw);
-    const next = caseButton(trace ? 'Về ca gốc' : 'Đổi mẫu', () => {
-      if (trace) {
-        state.current = { ...state.original };
-        state.base = { ...state.original };
-      } else scenarios[task] = newScenario(task, (state.index + 1) % examples.length);
+    const next = caseButton('Đổi mẫu', () => {
+      scenarios[task] = newScenario(task, (state.index + 1) % examples.length);
       draw(task);
     });
     const pin = caseButton('Ghim làm mốc', () => { state.base = { ...current }; draw(task); });
@@ -3304,7 +3202,7 @@ function renderShapLab(target) {
   const cases = report?.shap?.cases || {};
   const labels = { true_positive_early30: 'Bắt đúng <30', false_positive_early30: 'Báo nhầm', false_negative_early30: 'Bỏ sót <30' };
   const toolbar = labControls('lab-shap');
-  const source = labChoice('Hồ sơ cần giải thích', [['live', trace ? traceTitle() + ' · Web' : 'Hồ sơ thử nghiệm'],
+  const source = labChoice('Hồ sơ cần giải thích', [['live', 'Hồ sơ thử nghiệm'],
     ...Object.keys(cases).map(k => [k, 'Ca thật · ' + (labels[k] || k)])]);
   source.addEventListener('change', () => show(source.value));
   const grid = el('div', undefined, 'lab-dashboard demo-grid explain-grid');
@@ -3314,7 +3212,7 @@ function renderShapLab(target) {
   local.append(controls, body);
   grid.append(local);
   target.append(toolbar, grid, labDetails('Cách đọc kết quả',
-    'Web dự đoán lại bằng mô hình đã huấn luyện trên tập phát triển. Kết quả này có thể khác OOF của cùng lượt khám. Số lần sử dụng dịch vụ tính trong 12 tháng trước.',
+    'Số lần sử dụng dịch vụ tính trong 12 tháng trước.',
     'Độ nhạy tái nhập so sánh với từng giá trị tham chiếu. Thanh bên trái kéo giảm và thanh bên phải kéo tăng đầu ra. Với biến phân loại, rê chuột để xem cột mã hóa của ca tính sẵn.',
     'Các ca bắt đúng, báo nhầm và bỏ sót lấy từ fold 0 trên tập phát triển. TreeSHAP tính sẵn giữ các biến sau mã hóa và chỉ hiển thị đóng góp lớn nhất. NO là chưa ghi nhận tái nhập trong dữ liệu.',
     'TreeSHAP trực tiếp cộng các cột mã hóa theo biến gốc. Đóng góp cộng với giá trị nền cho ra điểm thô lớp <30 trước softmax hoặc số ngày trước giới hạn LOS. Độ nhạy thay từng biến riêng lẻ, không có tính cộng này.',
@@ -3416,7 +3314,6 @@ function showLabSection(key) {
   lab.classList.toggle('dashboard-view', ['clusters', 'rules', 'evaluation', 'shap', 'playground'].includes(key));
   markActive(active);
   heading.textContent = title;
-  renderTrace(key);
   document.getElementById('lab-description').textContent = description;
   target.replaceChildren();
   const render = {
